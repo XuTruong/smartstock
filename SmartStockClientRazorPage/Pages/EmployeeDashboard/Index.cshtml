@@ -1,0 +1,32 @@
+@page
+@model SmartStockClientRazorPage.Pages.EmployeeDashboard.IndexModel
+@{
+    ViewData["Title"] = "Employee Dashboard";
+}
+<div class="text-center mt-5">
+    <h1 class="display-4 text-success font-bold text-3xl">Employee Dashboard</h1>
+    <p class="lead mt-2">Welcome, @User.Identity.Name! You are logged in as Staff.</p>
+    <hr class="my-4" />
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 max-w-2xl mx-auto">
+        <div class="border border-blue-500 rounded-lg p-6 bg-white shadow-sm">
+            <h5 class="text-lg font-bold text-blue-600">Products & Inventory</h5>
+            <p class="text-sm text-gray-600 mt-2">Browse available products and details.</p>
+            <div class="flex gap-2 mt-4">
+                <a href="/Product" class="flex-1 border border-blue-500 text-blue-500 font-bold py-2 px-4 rounded hover:bg-blue-50 transition-colors text-center text-sm">Sản phẩm</a>
+                <a href="/Inventory" class="flex-1 border border-blue-500 text-blue-500 font-bold py-2 px-4 rounded hover:bg-blue-50 transition-colors text-center text-sm">Tồn kho</a>
+            </div>
+        </div>
+        <div class="border border-green-500 rounded-lg p-6 bg-white shadow-sm">
+            <h5 class="text-lg font-bold text-green-600">Stock Movements</h5>
+            <p class="text-sm text-gray-600 mt-2">Record basic stock movements.</p>
+            <div class="flex gap-2 mt-4">
+                <a href="/Procurement" class="flex-1 border border-green-500 text-green-500 font-bold py-2 px-4 rounded hover:bg-green-50 transition-colors text-center text-sm">Nhập kho</a>
+                <a href="/Issue" class="flex-1 border border-green-500 text-green-500 font-bold py-2 px-4 rounded hover:bg-green-50 transition-colors text-center text-sm">Xuất kho</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-8">
+        <a href="/Auth/Logout" class="inline-block border border-red-600 text-red-600 px-6 py-2 rounded hover:bg-red-50 transition-colors">Logout</a>
+    </div>
+</div>

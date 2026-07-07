@@ -1,0 +1,532 @@
+@model IEnumerable<SmartStockClientMVC.Models.Procurement.GoodsReceiptListViewModel>
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Procurement"; }
+<div class="max-w-[1280px] mx-auto">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+<div>
+<h2 class="font-headline-lg text-headline-lg font-semibold text-on-surface tracking-tight">Danh sách phiếu nhập kho</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Quản lý và theo dõi chứng từ nhập hàng từ nhà cung cấp.</p>
+</div>
+<a href="@Url.Action("Create", "Procurement")" class="bg-primary-container text-on-primary-container font-button-text text-button-text px-4 py-2 text-sm rounded hover:bg-primary transition-colors duration-200 flex items-center justify-center gap-2 whitespace-nowrap shadow-sm">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                    Tạo phiếu nhập mới
+                </a>
+</div>
+<!-- Filters Section - Bento style grid -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 mb-6">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Search Input -->
+<div class="col-span-1 md:col-span-4 flex flex-col gap-1">
+<label class="font-data-label text-data-label text-on-surface-variant uppercase">Tìm kiếm</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input id="search-input" class="w-full bg-transparent border border-outline-variant text-body-sm font-body-sm pl-9 pr-3 py-2 rounded focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" placeholder="Mã phiếu, Nhà cung cấp..." type="text"/>
+</div>
+</div>
+<!-- Date Range -->
+<div class="col-span-1 md:col-span-5 flex flex-col gap-1">
+<label class="font-data-label text-data-label text-on-surface-variant uppercase">Thời gian nhập</label>
+<div class="flex items-center gap-2">
+<input id="date-from-input" class="w-full bg-transparent border border-outline-variant text-body-sm font-body-sm px-3 py-2 rounded focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all text-on-surface" type="date"/>
+<span class="text-on-surface-variant font-data-label">-</span>
+<input id="date-to-input" class="w-full bg-transparent border border-outline-variant text-body-sm font-body-sm px-3 py-2 rounded focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all text-on-surface" type="date"/>
+</div>
+</div>
+<!-- Status Filter -->
+<div class="col-span-1 md:col-span-3 flex flex-col gap-1">
+<label class="font-data-label text-data-label text-on-surface-variant uppercase">Trạng thái</label>
+<div class="relative">
+<select id="status-select" class="w-full bg-transparent bg-none border border-outline-variant text-body-sm font-body-sm pl-3 pr-8 py-2 rounded appearance-none focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all text-on-surface cursor-pointer">
+<option value="">Tất cả trạng thái</option>
+<option value="DRAFT">Đang xử lý (Nháp)</option>
+<option value="PENDING">Chờ duyệt</option>
+<option value="APPROVED">Đã duyệt</option>
+<option value="POSTED">Hoàn thành</option>
+<option value="REJECTED">Từ chối / Đã hủy</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Applied Filters Chips -->
+<div id="applied-filters-section" class="mt-4 pt-4 border-t border-outline-variant flex items-center gap-2 flex-wrap hidden">
+<span class="font-data-label text-data-label text-on-surface-variant mr-2">BỘ LỌC ĐANG ÁP DỤNG:</span>
+<div id="chips-container" class="flex items-center gap-2 flex-wrap"></div>
+<button id="btn-clear-all-filters" class="text-primary-container font-body-sm text-[12px] hover:underline ml-2">Xóa tất cả</button>
+</div>
+</div>
+<!-- Data Table Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-bright">
+<th class=" text-xs font-normal text-on-surface-variant px-6 py-4 font-medium whitespace-nowrap">Mã phiếu</th>
+<th class=" text-xs font-normal text-on-surface-variant px-6 py-4 font-medium whitespace-nowrap">Ngày nhập</th>
+<th class=" text-xs font-normal text-on-surface-variant px-6 py-4 font-medium whitespace-nowrap">Nhà cung cấp</th>
+<th class=" text-xs font-normal text-on-surface-variant px-6 py-4 font-medium whitespace-nowrap text-right">Tổng mặt hàng</th>
+<th class=" text-xs font-normal text-on-surface-variant px-6 py-4 font-medium whitespace-nowrap text-center">Trạng thái</th>
+<th class=" text-xs font-normal text-on-surface-variant px-6 py-4 font-medium whitespace-nowrap">Người phụ trách</th>
+<th class=" text-xs font-normal text-on-surface-variant px-6 py-4 font-medium whitespace-nowrap text-right">Thao tác</th>
+</tr>
+</thead>
+<tbody id="items-tbody" class="font-body-sm text-body-sm text-on-surface divide-y divide-outline-variant">
+@if (Model == null || !Model.Any())
+{
+    <tr>
+        <td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-body-sm">
+            Không có phiếu nhập kho nào được tìm thấy.
+        </td>
+    </tr>
+}
+else
+{
+    @foreach (var item in Model)
+    {
+        <tr class="hover:bg-surface transition-colors group">
+            <td class="px-6 py-4 font-data-label text-data-label text-on-surface">@item.ReceiptCode</td>
+            <td class="px-6 py-4 text-on-surface-variant">@item.ReceiptDate.ToString("dd/MM/yyyy HH:mm")</td>
+            <td class="px-6 py-4 font-medium">@item.SupplierName</td>
+            <td class="px-6 py-4 font-data-label text-data-label text-right">@item.TotalItems.ToString("N0")</td>
+            <td class="px-6 py-4 text-center">
+                @if (item.Status == "POSTED")
+                {
+                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-tertiary-container/10 text-tertiary font-data-label text-[11px] border border-tertiary-container/20">
+                        Hoàn thành
+                    </span>
+                }
+                else if (item.Status == "DRAFT")
+                {
+                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-surface-variant text-on-surface-variant font-data-label text-[11px] border border-outline-variant">
+                        Đang xử lý (Nháp)
+                    </span>
+                }
+                else if (item.Status == "PENDING")
+                {
+                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-primary-container/10 text-primary-container font-data-label text-[11px] border border-primary-container/20">
+                        Chờ duyệt
+                    </span>
+                }
+                else if (item.Status == "APPROVED")
+                {
+                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 font-data-label text-[11px] border border-blue-500/20">
+                        Đã duyệt
+                    </span>
+                }
+                else if (item.Status == "REJECTED")
+                {
+                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-data-label text-[11px] border border-error-container/50">
+                        Từ chối
+                    </span>
+                }
+                else
+                {
+                    <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-data-label text-[11px] border border-error-container/50">
+                        Đã hủy
+                    </span>
+                }
+            </td>
+            <td class="px-6 py-4">@item.CreatedByName</td>
+            <td class="px-6 py-4 text-right">
+                @if (item.Status == "DRAFT")
+                {
+                    <a href="@Url.Action("Edit", "Procurement", new { id = item.ReceiptID })" class="text-on-surface-variant hover:text-primary-container transition-colors p-1 inline-block" title="Chỉnh sửa bản nháp">
+                        <span class="material-symbols-outlined text-[18px]">edit</span>
+                    </a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Details", "Procurement", new { id = item.ReceiptID })" class="text-on-surface-variant hover:text-primary-container transition-colors p-1 inline-block" title="Xem chi tiết">
+                        <span class="material-symbols-outlined text-[18px]">visibility</span>
+                    </a>
+                }
+            </td>
+        </tr>
+    }
+}
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-6 py-4 border-t border-outline-variant bg-surface-bright flex items-center justify-between">
+<span id="results-count-text" class="font-body-sm text-on-surface-variant">Hiển thị <span class="font-medium text-on-surface">0</span> trên <span class="font-medium text-on-surface">0</span> kết quả</span>
+<div id="pagination-container" class="flex items-center gap-1"></div>
+</div>
+</div>
+</div>
+
+<script>
+    const isAdmin = @((ViewBag.IsAdmin != null && ViewBag.IsAdmin) ? "true" : "false");
+    const originalReceipts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model));
+    let receipts = [...originalReceipts];
+    let currentPage = 1;
+    const pageSize = 10;
+
+    // Filter elements
+    const searchInput = document.getElementById('search-input');
+    const dateFromInput = document.getElementById('date-from-input');
+    const dateToInput = document.getElementById('date-to-input');
+    const statusSelect = document.getElementById('status-select');
+    const appliedFiltersSection = document.getElementById('applied-filters-section');
+    const chipsContainer = document.getElementById('chips-container');
+    const btnClearAllFilters = document.getElementById('btn-clear-all-filters');
+
+    // Event listeners
+    searchInput.addEventListener('input', applyFilters);
+    dateFromInput.addEventListener('change', applyFilters);
+    dateToInput.addEventListener('change', applyFilters);
+    statusSelect.addEventListener('change', applyFilters);
+    btnClearAllFilters.addEventListener('click', clearAllFilters);
+
+    function applyFilters() {
+        const query = searchInput.value.toLowerCase().trim();
+        const fromDateStr = dateFromInput.value;
+        const toDateStr = dateToInput.value;
+        const status = statusSelect.value;
+
+        receipts = originalReceipts.filter(g => {
+            // Search text filter
+            let matchQuery = true;
+            if (query) {
+                const code = g.ReceiptCode ? g.ReceiptCode.toLowerCase() : '';
+                const supplier = g.SupplierName ? g.SupplierName.toLowerCase() : '';
+                const staff = g.CreatedByName ? g.CreatedByName.toLowerCase() : '';
+                matchQuery = code.includes(query) || supplier.includes(query) || staff.includes(query);
+            }
+
+            // Status filter
+            let matchStatus = true;
+            if (status) {
+                matchStatus = g.Status === status;
+            }
+
+            // Date range filter
+            let matchDate = true;
+            if (g.ReceiptDate) {
+                const rDate = new Date(g.ReceiptDate);
+                // Zero out time part for accurate date-only comparison
+                rDate.setHours(0, 0, 0, 0);
+
+                if (fromDateStr) {
+                    const fromDate = new Date(fromDateStr);
+                    fromDate.setHours(0, 0, 0, 0);
+                    if (rDate < fromDate) matchDate = false;
+                }
+                if (toDateStr) {
+                    const toDate = new Date(toDateStr);
+                    toDate.setHours(0, 0, 0, 0);
+                    if (rDate > toDate) matchDate = false;
+                }
+            }
+
+            return matchQuery && matchStatus && matchDate;
+        });
+
+        currentPage = 1;
+        renderTable();
+        renderPaginator();
+        updateChips();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('items-tbody');
+        tbody.innerHTML = '';
+
+        if (receipts.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-body-sm">
+                        Không có phiếu nhập kho nào khớp với bộ lọc.
+                    </td>
+                </tr>
+            `;
+            document.getElementById('results-count-text').innerHTML = `Hiển thị <span class="font-medium text-on-surface">0</span> trên <span class="font-medium text-on-surface">0</span> kết quả`;
+            return;
+        }
+
+        const startIdx = (currentPage - 1) * pageSize;
+        const endIdx = Math.min(startIdx + pageSize, receipts.length);
+        const pagedReceipts = receipts.slice(startIdx, endIdx);
+
+        pagedReceipts.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-surface transition-colors group';
+            
+            // Format date
+            let rDateStr = '';
+            if (item.ReceiptDate) {
+                const date = new Date(item.ReceiptDate);
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                rDateStr = `${day}/${month}/${year} ${hours}:${minutes}`;
+            }
+
+            // Render status badge
+            let statusBadge = '';
+            if (item.Status === 'POSTED') {
+                statusBadge = `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-tertiary-container/10 text-tertiary font-data-label text-[11px] border border-tertiary-container/20">Hoàn thành</span>`;
+            } else if (item.Status === 'DRAFT') {
+                statusBadge = `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-surface-variant text-on-surface-variant font-data-label text-[11px] border border-outline-variant">Đang xử lý (Nháp)</span>`;
+            } else if (item.Status === 'PENDING') {
+                statusBadge = `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-primary-container/10 text-primary-container font-data-label text-[11px] border border-primary-container/20">Chờ duyệt</span>`;
+            } else if (item.Status === 'APPROVED') {
+                statusBadge = `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 font-data-label text-[11px] border border-blue-500/20">Đã duyệt</span>`;
+            } else if (item.Status === 'REJECTED') {
+                statusBadge = `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-data-label text-[11px] border border-error-container/50">Từ chối</span>`;
+            } else {
+                statusBadge = `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-data-label text-[11px] border border-error-container/50">Đã hủy</span>`;
+            }
+
+            let actionUrl = `/Procurement/Details/${item.ReceiptID}`;
+            let actionIcon = 'visibility';
+            let actionTitle = 'Xem chi tiết';
+
+            if (item.Status === 'DRAFT') {
+                actionUrl = `/Procurement/Edit/${item.ReceiptID}`;
+                actionIcon = 'edit';
+                actionTitle = 'Chỉnh sửa bản nháp';
+            }
+
+            let actions = `<a href="${actionUrl}" class="w-full text-left flex items-center gap-2 text-on-surface-variant hover:bg-surface-bright px-3 py-2 rounded transition-colors whitespace-nowrap">
+                <span class="material-symbols-outlined text-[18px]">${actionIcon}</span> ${actionTitle}
+            </a>`;
+
+            if (isAdmin) {
+                if (item.Status === 'PENDING' || item.Status === 'DRAFT') {
+                    actions += `<button onclick="changeStatus(${item.ReceiptID}, 'approve')" class="w-full text-left flex items-center gap-2 text-info hover:bg-surface-bright px-3 py-2 rounded transition-colors whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]">fact_check</span> Duyệt phiếu
+                    </button>`;
+                    actions += `<button onclick="changeStatus(${item.ReceiptID}, 'cancel')" class="w-full text-left flex items-center gap-2 text-error hover:bg-surface-bright px-3 py-2 rounded transition-colors whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]">cancel</span> Hủy phiếu
+                    </button>`;
+                }
+                if (item.Status === 'APPROVED') {
+                    actions += `<button onclick="changeStatus(${item.ReceiptID}, 'post')" class="w-full text-left flex items-center gap-2 text-success hover:bg-surface-bright px-3 py-2 rounded transition-colors whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]">inventory_2</span> Nhập kho
+                    </button>`;
+                }
+            }
+
+            tr.innerHTML = `
+                <td class="px-6 py-4 font-data-label text-data-label text-on-surface">${item.ReceiptCode}</td>
+                <td class="px-6 py-4 text-on-surface-variant">${rDateStr}</td>
+                <td class="px-6 py-4 font-medium">${item.SupplierName}</td>
+                <td class="px-6 py-4 font-data-label text-data-label text-right">${item.TotalItems.toLocaleString('vi-VN')}</td>
+                <td class="px-6 py-4 text-center">${statusBadge}</td>
+                <td class="px-6 py-4">${item.CreatedByName}</td>
+                <td class="px-6 py-4 text-right relative">
+                    <button onclick="toggleActionMenu(${item.ReceiptID})" class="text-on-surface-variant hover:text-primary-container hover:bg-surface-bright rounded-full p-1 transition-colors">
+                        <span class="material-symbols-outlined text-[20px]">more_vert</span>
+                    </button>
+                    <!-- Action Menu Dropdown -->
+                    <div id="action-menu-${item.ReceiptID}" class="hidden absolute right-8 top-8 w-48 bg-surface-container-lowest border border-outline-variant rounded shadow-md z-50 flex flex-col p-1">
+                        ${actions}
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('results-count-text').innerHTML = `Hiển thị <span class="font-medium text-on-surface">${startIdx + 1}-${endIdx}</span> trên <span class="font-medium text-on-surface">${receipts.length}</span> kết quả`;
+    }
+
+    function renderPaginator() {
+        const container = document.getElementById('pagination-container');
+        container.innerHTML = '';
+
+        const totalPages = Math.ceil(receipts.length / pageSize);
+        if (totalPages <= 1) return;
+
+        // Prev button
+        const btnPrev = document.createElement('button');
+        btnPrev.className = 'p-1 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface disabled:opacity-50 transition-colors';
+        btnPrev.disabled = currentPage === 1;
+        btnPrev.innerHTML = `<span class="material-symbols-outlined text-[20px]">chevron_left</span>`;
+        btnPrev.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable();
+                renderPaginator();
+            }
+        });
+        container.appendChild(btnPrev);
+
+        // Page buttons
+        for (let i = 1; i <= totalPages; i++) {
+            const btnPage = document.createElement('button');
+            if (i === currentPage) {
+                btnPage.className = 'w-8 h-8 rounded bg-primary-container text-on-primary-container font-body-sm font-medium flex items-center justify-center';
+            } else {
+                btnPage.className = 'w-8 h-8 rounded text-on-surface hover:bg-surface-variant font-body-sm transition-colors flex items-center justify-center';
+            }
+            btnPage.innerText = i;
+            btnPage.addEventListener('click', () => {
+                currentPage = i;
+                renderTable();
+                renderPaginator();
+            });
+            container.appendChild(btnPage);
+        }
+
+        // Next button
+        const btnNext = document.createElement('button');
+        btnNext.className = 'p-1 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface disabled:opacity-50 transition-colors';
+        btnNext.disabled = currentPage === totalPages;
+        btnNext.innerHTML = `<span class="material-symbols-outlined text-[20px]">chevron_right</span>`;
+        btnNext.addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderTable();
+                renderPaginator();
+            }
+        });
+        container.appendChild(btnNext);
+    }
+
+    function updateChips() {
+        chipsContainer.innerHTML = '';
+        let hasActiveFilters = false;
+
+        if (searchInput.value.trim()) {
+            hasActiveFilters = true;
+            addChip(`Từ khóa: "${searchInput.value.trim()}"`, () => {
+                searchInput.value = '';
+                applyFilters();
+            });
+        }
+
+        if (statusSelect.value) {
+            hasActiveFilters = true;
+            const text = statusSelect.options[statusSelect.selectedIndex].text;
+            addChip(`Trạng thái: ${text}`, () => {
+                statusSelect.value = '';
+                applyFilters();
+            });
+        }
+
+        if (dateFromInput.value) {
+            hasActiveFilters = true;
+            addChip(`Từ ngày: ${formatDateOnly(dateFromInput.value)}`, () => {
+                dateFromInput.value = '';
+                applyFilters();
+            });
+        }
+
+        if (dateToInput.value) {
+            hasActiveFilters = true;
+            addChip(`Đến ngày: ${formatDateOnly(dateToInput.value)}`, () => {
+                dateToInput.value = '';
+                applyFilters();
+            });
+        }
+
+        if (hasActiveFilters) {
+            appliedFiltersSection.classList.remove('hidden');
+        } else {
+            appliedFiltersSection.classList.add('hidden');
+        }
+    }
+
+    function addChip(label, onRemove) {
+        const chip = document.createElement('div');
+        chip.className = 'bg-surface text-on-surface border border-outline-variant px-3 py-1 rounded-full font-body-sm text-[12px] flex items-center gap-1';
+        chip.innerHTML = `
+            ${label}
+            <button class="hover:text-primary-container"><span class="material-symbols-outlined text-[14px]">close</span></button>
+        `;
+        chip.querySelector('button').addEventListener('click', onRemove);
+        chipsContainer.appendChild(chip);
+    }
+
+    function formatDateOnly(dateStr) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-');
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return dateStr;
+    }
+
+    function clearAllFilters() {
+        searchInput.value = '';
+        dateFromInput.value = '';
+        dateToInput.value = '';
+        statusSelect.value = '';
+        applyFilters();
+    }
+
+    function toggleActionMenu(id) {
+        // Đóng tất cả các menu khác
+        document.querySelectorAll('[id^="action-menu-"]').forEach(menu => {
+            if (menu.id !== `action-menu-${id}`) {
+                menu.classList.add('hidden');
+            }
+        });
+        
+        // Toggle menu hiện tại
+        const menu = document.getElementById(`action-menu-${id}`);
+        if (menu) {
+            menu.classList.toggle('hidden');
+        }
+    }
+
+    // Đóng menu khi click ra ngoài
+    document.addEventListener('click', function(event) {
+        const isClickInsideMenu = event.target.closest('[id^="action-menu-"]');
+        const isClickOnToggle = event.target.closest('button[onclick^="toggleActionMenu"]');
+        
+        if (!isClickInsideMenu && !isClickOnToggle) {
+            document.querySelectorAll('[id^="action-menu-"]').forEach(menu => {
+                menu.classList.add('hidden');
+            });
+        }
+    });
+
+    function changeStatus(id, action) {
+        let title = '';
+        let confirmText = '';
+        
+        if (action === 'approve') {
+            title = 'Duyệt phiếu nhập';
+            confirmText = 'Bạn có chắc chắn muốn duyệt phiếu này?';
+        } else if (action === 'post') {
+            title = 'Nhập kho';
+            confirmText = 'Xác nhận nhập kho? Số lượng tồn kho sẽ được cập nhật.';
+        } else if (action === 'cancel') {
+            title = 'Hủy phiếu';
+            confirmText = 'Bạn có chắc chắn muốn hủy phiếu này?';
+        }
+
+        Swal.fire({
+            title: title,
+            text: confirmText,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Đồng ý',
+            cancelButtonText: 'Hủy'
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const res = await fetch(`/Procurement/ChangeStatus?id=${id}&actionType=${action}`, { method: 'POST' });
+                    if (res.ok) {
+                        Swal.fire('Thành công', 'Cập nhật thành công!', 'success').then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        const err = await res.json();
+                        Swal.fire('Lỗi', err.message || 'Có lỗi xảy ra', 'error');
+                    }
+                } catch (e) {
+                    Swal.fire('Lỗi', 'Không thể kết nối máy chủ', 'error');
+                }
+            }
+        });
+    }
+
+    // Init Render
+    renderTable();
+    renderPaginator();
+</script>

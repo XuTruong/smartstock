@@ -1,0 +1,569 @@
+@page
+@model SmartStockClientRazorPage.Pages.User.IndexModel
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "User"; ViewData["Title"] = "Quản lý Người dùng & Phân quyền"; }
+
+<!-- Tabs Navigation -->
+<div class="flex border-b border-outline-variant mb-6">
+    <button id="tab-btn-users" onclick="switchTab('users')" class="py-2 px-4 border-b-2 font-medium text-sm focus:outline-none border-primary text-primary transition-colors">
+        Danh sách Người dùng
+    </button>
+    <button id="tab-btn-roles" onclick="switchTab('roles')" class="py-2 px-4 border-b-2 font-medium text-sm focus:outline-none border-transparent text-on-surface-variant hover:text-on-surface transition-colors">
+        Vai trò & Quyền
+    </button>
+</div>
+
+<!-- TAB 1: USERS -->
+<div id="tab-users" class="animate-fade-in block">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+        <div class="flex flex-wrap items-center gap-4">
+            <div class="flex flex-col gap-1 w-full md:w-auto">
+                <input type="text" id="user-search-keyword" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full md:w-[260px]" placeholder="Tìm kiếm tên, email..." onkeyup="if(event.key === 'Enter') loadUsers()"/>
+            </div>
+            <div class="flex flex-col gap-1 w-full md:w-auto">
+                <select id="user-search-status" onchange="loadUsers()" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full md:w-[160px] appearance-none cursor-pointer">
+                    <option value="">Tất cả Trạng thái</option>
+                    <option value="1">Hoạt động</option>
+                    <option value="2">Tạm khóa</option>
+                </select>
+            </div>
+            <button onclick="loadUsers()" class="bg-surface-container-high text-on-surface hover:bg-surface-variant px-3 py-2 rounded">Tìm</button>
+        </div>
+        <button onclick="openAddUserModal()" class="bg-primary-container text-on-primary-container hover:bg-primary-container/90 transition-colors px-4 py-2 rounded font-button-text text-button-text flex items-center gap-2 shadow-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]">person_add</span>
+            Thêm người dùng
+        </button>
+    </div>
+
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-surface border-b border-outline-variant">
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">ID</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">NGƯỜI DÙNG</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">ĐIỆN THOẠI</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">VAI TRÒ</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">TRẠNG THÁI</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">NGÀY TẠO</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant text-right whitespace-nowrap">THAO TÁC</th>
+                </tr>
+            </thead>
+            <tbody id="users-table-body" class="font-body-sm text-body-sm divide-y divide-outline-variant/50">
+                <tr><td colspan="6" class="text-center py-4">Đang tải dữ liệu...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="flex justify-between items-center mt-4" id="users-pagination">
+        <!-- Pagination controls here -->
+    </div>
+</div>
+
+<!-- TAB 2: ROLES & PERMISSIONS -->
+<div id="tab-roles" class="animate-fade-in hidden">
+    <div class="flex justify-between mb-4">
+        <h3 class="font-headline-sm text-on-surface">Danh sách Vai trò</h3>
+        <button onclick="openAddRoleModal()" class="bg-primary-container text-on-primary-container hover:bg-primary-container/90 transition-colors px-4 py-2 rounded font-button-text text-button-text flex items-center gap-2 shadow-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]">add_moderator</span>
+            Tạo Vai trò mới
+        </button>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <!-- Role List Sidebar -->
+        <div class="md:col-span-1 bg-surface-container-lowest border border-outline-variant rounded-lg p-2" id="roles-list-container">
+            <!-- Roles will be loaded here -->
+            <div class="text-center py-4 text-on-surface-variant">Đang tải...</div>
+        </div>
+        
+        <!-- Permissions Matrix -->
+        <div class="md:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-lg p-4 relative" id="permissions-matrix-container">
+            <h4 class="font-bold text-on-surface mb-4" id="current-role-title">Chọn một vai trò để xem quyền</h4>
+            
+            <form id="role-permissions-form" class="hidden" onsubmit="event.preventDefault(); saveRolePermissions();">
+                <input type="hidden" id="current-role-id" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="permissions-checkboxes">
+                    <!-- Checkboxes will be populated here -->
+                </div>
+                <div class="mt-6 flex justify-end gap-2">
+                    <button type="submit" class="bg-primary text-on-primary px-4 py-2 rounded font-button-text shadow hover:bg-primary/90 transition">
+                        Lưu Thay Đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Thêm / Sửa User -->
+<div id="user-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center backdrop-blur-sm transition-opacity">
+    <div class="bg-surface-container-lowest w-full max-w-md rounded-xl shadow-xl overflow-hidden animate-slide-up relative">
+        <div class="p-6 border-b border-outline-variant flex justify-between items-center">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface" id="user-modal-title">Thêm Người Dùng</h3>
+            <button onclick="closeUserModal()" class="text-on-surface-variant hover:text-on-surface transition-colors rounded-full p-1 hover:bg-surface-variant">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form id="user-form" onsubmit="event.preventDefault(); submitUserForm();" class="p-6 flex flex-col gap-4">
+            <input type="hidden" id="user-id" />
+            
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-[12px] font-semibold text-on-surface-variant">HỌ TÊN <span class="text-error">*</span></label>
+                <input type="text" id="user-fullname" required class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container" />
+                <span id="err-user-fullname" class="text-error text-[11px] hidden"></span>
+            </div>
+            
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-[12px] font-semibold text-on-surface-variant">EMAIL <span class="text-error">*</span></label>
+                <input type="email" id="user-email" required class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container" />
+                <span id="err-user-email" class="text-error text-[11px] hidden"></span>
+            </div>
+            
+            <div class="flex flex-col gap-1" id="password-group">
+                <label class="font-data-label text-[12px] font-semibold text-on-surface-variant">MẬT KHẨU <span class="text-error">*</span></label>
+                <input type="password" id="user-password" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container" />
+                <span id="err-user-password" class="text-error text-[11px] hidden"></span>
+            </div>
+            
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-[12px] font-semibold text-on-surface-variant">ĐIỆN THOẠI</label>
+                <input type="text" id="user-phone" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container" />
+                <span id="err-user-phone" class="text-error text-[11px] hidden"></span>
+            </div>
+            
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-[12px] font-semibold text-on-surface-variant">VAI TRÒ <span class="text-error">*</span></label>
+                <select id="user-role" required class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container appearance-none cursor-pointer">
+                    <!-- populated via js -->
+                </select>
+                <span id="err-user-role" class="text-error text-[11px] hidden"></span>
+            </div>
+
+            <div class="flex flex-col gap-1" id="status-group">
+                <label class="font-data-label text-[12px] font-semibold text-on-surface-variant">TRẠNG THÁI <span class="text-error">*</span></label>
+                <select id="user-status" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container appearance-none cursor-pointer">
+                    <option value="1">Hoạt động</option>
+                    <option value="2">Khóa</option>
+                </select>
+                <span id="err-user-status" class="text-error text-[11px] hidden"></span>
+            </div>
+            
+            <div class="mt-4 flex justify-end gap-2">
+                <button type="button" onclick="closeUserModal()" class="px-4 py-2 rounded text-on-surface-variant hover:bg-surface-variant transition-colors font-button-text">Hủy</button>
+                <button type="submit" class="bg-primary text-on-primary px-4 py-2 rounded font-button-text shadow hover:bg-primary/90 transition-colors">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Thêm Role -->
+<div id="role-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center backdrop-blur-sm transition-opacity">
+    <div class="bg-surface-container-lowest w-full max-w-md rounded-xl shadow-xl overflow-hidden animate-slide-up relative">
+        <div class="p-6 border-b border-outline-variant flex justify-between items-center">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface">Tạo Vai Trò Mới</h3>
+            <button onclick="closeRoleModal()" class="text-on-surface-variant hover:text-on-surface transition-colors rounded-full p-1 hover:bg-surface-variant">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form id="role-form" onsubmit="event.preventDefault(); submitRoleForm();" class="p-6 flex flex-col gap-4">
+            
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-[12px] font-semibold text-on-surface-variant">TÊN VAI TRÒ <span class="text-error">*</span></label>
+                <input type="text" id="role-name" required class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container" />
+                <span id="err-role-name" class="text-error text-[11px] hidden"></span>
+            </div>
+            
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-[12px] font-semibold text-on-surface-variant">MÔ TẢ</label>
+                <textarea id="role-desc" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container"></textarea>
+            </div>
+            
+            <div class="mt-4 flex justify-end gap-2">
+                <button type="button" onclick="closeRoleModal()" class="px-4 py-2 rounded text-on-surface-variant hover:bg-surface-variant transition-colors font-button-text">Hủy</button>
+                <button type="submit" class="bg-primary text-on-primary px-4 py-2 rounded font-button-text shadow hover:bg-primary/90 transition-colors">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    const API_URL = 'https://localhost:7207/api';
+    let allPermissions = [];
+    let allRoles = [];
+    let currentPage = 1;
+
+    // ----- Tab Logic -----
+    function switchTab(tabId) {
+        document.getElementById('tab-users').classList.add('hidden');
+        document.getElementById('tab-roles').classList.add('hidden');
+        
+        document.getElementById('tab-btn-users').classList.remove('border-primary', 'text-primary');
+        document.getElementById('tab-btn-users').classList.add('border-transparent', 'text-on-surface-variant');
+        
+        document.getElementById('tab-btn-roles').classList.remove('border-primary', 'text-primary');
+        document.getElementById('tab-btn-roles').classList.add('border-transparent', 'text-on-surface-variant');
+
+        document.getElementById('tab-' + tabId).classList.remove('hidden');
+        document.getElementById('tab-btn-' + tabId).classList.remove('border-transparent', 'text-on-surface-variant');
+        document.getElementById('tab-btn-' + tabId).classList.add('border-primary', 'text-primary');
+
+        if (tabId === 'users') {
+            loadUsers();
+        } else if (tabId === 'roles') {
+            loadRolesAndPermissions();
+        }
+    }
+
+    function getAuthToken() {
+        const name = 'jwt_token=';
+        const decodedCookie = decodeURIComponent(document.cookie);
+        const ca = decodedCookie.split(';');
+        for (let i = 0; i < ca.length; i++) {
+            let c = ca[i];
+            while (c.charAt(0) == ' ') {
+                c = c.substring(1);
+            }
+            if (c.indexOf(name) == 0) {
+                return c.substring(name.length, c.length);
+            }
+        }
+        return '';
+    }
+
+    function apiCall(endpoint, options = {}) {
+        const token = getAuthToken();
+        const headers = {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        };
+        return fetch(`${API_URL}${endpoint}`, { ...options, headers });
+    }
+
+    // ----- Users Tab -----
+    async function loadUsers(page = 1) {
+        currentPage = page;
+        const keyword = document.getElementById('user-search-keyword').value;
+        const status = document.getElementById('user-search-status').value;
+        
+        let odataQuery = `?$count=true&$skip=${(page - 1) * 10}&$top=10&$orderby=CreatedAt desc`;
+        let filterParts = [];
+        if (keyword) {
+            filterParts.push(`(contains(tolower(FullName), '${keyword.toLowerCase()}') or contains(tolower(Email), '${keyword.toLowerCase()}'))`);
+        }
+        if (status) {
+            filterParts.push(`Status eq ${status}`);
+        }
+        if (filterParts.length > 0) {
+            odataQuery += `&$filter=${filterParts.join(' and ')}`;
+        }
+
+        try {
+            const res = await apiCall(`/users${odataQuery}`);
+            if (res.ok) {
+                const json = await res.json();
+                const data = json.value || json;
+                renderUsersTable(data);
+           
+            } else if(res.status === 401 || res.status === 403) {
+                Swal.fire('Lỗi', 'Bạn không có quyền truy cập chức năng này', 'error');
+                renderUsersTable([]);
+            } else {
+                const errText = await res.text();
+                console.error("API Error: ", res.status, errText);
+                Swal.fire('Lỗi', 'Không thể tải dữ liệu: ' + res.status, 'error');
+                renderUsersTable([]);
+            }
+        } catch (e) {
+            console.error(e);
+            Swal.fire('Lỗi', 'Lỗi kết nối', 'error');
+            renderUsersTable([]);
+        }
+    }
+
+    function renderUsersTable(users) {
+        const tbody = document.getElementById('users-table-body');
+        tbody.innerHTML = '';
+        if(users.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4">Không có dữ liệu</td></tr>';
+            return;
+        }
+
+        users.forEach(u => {
+            const statusBadge = u.status === 1 
+                ? '<span class="inline-flex px-2 py-1 rounded bg-green-100 text-green-800 text-[11px]">Hoạt động</span>'
+                : '<span class="inline-flex px-2 py-1 rounded bg-red-100 text-red-800 text-[11px]">Bị khóa</span>';
+
+            const avatarHtml = u.avatarUrl 
+                ? `<img src="${u.avatarUrl}" class="w-8 h-8 rounded-full object-cover border border-outline-variant">` 
+                : `<div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs border border-primary/20">${u.fullName ? u.fullName.charAt(0).toUpperCase() : 'U'}</div>`;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="py-3 px-4">${u.userID}</td>
+                <td class="py-3 px-4">
+                    <div class="flex items-center gap-3">
+                        ${avatarHtml}
+                        <div>
+                            <p class="font-medium">${u.fullName || '-'}</p>
+                            <p class="text-xs text-on-surface-variant">${u.email}</p>
+                        </div>
+                    </div>
+                </td>
+                <td class="py-3 px-4">${u.phone || '-'}</td>
+                <td class="py-3 px-4"><span class="px-2 py-1 bg-surface-variant rounded-full text-xs">${u.roleName}</span></td>
+                <td class="py-3 px-4">${statusBadge}</td>
+                <td class="py-3 px-4">${u.createdAt ? new Date(u.createdAt.endsWith('Z') ? u.createdAt : u.createdAt + 'Z').toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '-'}</td>
+                <td class="py-3 px-4 text-right">
+                    <button onclick='editUser(${JSON.stringify(u).replace(/'/g, "&#39;")})' class="p-1 text-primary hover:bg-primary/10 rounded"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function loadRolesDropdown() {
+        if(allRoles.length === 0) {
+            const res = await apiCall('/roles');
+            if(res.ok) {
+                const json = await res.json();
+                allRoles = json.data;
+            }
+        }
+        const select = document.getElementById('user-role');
+        select.innerHTML = '<option value="">Chọn vai trò...</option>';
+        allRoles.forEach(r => {
+            select.innerHTML += `<option value="${r.roleID}">${r.roleName}</option>`;
+        });
+    }
+
+    function openAddUserModal() {
+        document.getElementById('user-id').value = '';
+        document.getElementById('user-form').reset();
+        document.getElementById('user-modal-title').innerText = 'Thêm Người Dùng';
+        document.getElementById('password-group').classList.remove('hidden');
+        document.getElementById('user-password').setAttribute('required', 'required');
+        document.getElementById('user-email').removeAttribute('disabled');
+        document.getElementById('status-group').classList.add('hidden');
+        
+        loadRolesDropdown();
+        clearUserErrors();
+        document.getElementById('user-modal').classList.remove('hidden');
+    }
+
+    function editUser(user) {
+        document.getElementById('user-id').value = user.userID;
+        document.getElementById('user-fullname').value = user.fullName;
+        document.getElementById('user-email').value = user.email;
+        document.getElementById('user-email').setAttribute('disabled', 'disabled');
+        document.getElementById('user-phone').value = user.phone || '';
+        document.getElementById('user-status').value = user.status;
+        
+        document.getElementById('user-modal-title').innerText = 'Cập Nhật Người Dùng';
+        document.getElementById('password-group').classList.add('hidden');
+        document.getElementById('user-password').removeAttribute('required');
+        document.getElementById('status-group').classList.remove('hidden');
+
+        loadRolesDropdown().then(() => {
+            document.getElementById('user-role').value = user.roleID;
+        });
+        
+        clearUserErrors();
+        document.getElementById('user-modal').classList.remove('hidden');
+    }
+
+    function closeUserModal() {
+        document.getElementById('user-modal').classList.add('hidden');
+    }
+
+    function clearUserErrors() {
+        const fields = ['fullname', 'email', 'password', 'phone', 'role', 'status'];
+        fields.forEach(f => {
+            document.getElementById(`err-user-${f}`).classList.add('hidden');
+            document.getElementById(`err-user-${f}`).innerText = '';
+        });
+    }
+
+    async function submitUserForm() {
+        const id = document.getElementById('user-id').value;
+        const isUpdate = id !== '';
+        
+        const payload = {
+            fullName: document.getElementById('user-fullname').value,
+            phone: document.getElementById('user-phone').value,
+            roleId: parseInt(document.getElementById('user-role').value)
+        };
+
+        if(!isUpdate) {
+            payload.email = document.getElementById('user-email').value;
+            payload.password = document.getElementById('user-password').value;
+        } else {
+            payload.status = parseInt(document.getElementById('user-status').value);
+        }
+
+        clearUserErrors();
+
+        const endpoint = isUpdate ? `/users/${id}` : `/users`;
+        const method = isUpdate ? 'PUT' : 'POST';
+
+        const res = await apiCall(endpoint, {
+            method: method,
+            body: JSON.stringify(payload)
+        });
+
+        const json = await res.json();
+        if(res.ok) {
+            Swal.fire('Thành công', json.message || 'Thao tác thành công', 'success');
+            closeUserModal();
+            loadUsers(currentPage);
+        } else if (res.status === 400 && json.errors) {
+            if (typeof json.errors === 'string') {
+                Swal.fire('Lỗi', json.errors, 'error');
+            } else if (Array.isArray(json.errors)) {
+                // FluentValidation errors
+                json.errors.forEach(err => {
+                    let domField = err.field.toLowerCase(); // FullName -> fullname
+                    const errSpan = document.getElementById(`err-user-${domField}`);
+                    if(errSpan) {
+                        errSpan.innerText = err.message;
+                        errSpan.classList.remove('hidden');
+                    } else {
+                        Swal.fire('Lỗi', err.message, 'error');
+                    }
+                });
+            } else {
+                Swal.fire('Lỗi', json.message || 'Có lỗi xảy ra', 'error');
+            }
+        } else {
+            Swal.fire('Lỗi', json.message || 'Có lỗi xảy ra', 'error');
+        }
+    }
+
+    // ----- Roles & Permissions Tab -----
+    async function loadRolesAndPermissions() {
+        if(allPermissions.length === 0) {
+            const pRes = await apiCall('/permissions');
+            if(pRes.ok) {
+                const pJson = await pRes.json();
+                allPermissions = pJson.data;
+            }
+        }
+
+        const rRes = await apiCall('/roles');
+        if(rRes.ok) {
+            const rJson = await rRes.json();
+            allRoles = rJson.data;
+            renderRolesList();
+        }
+    }
+
+    function renderRolesList() {
+        const container = document.getElementById('roles-list-container');
+        container.innerHTML = '';
+        allRoles.forEach(r => {
+            const btn = document.createElement('button');
+            btn.className = 'w-full text-left px-4 py-3 rounded mb-1 hover:bg-surface-variant transition-colors flex justify-between items-center';
+            btn.innerHTML = `<span class="font-medium">${r.roleName}</span> <span class="material-symbols-outlined text-[16px] text-on-surface-variant">chevron_right</span>`;
+            btn.onclick = () => selectRole(r.roleID, r.roleName);
+            container.appendChild(btn);
+        });
+    }
+
+    async function selectRole(roleId, roleName) {
+        document.getElementById('current-role-title').innerText = `Phân quyền cho: ${roleName}`;
+        document.getElementById('current-role-id').value = roleId;
+        document.getElementById('role-permissions-form').classList.remove('hidden');
+
+        // Fetch current permissions for role
+        const res = await apiCall(`/roles/${roleId}/permissions`);
+        let currentPerms = [];
+        if(res.ok) {
+            const json = await res.json();
+            currentPerms = json.data.map(rp => rp.permissionID);
+        }
+
+        renderPermissionsMatrix(currentPerms);
+    }
+
+    function renderPermissionsMatrix(currentPerms) {
+        const container = document.getElementById('permissions-checkboxes');
+        container.innerHTML = '';
+        
+        allPermissions.forEach(p => {
+            const isChecked = currentPerms.includes(p.permissionID) ? 'checked' : '';
+            container.innerHTML += `
+                <label class="flex items-start gap-2 p-2 hover:bg-surface-variant rounded cursor-pointer transition">
+                    <input type="checkbox" name="permissions" value="${p.permissionID}" class="mt-1" ${isChecked} />
+                    <div>
+                        <p class="font-medium text-sm text-on-surface">${p.permissionName}</p>
+                        <p class="text-[11px] text-on-surface-variant leading-tight">${p.description || ''}</p>
+                    </div>
+                </label>
+            `;
+        });
+    }
+
+    async function saveRolePermissions() {
+        const roleId = document.getElementById('current-role-id').value;
+        const checkboxes = document.querySelectorAll('input[name="permissions"]:checked');
+        const permissionIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
+        const res = await apiCall(`/roles/${roleId}/permissions`, {
+            method: 'PUT',
+            body: JSON.stringify({ permissionIds })
+        });
+
+        const json = await res.json();
+        if(res.ok) {
+            Swal.fire('Thành công', 'Đã cập nhật quyền thành công!', 'success');
+        } else {
+            Swal.fire('Lỗi', json.message || 'Có lỗi xảy ra', 'error');
+        }
+    }
+
+    function openAddRoleModal() {
+        document.getElementById('role-form').reset();
+        document.getElementById('err-role-name').classList.add('hidden');
+        document.getElementById('role-modal').classList.remove('hidden');
+    }
+
+    function closeRoleModal() {
+        document.getElementById('role-modal').classList.add('hidden');
+    }
+
+    async function submitRoleForm() {
+        const payload = {
+            roleName: document.getElementById('role-name').value,
+            description: document.getElementById('role-desc').value,
+            permissionIds: []
+        };
+
+        document.getElementById('err-role-name').classList.add('hidden');
+
+        const res = await apiCall(`/roles`, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+
+        const json = await res.json();
+        if(res.ok) {
+            Swal.fire('Thành công', 'Đã tạo Vai trò mới', 'success');
+            closeRoleModal();
+            loadRolesAndPermissions();
+        } else if (res.status === 400 && json.errors) {
+            json.errors.forEach(err => {
+                if(err.field.toLowerCase() === 'rolename') {
+                    const span = document.getElementById('err-role-name');
+                    span.innerText = err.message;
+                    span.classList.remove('hidden');
+                }
+            });
+        } else {
+            Swal.fire('Lỗi', json.message || 'Có lỗi xảy ra', 'error');
+        }
+    }
+
+    // Auto load tab 1
+    window.addEventListener('DOMContentLoaded', () => {
+        loadUsers();
+    });
+</script>

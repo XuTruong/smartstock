@@ -1,0 +1,476 @@
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Procurement"; }
+<div class="max-w-7xl mx-auto w-full">
+    <!-- Page Header & Actions -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-stack-lg gap-4">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a class="text-secondary hover:text-primary-container font-body-sm text-body-sm flex items-center transition-colors" href="@Url.Action("Index", "Procurement")">
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                    <span class="ml-1">Quay lại danh sách</span>
+                </a>
+            </div>
+            <h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Tạo phiếu nhập kho mới</h2>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Top Cards (Parallel Layout) -->
+        <div class="lg:col-span-2">
+            <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 h-full">
+                <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-container">info</span>
+                    Thông tin chung
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                    <!-- Supplier -->
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-secondary">Nhà cung cấp <span class="text-error">*</span></label>
+                        <div class="relative">
+                            <select id="supplier-select" class="w-full border border-outline-variant rounded pl-3 pr-10 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container appearance-none bg-transparent bg-none outline-none">
+                                <option disabled="" selected="" value="">Chọn nhà cung cấp...</option>
+                                @if (ViewBag.Suppliers != null)
+                                {
+                                    foreach (var item in (List<SmartStockClientMVC.Models.Procurement.SupplierLookupViewModel>)ViewBag.Suppliers)
+                                    {
+                                        <option value="@item.SupplierID">@item.SupplierName</option>
+                                    }
+                                }
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                        </div>
+                    </div>
+                    <!-- Date -->
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-secondary">Ngày nhập <span class="text-error">*</span></label>
+                        <div class="relative">
+                            <input id="receipt-date-input" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")">
+                        </div>
+                    </div>
+                    <!-- Warehouse -->
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-secondary">Kho nhập <span class="text-error">*</span></label>
+                        <div class="relative">
+                            <select id="warehouse-select" class="w-full border border-outline-variant rounded pl-3 pr-10 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container appearance-none bg-transparent bg-none outline-none">
+                                <option disabled="" selected="" value="">Chọn kho nhập...</option>
+                                @if (ViewBag.Warehouses != null)
+                                {
+                                    foreach (var item in (List<SmartStockClientMVC.Models.Procurement.WarehouseLookupViewModel>)ViewBag.Warehouses)
+                                    {
+                                        <option value="@item.WarehouseID">@item.WarehouseName</option>
+                                    }
+                                }
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                        </div>
+                    </div>
+                    <!-- Reference Code -->
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-secondary">Mã tham chiếu (PO/Hóa đơn)</label>
+                        <input class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent" placeholder="Vd: PO-2023-1001" type="text">
+                    </div>
+                    <!-- Assignee -->
+                    <div class="flex flex-col gap-1 md:col-span-2">
+                        <label class="font-data-label text-data-label text-secondary">Người phụ trách <span class="text-error">*</span></label>
+                        <div class="relative">
+                            <select id="assignee-select" class="w-full border border-outline-variant rounded pl-3 pr-10 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container appearance-none bg-transparent bg-none outline-none">
+                                <option disabled selected value="">Chọn người phụ trách...</option>
+                                @if (ViewBag.Users != null)
+                                {
+                                    foreach (var item in (List<SmartStockClientMVC.Models.Procurement.UserLookupViewModel>)ViewBag.Users)
+                                    {
+                                        <option value="@item.UserID">@item.FullName</option>
+                                    }
+                                }
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <!-- Right Card: Notes -->
+        <div class="lg:col-span-1">
+            <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 h-full flex flex-col">
+                <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-container">edit_note</span>
+                    Ghi chú &amp; Thông tin khác
+                </h3>
+                <div class="flex-1">
+                    <div class="flex flex-col gap-1 h-full">
+                        <label class="font-data-label text-data-label text-secondary">Ghi chú nhập kho</label>
+                        <textarea id="receipt-note-textarea" class="flex-1 w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent resize-none" placeholder="Nhập ghi chú cho phiếu nhập kho này..." rows="4"></textarea>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </div>
+
+    <!-- Middle Section: Table -->
+    <div class="mt-6">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 flex flex-col">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 pb-2 border-b border-outline-variant gap-4">
+                <h3 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-container">format_list_bulleted</span>
+                    Danh sách hàng hóa nhập
+                </h3>
+                <button class="w-full sm:w-auto px-4 py-2 bg-primary-container text-white font-button-text text-button-text rounded-lg hover:opacity-90 transition-colors flex items-center justify-center gap-1.5 shadow-sm active:scale-95" onclick="document.getElementById('add-product-modal').classList.remove('hidden')" type="button">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                    Thêm sản phẩm
+                </button>
+            </div>
+            <div class="overflow-x-auto border border-outline-variant rounded-lg w-full bg-surface-container-lowest">
+                <table class="w-full text-left border-collapse data-table whitespace-nowrap min-w-[800px] table-auto">
+                    <thead>
+                        <tr class="bg-surface-container-low border-b border-outline-variant">
+                            <th class="p-3  text-xs font-normal text-secondary font-semibold text-center w-12">STT</th>
+                            <th class="p-3  text-xs font-normal text-secondary font-semibold w-16 text-center">Ảnh</th>
+                            <th class="p-3  text-xs font-normal text-secondary font-semibold">Mã SKU / Sản phẩm</th>
+                            <th class="p-3  text-xs font-normal text-secondary font-semibold w-24">ĐVT</th>
+                            <th class="p-3  text-xs font-normal text-secondary font-semibold w-32 text-right">Số lượng</th>
+                            <th class="p-3  text-xs font-normal text-secondary font-semibold w-40 text-right">Đơn giá (VNĐ)</th>
+                            <th class="p-3  text-xs font-normal text-secondary font-semibold text-right min-w-[150px]">Thành tiền</th>
+                            <th class="p-3  text-xs font-normal text-secondary font-semibold text-center w-20">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-tbody">
+                        <tr>
+                            <td colspan="8" class="p-6 text-center text-secondary font-body-sm">
+                                Chưa có sản phẩm nào được chọn. Nhấn "Thêm sản phẩm" để bắt đầu.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Bottom Summary Card -->
+    <div class="mt-6">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant">Tổng kết phiếu nhập</h3>
+            <div class="flex flex-col lg:flex-row justify-between gap-8">
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="font-body-sm text-body-sm text-secondary">Tổng số lượng:</span>
+                        <span id="total-qty-span" class="font-data-label text-data-label font-semibold text-on-surface">0</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-body-sm text-body-sm text-secondary">Tổng tiền hàng:</span>
+                        <span id="total-amount-span" class="font-data-label text-data-label text-on-surface">0 đ</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-body-sm text-body-sm text-secondary flex items-center gap-1">VAT (10%)</span>
+                        <span id="vat-span" class="font-data-label text-data-label text-on-surface">0 đ</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-body-sm text-body-sm text-secondary">Chiết khấu:</span>
+                        <div class="flex items-center gap-2">
+                            <span class="font-data-label text-data-label text-on-surface">0 đ</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1 lg:max-w-md flex flex-col justify-end gap-6">
+                    <div class="flex justify-between items-end border-b border-outline-variant pb-4">
+                        <span class="font-title-md text-title-md text-on-surface font-bold">Tổng thanh toán:</span>
+                        <span id="grand-total-span" class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary-container font-bold">0 đ</span>
+                    </div>
+                    <div class="flex gap-3">
+                        <a href="@Url.Action("Index", "Procurement")" class="flex-1 py-3 border border-outline text-secondary font-button-text text-button-text rounded-lg hover:bg-surface-container-high transition-colors flex justify-center items-center">Hủy bỏ</a>
+                        <button id="btn-save-receipt" class="flex-[2] py-3 bg-primary-container text-on-primary font-button-text text-button-text rounded-lg hover:bg-primary transition-colors flex justify-center items-center gap-2 shadow-sm active:scale-[0.98]" type="button">
+                            <span class="material-symbols-outlined" style="font-size: 20px;">save</span>
+                            Xác nhận nhập kho
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <!-- Bottom spacing -->
+    <div class="h-8"></div>
+</div>
+
+<!-- Modal Thêm sản phẩm -->
+<div id="add-product-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 max-w-md w-full shadow-lg">
+        <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary-container">add_box</span>
+            Thêm sản phẩm nhập
+        </h3>
+        
+        <div class="flex flex-col gap-4">
+            <!-- Sản phẩm -->
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-data-label text-secondary">Sản phẩm <span class="text-error">*</span></label>
+                <select id="modal-product-select" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm bg-transparent outline-none">
+                    <option disabled selected value="">Chọn sản phẩm...</option>
+                    @if (ViewBag.Products != null)
+                    {
+                        foreach (var item in (List<SmartStockClientMVC.Models.Procurement.ProductLookupViewModel>)ViewBag.Products)
+                        {
+                            <option value="@item.ProductID" data-sku="@item.SKU" data-name="@item.ProductName" data-image="@item.ImageUrl">@item.SKU | @item.ProductName</option>
+                        }
+                    }
+                </select>
+            </div>
+            
+            <!-- Vị trí -->
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-data-label text-secondary">Vị trí kho <span class="text-error">*</span></label>
+                <select id="modal-location-select" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm bg-transparent outline-none">
+                    <option disabled selected value="">Chọn vị trí...</option>
+                    @if (ViewBag.StorageLocations != null)
+                    {
+                        foreach (var item in (List<SmartStockClientMVC.Models.Procurement.StorageLocationLookupViewModel>)ViewBag.StorageLocations)
+                        {
+                            <option value="@item.LocationID">@item.LocationCode</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <!-- Đơn vị tính -->
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-data-label text-secondary">Đơn vị tính <span class="text-error">*</span></label>
+                <select id="modal-unit-select" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm bg-transparent outline-none">
+                    <option disabled selected value="">Chọn ĐVT...</option>
+                    @if (ViewBag.Units != null)
+                    {
+                        foreach (var item in (List<SmartStockClientMVC.Models.Procurement.UnitLookupViewModel>)ViewBag.Units)
+                        {
+                            <option value="@item.UnitID" data-symbol="@item.Symbol">@item.UnitName (@item.Symbol)</option>
+                        }
+                    }
+                </select>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Số lượng -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary">Số lượng <span class="text-error">*</span></label>
+                    <input id="modal-qty-input" type="number" min="1" value="1" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm bg-transparent outline-none">
+                </div>
+                <!-- Đơn giá -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary">Đơn giá (VNĐ) <span class="text-error">*</span></label>
+                    <input id="modal-price-input" type="number" min="0" value="0" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm bg-transparent outline-none">
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-outline-variant">
+            <button onclick="document.getElementById('add-product-modal').classList.add('hidden')" class="px-4 py-2 border border-outline text-secondary font-button-text rounded hover:bg-surface-variant transition-colors" type="button">Hủy</button>
+            <button id="modal-btn-add" class="px-4 py-2 bg-primary-container text-white font-button-text rounded hover:opacity-90 transition-colors" type="button">Thêm vào phiếu</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let receiptItems = [];
+
+    // Modal Add Item Button Action
+    document.getElementById('modal-btn-add').addEventListener('click', function() {
+        const prodSelect = document.getElementById('modal-product-select');
+        const locSelect = document.getElementById('modal-location-select');
+        const unitSelect = document.getElementById('modal-unit-select');
+        const qtyInput = document.getElementById('modal-qty-input');
+        const priceInput = document.getElementById('modal-price-input');
+
+        const productId = parseInt(prodSelect.value);
+        const locationId = parseInt(locSelect.value);
+        const unitId = parseInt(unitSelect.value);
+        const qty = parseInt(qtyInput.value);
+        const price = parseFloat(priceInput.value);
+
+        if (!productId || !locationId || !unitId || qty <= 0 || price < 0) {
+            alert('Vui lòng điền đầy đủ và chính xác thông tin mặt hàng nhập.');
+            return;
+        }
+
+        const selectedOption = prodSelect.options[prodSelect.selectedIndex];
+        const productName = selectedOption.getAttribute('data-name');
+        const sku = selectedOption.getAttribute('data-sku');
+        const imageUrl = selectedOption.getAttribute('data-image') || '';
+        
+        const unitOption = unitSelect.options[unitSelect.selectedIndex];
+        const unitSymbol = unitOption.getAttribute('data-symbol');
+
+        const locOption = locSelect.options[locSelect.selectedIndex];
+        const locationCode = locOption.text;
+
+        // Check duplicates
+        const existingIdx = receiptItems.findIndex(i => i.ProductID === productId && i.LocationID === locationId);
+        if (existingIdx > -1) {
+            receiptItems[existingIdx].Quantity += qty;
+        } else {
+            receiptItems.push({
+                ProductID: productId,
+                ProductName: productName,
+                SKU: sku,
+                ImageUrl: imageUrl,
+                LocationID: locationId,
+                LocationCode: locationCode,
+                UnitID: unitId,
+                UnitSymbol: unitSymbol,
+                Quantity: qty,
+                UnitPrice: price
+            });
+        }
+
+        // Reset Inputs & Close Modal
+        prodSelect.value = '';
+        locSelect.value = '';
+        unitSelect.value = '';
+        qtyInput.value = '1';
+        priceInput.value = '0';
+        document.getElementById('add-product-modal').classList.add('hidden');
+
+        // Render Table & Update Totals
+        renderTable();
+    });
+
+    function renderTable() {
+        const tbody = document.getElementById('items-tbody');
+        tbody.innerHTML = '';
+
+        if (receiptItems.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="p-6 text-center text-secondary font-body-sm">
+                        Chưa có sản phẩm nào được chọn. Nhấn "Thêm sản phẩm" để bắt đầu.
+                    </td>
+                </tr>
+            `;
+            updateTotals();
+            return;
+        }
+
+        receiptItems.forEach((item, index) => {
+            const tr = document.createElement('tr');
+            tr.className = 'border-b border-outline-variant hover:bg-surface-bright transition-colors group';
+            tr.innerHTML = `
+                <td class="p-3 font-body-sm text-body-sm text-on-surface text-center">${index + 1}</td>
+                <td class="p-3 text-center">
+                    <div class="w-10 h-10 mx-auto bg-surface-container-high rounded flex items-center justify-center overflow-hidden">
+                        ${item.ImageUrl ? `<img class="w-full h-full object-cover" src="${item.ImageUrl}">` : `<span class="material-symbols-outlined text-secondary opacity-50">image</span>`}
+                    </div>
+                </td>
+                <td class="p-3">
+                    <div class="flex flex-col">
+                        <span class="font-body-sm text-body-sm font-medium text-on-surface">${item.SKU} | ${item.ProductName}</span>
+                        <span class="font-data-label text-data-label text-secondary">Vị trí: ${item.LocationCode}</span>
+                    </div>
+                </td>
+                <td class="p-3 font-body-sm text-body-sm text-on-surface">${item.UnitSymbol}</td>
+                <td class="p-3 text-right">
+                    <input type="number" min="1" value="${item.Quantity}" onchange="updateQty(${index}, this.value)" class="w-20 text-right border border-outline-variant rounded px-2 py-1 text-body-sm font-body-sm focus:border-primary-container outline-none h-8 bg-transparent">
+                </td>
+                <td class="p-3 text-right font-body-sm text-body-sm text-on-surface">${formatCurrency(item.UnitPrice)}</td>
+                <td class="p-3 text-right font-body-sm text-body-sm font-medium text-on-surface">${formatCurrency(item.Quantity * item.UnitPrice)}</td>
+                <td class="p-3 text-center">
+                    <button type="button" onclick="removeItem(${index})" class="text-outline hover:text-error transition-colors">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">delete</span>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        updateTotals();
+    }
+
+    function updateQty(index, val) {
+        const qty = parseInt(val);
+        if (qty > 0) {
+            receiptItems[index].Quantity = qty;
+            renderTable();
+        }
+    }
+
+    function removeItem(index) {
+        receiptItems.splice(index, 1);
+        renderTable();
+    }
+
+    function updateTotals() {
+        let totalQty = 0;
+        let totalAmount = 0;
+
+        receiptItems.forEach(item => {
+            totalQty += item.Quantity;
+            totalAmount += item.Quantity * item.UnitPrice;
+        });
+
+        const vat = totalAmount * 0.1;
+        const grandTotal = totalAmount + vat;
+
+        document.getElementById('total-qty-span').innerText = totalQty.toLocaleString('vi-VN');
+        document.getElementById('total-amount-span').innerText = formatCurrency(totalAmount) + ' đ';
+        document.getElementById('vat-span').innerText = formatCurrency(vat) + ' đ';
+        document.getElementById('grand-total-span').innerText = formatCurrency(grandTotal) + ' đ';
+    }
+
+    function formatCurrency(val) {
+        return Math.round(val).toLocaleString('vi-VN');
+    }
+
+    // Submit Receipt Action
+    document.getElementById('btn-save-receipt').addEventListener('click', async function() {
+        const supplierId = parseInt(document.getElementById('supplier-select').value);
+        const receiptDate = document.getElementById('receipt-date-input').value;
+        const note = document.getElementById('receipt-note-textarea').value;
+        const assigneeId = parseInt(document.getElementById('assignee-select').value);
+
+        if (!supplierId) {
+            alert('Vui lòng chọn nhà cung cấp!');
+            return;
+        }
+        if (!receiptDate) {
+            alert('Vui lòng chọn ngày nhập!');
+            return;
+        }
+        if (!assigneeId) {
+            alert('Vui lòng chọn người phụ trách!');
+            return;
+        }
+        if (receiptItems.length === 0) {
+            alert('Vui lòng thêm ít nhất một mặt hàng nhập kho!');
+            return;
+        }
+
+        const payload = {
+            SupplierID: supplierId,
+            ReceiptDate: receiptDate,
+            Note: note,
+            CreatedBy: assigneeId,
+            Items: receiptItems.map(i => ({
+                ProductID: i.ProductID,
+                LocationID: i.LocationID,
+                UnitID: i.UnitID,
+                Quantity: i.Quantity,
+                UnitPrice: i.UnitPrice
+            }))
+        };
+
+        try {
+            const response = await fetch('@Url.Action("Create", "Procurement")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                alert('Tạo phiếu nhập kho thành công!');
+                window.location.href = result.redirectUrl;
+            } else {
+                alert('Lỗi: ' + result.message);
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Có lỗi xảy ra trong quá trình gửi yêu cầu.');
+        }
+    });
+</script>

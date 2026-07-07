@@ -1,0 +1,492 @@
+@page
+@model SmartStockClientRazorPage.Pages.BatchSerial.IndexModel
+@{
+    Layout = "_Layout";
+    ViewData["ActivePage"] = "BatchSerial";
+    ViewData["Title"] = "Quản lý Lô & Serial";
+}
+
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fade-in mb-6">
+    <div>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface">Quản lý Lô & Serial</h2>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Theo dõi, điều chỉnh trạng thái và hạn sử dụng của Lô và Serial.</p>
+    </div>
+</div>
+
+<!-- Tabs Navigation -->
+<div class="flex border-b border-outline-variant mb-6">
+    <button id="tab-btn-batches" onclick="switchTab('batches')" class="py-2 px-4 border-b-2 font-medium text-sm focus:outline-none border-primary text-primary transition-colors">
+        Danh sách Lô (Batches)
+    </button>
+    <button id="tab-btn-serials" onclick="switchTab('serials')" class="py-2 px-4 border-b-2 font-medium text-sm focus:outline-none border-transparent text-on-surface-variant hover:text-on-surface transition-colors">
+        Danh sách Serial
+    </button>
+</div>
+
+<!-- TAB 1: BATCHES -->
+<div id="tab-batches" class="animate-fade-in block">
+    <!-- Filters -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 flex flex-col md:flex-row items-end justify-between gap-4 mb-6">
+        <div class="flex flex-wrap items-center gap-4 w-full md:w-auto">
+            <div class="flex flex-col gap-1 w-full md:w-auto">
+                <label class="font-data-label text-data-label text-on-surface-variant">TÌM KIẾM LÔ</label>
+                <input type="text" id="batch-search" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full md:w-[250px]" placeholder="Số Lô, SKU, Tên SP..." onkeyup="if(event.key === 'Enter') { batchPage = 1; loadBatches(); }" />
+            </div>
+            <div class="flex flex-col gap-1 w-full md:w-auto">
+                <label class="font-data-label text-data-label text-on-surface-variant">TRẠNG THÁI</label>
+                <select id="batch-status-filter" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full md:w-[160px]">
+                    <option value="all">Tất cả</option>
+                    <option value="DRAFT">Bản nháp</option>
+                    <option value="ACTIVE">Đang hoạt động</option>
+                    <option value="LOCKED">Khóa / Cách ly</option>
+                    <option value="EXPIRED">Hết hạn</option>
+                </select>
+            </div>
+            <div class="flex flex-col gap-1 w-full md:w-auto self-end">
+                <button onclick="batchPage = 1; loadBatches()" class="bg-primary-container text-on-primary-container hover:bg-primary-container/90 px-4 py-2 rounded h-[42px]">
+                    <span class="material-symbols-outlined align-middle text-[18px]">filter_alt</span> Lọc
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-surface border-b border-outline-variant">
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">SỐ LÔ</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant min-w-[200px]">SẢN PHẨM</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">MÃ PHIẾU NHẬP</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">NGÀY SX</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">HẠN SỬ DỤNG</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">TRẠNG THÁI</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant text-right">THAO TÁC</th>
+                </tr>
+            </thead>
+            <tbody id="batches-table-body" class="font-body-sm text-body-sm divide-y divide-outline-variant/50">
+            </tbody>
+        </table>
+    </div>
+    <!-- Pagination cho Lô -->
+    <div class="flex items-center justify-between mt-4">
+        <div class="text-sm text-secondary">
+            Hiển thị <span id="batch-page-info" class="font-medium text-on-surface">0-0</span> của <span id="batch-total-items" class="font-medium text-on-surface">0</span> Lô
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="prevBatchPage()" id="batch-prev-btn" class="px-3 py-1 border border-outline-variant rounded hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed">Trước</button>
+            <span id="batch-current-page" class="font-medium text-on-surface px-2">1</span>
+            <button onclick="nextBatchPage()" id="batch-next-btn" class="px-3 py-1 border border-outline-variant rounded hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed">Sau</button>
+        </div>
+    </div>
+</div>
+
+<!-- TAB 2: SERIALS -->
+<div id="tab-serials" class="animate-fade-in hidden">
+    <!-- Filters -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 flex flex-col md:flex-row items-end justify-between gap-4 mb-6">
+        <div class="flex flex-wrap items-center gap-4 w-full md:w-auto">
+            <div class="flex flex-col gap-1 w-full md:w-auto">
+                <label class="font-data-label text-data-label text-on-surface-variant">TÌM KIẾM SERIAL</label>
+                <input type="text" id="serial-search" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full md:w-[250px]" placeholder="Số Serial, Lô, SKU..." onkeyup="if(event.key === 'Enter') { serialPage = 1; loadSerials(); }" />
+            </div>
+            <div class="flex flex-col gap-1 w-full md:w-auto">
+                <label class="font-data-label text-data-label text-on-surface-variant">TRẠNG THÁI</label>
+                <select id="serial-status-filter" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full md:w-[160px]">
+                    <option value="all">Tất cả</option>
+                    <option value="DRAFT">Bản nháp</option>
+                    <option value="AVAILABLE">Trong kho</option>
+                    <option value="RESERVED">Đang đặt giữ</option>
+                    <option value="SOLD">Đã bán/xuất</option>
+                    <option value="DAMAGED">Hư hỏng</option>
+                </select>
+            </div>
+            <div class="flex flex-col gap-1 w-full md:w-auto self-end">
+                <button onclick="serialPage = 1; loadSerials()" class="bg-primary-container text-on-primary-container hover:bg-primary-container/90 px-4 py-2 rounded h-[42px]">
+                    <span class="material-symbols-outlined align-middle text-[18px]">filter_alt</span> Lọc
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-surface border-b border-outline-variant">
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">SỐ SERIAL</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant min-w-[200px]">SẢN PHẨM</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">SỐ LÔ</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant whitespace-nowrap">TRẠNG THÁI</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant text-right">THAO TÁC</th>
+                </tr>
+            </thead>
+            <tbody id="serials-table-body" class="font-body-sm text-body-sm divide-y divide-outline-variant/50">
+            </tbody>
+        </table>
+    </div>
+    <!-- Pagination cho Serial -->
+    <div class="flex items-center justify-between mt-4">
+        <div class="text-sm text-secondary">
+            Hiển thị <span id="serial-page-info" class="font-medium text-on-surface">0-0</span> của <span id="serial-total-items" class="font-medium text-on-surface">0</span> Serial
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="prevSerialPage()" id="serial-prev-btn" class="px-3 py-1 border border-outline-variant rounded hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed">Trước</button>
+            <span id="serial-current-page" class="font-medium text-on-surface px-2">1</span>
+            <button onclick="nextSerialPage()" id="serial-next-btn" class="px-3 py-1 border border-outline-variant rounded hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed">Sau</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Batch -->
+<div id="batch-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center backdrop-blur-sm">
+    <div class="bg-surface-container-lowest w-full max-w-md rounded-xl shadow-xl overflow-hidden relative">
+        <div class="p-6 border-b border-outline-variant flex justify-between items-center">
+            <h3 class="font-headline-sm text-on-surface">Cập nhật Lô</h3>
+            <button onclick="closeBatchModal()" class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="p-6">
+            <form id="batch-form" onsubmit="event.preventDefault(); saveBatch();">
+                <input type="hidden" id="batch-id" />
+                <div class="mb-4">
+                    <label class="block font-label-md text-on-surface-variant mb-1">Số Lô</label>
+                    <input type="text" id="batch-number" class="w-full border border-outline-variant bg-surface-container-low rounded px-3 py-2 text-on-surface" disabled />
+                </div>
+                <div class="mb-4 flex gap-4">
+                    <div class="w-1/2">
+                        <label class="block font-label-md text-on-surface-variant mb-1">Ngày Sản Xuất</label>
+                        <input type="date" id="batch-mfg" class="w-full border border-outline-variant rounded px-3 py-2 text-on-surface" />
+                    </div>
+                    <div class="w-1/2">
+                        <label class="block font-label-md text-on-surface-variant mb-1">Hạn Sử Dụng</label>
+                        <input type="date" id="batch-exp" class="w-full border border-outline-variant rounded px-3 py-2 text-on-surface" />
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="block font-label-md text-on-surface-variant mb-1">Trạng thái</label>
+                    <select id="batch-status" class="w-full border border-outline-variant rounded px-3 py-2 text-on-surface">
+                        <option value="0">Bản nháp</option>
+                        <option value="1">Đang hoạt động</option>
+                        <option value="3">Khóa / Cách ly</option>
+                        <option value="2">Hết hạn</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeBatchModal()" class="px-4 py-2 border border-outline-variant rounded hover:bg-surface-container">Hủy</button>
+                    <button type="submit" class="px-4 py-2 bg-primary text-on-primary rounded hover:bg-primary/90 shadow">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Serial -->
+<div id="serial-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center backdrop-blur-sm">
+    <div class="bg-surface-container-lowest w-full max-w-sm rounded-xl shadow-xl overflow-hidden relative">
+        <div class="p-6 border-b border-outline-variant flex justify-between items-center">
+            <h3 class="font-headline-sm text-on-surface">Cập nhật Serial</h3>
+            <button onclick="closeSerialModal()" class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="p-6">
+            <form id="serial-form" onsubmit="event.preventDefault(); saveSerial();">
+                <input type="hidden" id="serial-id" />
+                <div class="mb-4">
+                    <label class="block font-label-md text-on-surface-variant mb-1">Số Serial</label>
+                    <input type="text" id="serial-number" class="w-full border border-outline-variant bg-surface-container-low rounded px-3 py-2 text-on-surface" disabled />
+                </div>
+                <div class="mb-6">
+                    <label class="block font-label-md text-on-surface-variant mb-1">Trạng thái</label>
+                    <select id="serial-status" class="w-full border border-outline-variant rounded px-3 py-2 text-on-surface">
+                        <option value="0">Bản nháp</option>
+                        <option value="1">Trong kho</option>
+                        <option value="2">Đang đặt giữ</option>
+                        <option value="3">Đã bán/xuất</option>
+                        <option value="4">Hư hỏng</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeSerialModal()" class="px-4 py-2 border border-outline-variant rounded hover:bg-surface-container">Hủy</button>
+                    <button type="submit" class="px-4 py-2 bg-primary text-on-primary rounded hover:bg-primary/90 shadow">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentBatches = [];
+        let currentSerials = [];
+        let batchPage = 1;
+        let batchPageSize = 5;
+        let serialPage = 1;
+        let serialPageSize = 5;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('[id^="tab-btn-"]').forEach(btn => {
+                btn.classList.remove('border-primary', 'text-primary');
+                btn.classList.add('border-transparent', 'text-on-surface-variant');
+            });
+            document.querySelectorAll('[id^="tab-"]').forEach(tab => {
+                if(tab.id !== 'tab-btn-' + tabId && !tab.id.startsWith('tab-btn')) tab.classList.add('hidden');
+            });
+            
+            document.getElementById('tab-btn-' + tabId).classList.remove('border-transparent', 'text-on-surface-variant');
+            document.getElementById('tab-btn-' + tabId).classList.add('border-primary', 'text-primary');
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            if(tabId === 'batches' && currentBatches.length === 0) loadBatches();
+            if(tabId === 'serials' && currentSerials.length === 0) loadSerials();
+        }
+
+        
+        function prevBatchPage() { if (batchPage > 1) { batchPage--; loadBatches(); } }
+        function nextBatchPage() { batchPage++; loadBatches(); }
+        
+        function prevSerialPage() { if (serialPage > 1) { serialPage--; loadSerials(); } }
+        function nextSerialPage() { serialPage++; loadSerials(); }
+    
+        window.addEventListener('DOMContentLoaded', () => {
+            loadBatches();
+        });
+
+        // ================= BATCHES ================= //
+        async function loadBatches() {
+            let search = document.getElementById('batch-search').value;
+            let status = document.getElementById('batch-status-filter').value;
+            
+            let filters = [];
+            if(search) filters.push(`(contains(tolower(batchNumber), tolower('${search}')) or contains(tolower(productName), tolower('${search}')) or contains(tolower(sku), tolower('${search}')))`);
+            if(status !== 'all') filters.push(`status eq '${status}'`);
+            
+            const skip = (batchPage - 1) * batchPageSize;
+            // Fetch batchPageSize + 1 items to know if there is a next page
+            const fetchLimit = batchPageSize + 1;
+            let query = `?$orderby=batchID desc&$top=${fetchLimit}&$skip=${skip}`;
+            if(filters.length > 0) query += `&$filter=${filters.join(' and ')}`;
+
+            try {
+                const res = await fetch(`https://localhost:7207/api/batchs${query}`, {
+                    headers: { 'Authorization': 'Bearer ' + getCookie('jwt_token') }
+                });
+                if(res.ok) {
+                    const data = await res.json();
+                    let items = Array.isArray(data) ? data : (data.value || []);
+                    const hasNext = items.length > batchPageSize;
+                    if(hasNext) items.pop(); // Remove the extra item
+                    
+                    currentBatches = items;
+                    renderBatches(currentBatches);
+                    
+                    document.getElementById('batch-total-items').innerText = (hasNext ? "Hơn " : "") + (skip + currentBatches.length);
+                    let startItem = currentBatches.length === 0 ? 0 : skip + 1;
+                    let endItem = skip + currentBatches.length;
+                    document.getElementById('batch-page-info').innerText = `${startItem}-${endItem}`;
+                    document.getElementById('batch-current-page').innerText = batchPage;
+                    document.getElementById('batch-prev-btn').disabled = batchPage === 1;
+                    document.getElementById('batch-next-btn').disabled = !hasNext;
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        function renderBatches(data) {
+            const tbody = document.getElementById('batches-table-body');
+            tbody.innerHTML = '';
+            if(data.length === 0) return tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4">Không tìm thấy Lô nào</td></tr>`;
+
+            data.forEach(item => {
+                let statusBadge = '';
+                switch(item.status) {
+                    case 0: statusBadge = `<span class="px-2 py-1 bg-gray-100 text-gray-800 rounded font-medium text-xs">Bản nháp</span>`; break;
+                    case 1: statusBadge = `<span class="px-2 py-1 bg-green-100 text-green-800 rounded font-medium text-xs">Đang hoạt động</span>`; break;
+                    case 2: statusBadge = `<span class="px-2 py-1 bg-red-100 text-red-800 rounded font-medium text-xs">Hết hạn</span>`; break;
+                    case 3: statusBadge = `<span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded font-medium text-xs">Khóa / Cách ly</span>`; break;
+                    case 4: statusBadge = `<span class="px-2 py-1 bg-gray-200 text-gray-800 rounded font-medium text-xs">Đã hủy</span>`; break;
+                    default: statusBadge = `<span class="px-2 py-1 bg-gray-100 text-gray-800 rounded font-medium text-xs">${item.status}</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-surface-bright">
+                        <td class="py-3 px-4 font-medium text-primary-container">${item.batchNumber}</td>
+                        <td class="py-3 px-4">
+                            <div class="font-medium">${item.productName}</div>
+                            <div class="text-xs text-on-surface-variant">${item.sku}</div>
+                        </td>
+                        <td class="py-3 px-4 text-on-surface-variant">${item.receiptCode || '-'}</td>
+                        <td class="py-3 px-4">${item.manufactureDate ? new Date(item.manufactureDate).toLocaleDateString('vi-VN') : '-'}</td>
+                        <td class="py-3 px-4 text-error">${item.expiryDate ? new Date(item.expiryDate).toLocaleDateString('vi-VN') : '-'}</td>
+                        <td class="py-3 px-4">${statusBadge}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="editBatch(${item.batchID})" class="text-primary hover:text-primary-container"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function editBatch(id) {
+            const res = await fetch(`https://localhost:7207/api/batchs/${id}`, {
+                headers: { 'Authorization': 'Bearer ' + getCookie('jwt_token') }
+            });
+            if(res.ok) {
+                const batch = await res.json();
+                document.getElementById('batch-id').value = batch.batchID;
+                document.getElementById('batch-number').value = batch.batchNumber;
+                document.getElementById('batch-mfg').value = batch.manufactureDate ? batch.manufactureDate.split('T')[0] : '';
+                document.getElementById('batch-exp').value = batch.expiryDate ? batch.expiryDate.split('T')[0] : '';
+                document.getElementById('batch-status').value = batch.status;
+                document.getElementById('batch-modal').classList.remove('hidden');
+            }
+        }
+        function closeBatchModal() { document.getElementById('batch-modal').classList.add('hidden'); }
+        
+        async function saveBatch() {
+            const id = document.getElementById('batch-id').value;
+            // Fetch original batch first to preserve relations
+            let batch = null;
+            const getRes = await fetch(`https://localhost:7207/api/batchs/${id}`, {
+                headers: { 'Authorization': 'Bearer ' + getCookie('jwt_token') }
+            });
+            if(getRes.ok) batch = await getRes.json();
+            
+            if(batch) {
+                batch.manufactureDate = document.getElementById('batch-mfg').value ? document.getElementById('batch-mfg').value + "T00:00:00Z" : null;
+                batch.expiryDate = document.getElementById('batch-exp').value ? document.getElementById('batch-exp').value + "T00:00:00Z" : null;
+                
+                // Parse enum to int
+                batch.status = parseInt(document.getElementById('batch-status').value);
+                
+                // Clear navigation properties to avoid cycle tracking issues
+                batch.productVariant = null;
+                batch.goodsReceiptDetail = null;
+
+                const res = await fetch(`https://localhost:7207/api/batchs/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getCookie('jwt_token') },
+                    body: JSON.stringify(batch)
+                });
+                
+                if(res.ok) {
+                    Swal.fire('Thành công', 'Cập nhật Lô thành công', 'success');
+                    closeBatchModal();
+                    loadBatches();
+                } else Swal.fire('Lỗi', 'Không thể cập nhật Lô', 'error');
+            }
+        }
+
+        // ================= SERIALS ================= //
+        async function loadSerials() {
+            let search = document.getElementById('serial-search').value;
+            let status = document.getElementById('serial-status-filter').value;
+            
+            let filters = [];
+            if(search) filters.push(`(contains(tolower(serialNumber), tolower('${search}')) or contains(tolower(productName), tolower('${search}')) or contains(tolower(sku), tolower('${search}')))`);
+            if(status !== 'all') filters.push(`status eq '${status}'`);
+            
+            const skip = (serialPage - 1) * serialPageSize;
+            const fetchLimit = serialPageSize + 1;
+            let query = `?$orderby=serialID desc&$top=${fetchLimit}&$skip=${skip}`;
+            if(filters.length > 0) query += `&$filter=${filters.join(' and ')}`;
+
+            try {
+                const res = await fetch(`https://localhost:7207/api/Serials${query}`, {
+                    headers: { 'Authorization': 'Bearer ' + getCookie('jwt_token') }
+                });
+                if(res.ok) {
+                    const data = await res.json();
+                    let items = Array.isArray(data) ? data : (data.value || []);
+                    const hasNext = items.length > serialPageSize;
+                    if(hasNext) items.pop();
+                    
+                    currentSerials = items;
+                    renderSerials(currentSerials);
+                    
+                    document.getElementById('serial-total-items').innerText = (hasNext ? "Hơn " : "") + (skip + currentSerials.length);
+                    let startItem = currentSerials.length === 0 ? 0 : skip + 1;
+                    let endItem = skip + currentSerials.length;
+                    document.getElementById('serial-page-info').innerText = `${startItem}-${endItem}`;
+                    document.getElementById('serial-current-page').innerText = serialPage;
+                    document.getElementById('serial-prev-btn').disabled = serialPage === 1;
+                    document.getElementById('serial-next-btn').disabled = !hasNext;
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        function renderSerials(data) {
+            const tbody = document.getElementById('serials-table-body');
+            tbody.innerHTML = '';
+            if(data.length === 0) return tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4">Không tìm thấy Serial nào</td></tr>`;
+
+            data.forEach(item => {
+                let statusBadge = '';
+                switch(item.status) {
+                    case 0: statusBadge = `<span class="px-2 py-1 bg-gray-100 text-gray-800 rounded font-medium text-xs">Bản nháp</span>`; break;
+                    case 1: statusBadge = `<span class="px-2 py-1 bg-green-100 text-green-800 rounded font-medium text-xs">Trong kho</span>`; break;
+                    case 2: statusBadge = `<span class="px-2 py-1 bg-blue-100 text-blue-800 rounded font-medium text-xs">Đang đặt giữ</span>`; break;
+                    case 3: statusBadge = `<span class="px-2 py-1 bg-gray-200 text-gray-800 rounded font-medium text-xs">Đã xuất/bán</span>`; break;
+                    case 4: statusBadge = `<span class="px-2 py-1 bg-red-100 text-red-800 rounded font-medium text-xs">Hư hỏng</span>`; break;
+                    case 5: statusBadge = `<span class="px-2 py-1 bg-gray-300 text-gray-800 rounded font-medium text-xs">Đã hủy</span>`; break;
+                    default: statusBadge = `<span class="px-2 py-1 bg-gray-100 text-gray-800 rounded font-medium text-xs">${item.status}</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-surface-bright">
+                        <td class="py-3 px-4 font-medium text-primary-container">${item.serialNumber}</td>
+                        <td class="py-3 px-4">
+                            <div class="font-medium">${item.productName}</div>
+                            <div class="text-xs text-on-surface-variant">${item.sku}</div>
+                        </td>
+                        <td class="py-3 px-4 text-on-surface-variant">${item.batchNumber || '-'}</td>
+                        <td class="py-3 px-4">${statusBadge}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="editSerial(${item.serialID})" class="text-primary hover:text-primary-container"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function editSerial(id) {
+            const res = await fetch(`https://localhost:7207/api/serials/${id}`, {
+                headers: { 'Authorization': 'Bearer ' + getCookie('jwt_token') }
+            });
+            if(res.ok) {
+                const serial = await res.json();
+                document.getElementById('serial-id').value = serial.serialID;
+                document.getElementById('serial-number').value = serial.serialNumber;
+                document.getElementById('serial-status').value = serial.status;
+                document.getElementById('serial-modal').classList.remove('hidden');
+            }
+        }
+        function closeSerialModal() { document.getElementById('serial-modal').classList.add('hidden'); }
+        
+        async function saveSerial() {
+            const id = document.getElementById('serial-id').value;
+            let serial = null;
+            const getRes = await fetch(`https://localhost:7207/api/serials/${id}`, {
+                headers: { 'Authorization': 'Bearer ' + getCookie('jwt_token') }
+            });
+            if(getRes.ok) serial = await getRes.json();
+            
+            if(serial) {
+                serial.status = parseInt(document.getElementById('serial-status').value);
+                
+                // Clear navigation properties to avoid tracking issues
+                serial.productVariant = null;
+                serial.batch = null;
+
+                const res = await fetch(`https://localhost:7207/api/serials/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getCookie('jwt_token') },
+                    body: JSON.stringify(serial)
+                });
+                
+                if(res.ok) {
+                    Swal.fire('Thành công', 'Cập nhật Serial thành công', 'success');
+                    closeSerialModal();
+                    loadSerials();
+                } else Swal.fire('Lỗi', 'Không thể cập nhật Serial', 'error');
+            }
+        }
+    </script>
+}

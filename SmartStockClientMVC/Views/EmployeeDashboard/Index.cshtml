@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Employee Dashboard";
+}
+
+<div class="text-center mt-5">
+    <h1 class="display-4 text-success">Employee Dashboard</h1>
+    <p class="lead">Welcome, @User.Identity.Name! You are logged in as Staff.</p>
+    <hr />
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card border-primary mb-3">
+                <div class="card-header">Products & Inventory</div>
+                <div class="card-body text-primary">
+                    <h5 class="card-title">View Products & Stock</h5>
+                    <p class="card-text">Browse available products and details.</p>
+                    <div class="d-flex gap-2 mt-2">
+                        <a href="/Product" class="btn btn-outline-primary flex-fill">Sản phẩm</a>
+                        <a href="/Inventory" class="btn btn-outline-primary flex-fill">Tồn kho</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-success mb-3">
+                <div class="card-header">Stock Movements</div>
+                <div class="card-body text-success">
+                    <h5 class="card-title">Manage Imports / Exports</h5>
+                    <p class="card-text">Record basic stock movements.</p>
+                    <div class="d-flex gap-2 mt-2">
+                        <a href="/Procurement" class="btn btn-outline-success flex-fill">Nhập kho</a>
+                        <a href="/Issue" class="btn btn-outline-success flex-fill">Xuất kho</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a asp-controller="Auth" asp-action="Logout" class="btn btn-outline-danger">Logout</a>
+    </div>
+</div>

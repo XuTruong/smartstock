@@ -1,0 +1,184 @@
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Product"; }
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-stack-lg">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-background flex items-center gap-3">
+                        Sản phẩm
+                        <span class="bg-surface-container-highest text-primary px-2 py-1 rounded text-sm font-label-md">1,245 mục</span>
+</h2>
+<p class="font-body-sm text-body-sm text-secondary mt-1">Quản lý danh mục hàng hóa trong kho</p>
+</div>
+<button class="bg-primary text-on-primary px-4 py-2 rounded flex items-center gap-2 font-label-lg text-label-lg hover:bg-surface-tint transition-colors shadow-sm">
+<span class="material-symbols-outlined">add</span>
+                    Thêm mới
+                </button>
+</div>
+<!-- Filters Section -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-4 mb-gutter flex flex-col lg:flex-row gap-4">
+<div class="flex-1 relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary">search</span>
+<input class="w-full pl-10 pr-4 py-2 border border-outline-variant rounded focus:border-primary focus:ring-1 focus:ring-primary outline-none font-body-md text-body-md" placeholder="Tìm theo SKU, Tên sản phẩm..." type="text">
+</div>
+<div class="flex flex-wrap gap-4">
+<select class="border border-outline-variant rounded px-3 py-2 bg-surface-container-lowest font-body-md text-body-md focus:border-primary outline-none min-w-[150px]">
+<option value="">Danh mục</option>
+<option value="electronics">Điện tử</option>
+<option value="apparel">May mặc</option>
+<option value="parts">Linh kiện</option>
+</select>
+<select class="border border-outline-variant rounded px-3 py-2 bg-surface-container-lowest font-body-md text-body-md focus:border-primary outline-none min-w-[150px]">
+<option value="">Thương hiệu</option>
+<option value="samsung">Samsung</option>
+<option value="apple">Apple</option>
+<option value="sony">Sony</option>
+</select>
+<select class="border border-outline-variant rounded px-3 py-2 bg-surface-container-lowest font-body-md text-body-md focus:border-primary outline-none min-w-[180px]">
+<option value="">Phương thức theo dõi</option>
+<option value="serial">Serial Number</option>
+<option value="batch">Batch / Lô</option>
+<option value="quantity">Số lượng (Quantity)</option>
+</select>
+</div>
+</div>
+<!-- Data Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[800px]">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="p-3  text-xs font-normal text-on-surface-variant">SKU</th>
+<th class="p-3  text-xs font-normal text-on-surface-variant">Tên sản phẩm</th>
+<th class="p-3  text-xs font-normal text-on-surface-variant">Danh mục</th>
+<th class="p-3  text-xs font-normal text-on-surface-variant">Thương hiệu</th>
+<th class="p-3  text-xs font-normal text-on-surface-variant text-right">Tổng tồn</th>
+<th class="p-3  text-xs font-normal text-on-surface-variant">Theo dõi</th>
+<th class="p-3  text-xs font-normal text-on-surface-variant text-center w-24">Hành động</th>
+</tr>
+</thead>
+<tbody class="font-body-md text-body-md">
+<!-- Row 1 -->
+<tr class="border-b border-outline-variant hover:bg-surface-container-lowest/50 transition-colors">
+<td class="p-3 font-medium text-on-surface">PRD-EL-001</td>
+<td class="p-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-surface-container-high rounded flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary">smartphone</span>
+</div>
+<span class="font-medium text-on-surface">Samsung Galaxy S23 Ultra</span>
+</div>
+</td>
+<td class="p-3 text-secondary">Điện thoại</td>
+<td class="p-3 text-secondary">Samsung</td>
+<td class="p-3 text-right font-medium">145</td>
+<td class="p-3">
+<span class="px-2 py-1 bg-surface-variant text-on-surface-variant rounded text-xs font-medium">Serial</span>
+</td>
+<td class="p-3 text-center">
+<button class="text-secondary hover:text-primary transition-colors p-1"><span class="material-symbols-outlined text-sm">more_vert</span></button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="border-b border-outline-variant hover:bg-surface-container-lowest/50 transition-colors">
+<td class="p-3 font-medium text-on-surface">PRD-EL-042</td>
+<td class="p-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-surface-container-high rounded flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary">laptop_mac</span>
+</div>
+<span class="font-medium text-on-surface">MacBook Pro 16" M3 Max</span>
+</div>
+</td>
+<td class="p-3 text-secondary">Máy tính xách tay</td>
+<td class="p-3 text-secondary">Apple</td>
+<td class="p-3 text-right font-medium text-primary">12</td>
+<td class="p-3">
+<span class="px-2 py-1 bg-surface-variant text-on-surface-variant rounded text-xs font-medium">Serial</span>
+</td>
+<td class="p-3 text-center">
+<button class="text-secondary hover:text-primary transition-colors p-1"><span class="material-symbols-outlined text-sm">more_vert</span></button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="border-b border-outline-variant hover:bg-surface-container-lowest/50 transition-colors">
+<td class="p-3 font-medium text-on-surface">PRD-PT-105</td>
+<td class="p-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-surface-container-high rounded flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary">memory</span>
+</div>
+<span class="font-medium text-on-surface">Vi xử lý Intel Core i9-14900K</span>
+</div>
+</td>
+<td class="p-3 text-secondary">Linh kiện PC</td>
+<td class="p-3 text-secondary">Intel</td>
+<td class="p-3 text-right font-medium">50</td>
+<td class="p-3">
+<span class="px-2 py-1 bg-secondary-container text-on-secondary-container rounded text-xs font-medium">Batch</span>
+</td>
+<td class="p-3 text-center">
+<button class="text-secondary hover:text-primary transition-colors p-1"><span class="material-symbols-outlined text-sm">more_vert</span></button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="border-b border-outline-variant hover:bg-surface-container-lowest/50 transition-colors">
+<td class="p-3 font-medium text-on-surface">PRD-AC-892</td>
+<td class="p-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-surface-container-high rounded flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary">cable</span>
+</div>
+<span class="font-medium text-on-surface">Cáp sạc USB-C to USB-C 2m</span>
+</div>
+</td>
+<td class="p-3 text-secondary">Phụ kiện</td>
+<td class="p-3 text-secondary">Anker</td>
+<td class="p-3 text-right font-medium">1,200</td>
+<td class="p-3">
+<span class="px-2 py-1 bg-surface-container-highest text-on-surface rounded text-xs font-medium">Quantity</span>
+</td>
+<td class="p-3 text-center">
+<button class="text-secondary hover:text-primary transition-colors p-1"><span class="material-symbols-outlined text-sm">more_vert</span></button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-lowest/50 transition-colors">
+<td class="p-3 font-medium text-on-surface">PRD-AU-021</td>
+<td class="p-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-surface-container-high rounded flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary">headphones</span>
+</div>
+<span class="font-medium text-on-surface">Tai nghe Sony WH-1000XM5</span>
+</div>
+</td>
+<td class="p-3 text-secondary">Âm thanh</td>
+<td class="p-3 text-secondary">Sony</td>
+<td class="p-3 text-right font-medium">85</td>
+<td class="p-3">
+<span class="px-2 py-1 bg-surface-variant text-on-surface-variant rounded text-xs font-medium">Serial</span>
+</td>
+<td class="p-3 text-center">
+<button class="text-secondary hover:text-primary transition-colors p-1"><span class="material-symbols-outlined text-sm">more_vert</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="p-4 border-t border-outline-variant flex items-center justify-between bg-surface-container-lowest">
+<span class="font-body-sm text-body-sm text-secondary">Hiển thị 1 - 5 của 1,245</span>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-low text-secondary disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded bg-primary text-on-primary font-label-sm">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-low text-on-surface font-label-sm">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-low text-on-surface font-label-sm">3</button>
+<span class="px-1 text-secondary">...</span>
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-low text-on-surface font-label-sm">249</button>
+<button class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container-low text-secondary">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</div>

@@ -1,0 +1,61 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36811.4
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartStockWebAPI", "SmartStockWebAPI.csproj", "{80D7F9D0-61E3-47F5-99DC-F0815F1A834C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BusinessObjects", "..\BusinessObjects\BusinessObjects.csproj", "{3E3AB5D7-2385-40AF-87CB-FFC90B27B7EB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Repositories", "..\Repositories\Repositories.csproj", "{2EF6A942-B378-4029-8C42-D0CB454D8561}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Services", "..\Services\Services.csproj", "{6CA9D8B5-F501-40C2-8747-C1BFBEC80C1A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartStockClientMVC", "..\SmartStockClientMVC\SmartStockClientMVC.csproj", "{C579B9A5-9414-492B-9087-D5644603F4A9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartStockClientRazorPage", "..\SmartStockClientRazorPage\SmartStockClientRazorPage.csproj", "{7A852C5C-E1AE-4797-9D21-46D31AE5B196}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataAccessLayer", "..\DataAccessLayer\DataAccessLayer.csproj", "{14BA60E6-8B6C-42E1-9703-E4E46EC03873}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{80D7F9D0-61E3-47F5-99DC-F0815F1A834C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{80D7F9D0-61E3-47F5-99DC-F0815F1A834C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{80D7F9D0-61E3-47F5-99DC-F0815F1A834C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{80D7F9D0-61E3-47F5-99DC-F0815F1A834C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3E3AB5D7-2385-40AF-87CB-FFC90B27B7EB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3E3AB5D7-2385-40AF-87CB-FFC90B27B7EB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3E3AB5D7-2385-40AF-87CB-FFC90B27B7EB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3E3AB5D7-2385-40AF-87CB-FFC90B27B7EB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2EF6A942-B378-4029-8C42-D0CB454D8561}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2EF6A942-B378-4029-8C42-D0CB454D8561}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2EF6A942-B378-4029-8C42-D0CB454D8561}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2EF6A942-B378-4029-8C42-D0CB454D8561}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6CA9D8B5-F501-40C2-8747-C1BFBEC80C1A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6CA9D8B5-F501-40C2-8747-C1BFBEC80C1A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6CA9D8B5-F501-40C2-8747-C1BFBEC80C1A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6CA9D8B5-F501-40C2-8747-C1BFBEC80C1A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C579B9A5-9414-492B-9087-D5644603F4A9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C579B9A5-9414-492B-9087-D5644603F4A9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C579B9A5-9414-492B-9087-D5644603F4A9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C579B9A5-9414-492B-9087-D5644603F4A9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A852C5C-E1AE-4797-9D21-46D31AE5B196}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A852C5C-E1AE-4797-9D21-46D31AE5B196}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A852C5C-E1AE-4797-9D21-46D31AE5B196}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A852C5C-E1AE-4797-9D21-46D31AE5B196}.Release|Any CPU.Build.0 = Release|Any CPU
+		{14BA60E6-8B6C-42E1-9703-E4E46EC03873}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{14BA60E6-8B6C-42E1-9703-E4E46EC03873}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{14BA60E6-8B6C-42E1-9703-E4E46EC03873}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{14BA60E6-8B6C-42E1-9703-E4E46EC03873}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {D9FDA2E7-5AB3-4095-B76A-B39C773CBAE0}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,115 @@
+@page
+@model SmartStockClientRazorPage.Pages.StockAdjustment.IndexModel
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "StockAdjustment"; ViewData["Title"] = "Quản lý Điều chỉnh Kho"; }
+
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fade-in">
+    <div>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface">Quản lý Điều chỉnh Kho</h2>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Ghi nhận mất mát, hư hỏng, tìm thấy hàng hoặc cập nhật sai lệch tồn kho.</p>
+    </div>
+    <div class="flex items-center gap-2">
+        <button class="border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors px-4 py-2 rounded font-button-text text-button-text flex items-center gap-2 shadow-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]">download</span>
+            Xuất Excel
+        </button>
+        <a href="/StockAdjustment/Create" class="bg-primary-container text-on-primary-container hover:bg-primary-container/90 transition-colors px-4 py-2 rounded font-button-text text-button-text flex items-center gap-2 shadow-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            Tạo phiếu điều chỉnh
+        </a>
+    </div>
+</div>
+
+<!-- Filters & Controls Bar -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 flex flex-col md:flex-row items-end md:items-center justify-between gap-4 mt-6">
+    <div class="flex flex-wrap items-center gap-4 w-full md:w-auto">
+        <!-- Text Filter -->
+        <div class="flex flex-col gap-1 w-full md:w-auto">
+            <label class="font-data-label text-data-label text-on-surface-variant">TÌM KIẾM</label>
+            <input type="text" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full md:w-[220px]" placeholder="Tìm ID phiếu, Sản phẩm..." />
+        </div>
+        <!-- Status Filter -->
+        <div class="flex flex-col gap-1 w-full md:w-auto">
+            <label class="font-data-label text-data-label text-on-surface-variant">TRẠNG THÁI</label>
+            <select class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full md:w-[160px] appearance-none cursor-pointer">
+                <option value="all">Tất cả</option>
+                <option value="1">Chờ duyệt</option>
+                <option value="2">Đã duyệt</option>
+                <option value="3">Từ chối</option>
+            </select>
+        </div>
+        <!-- Reason Filter -->
+        <div class="flex flex-col gap-1 w-full md:w-auto">
+            <label class="font-data-label text-data-label text-on-surface-variant">LÝ DO</label>
+            <select class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full md:w-[160px] appearance-none cursor-pointer">
+                <option value="all">Tất cả</option>
+                <option value="damage">Hàng hỏng/lỗi</option>
+                <option value="loss">Mất mát</option>
+                <option value="found">Tìm thấy thêm</option>
+                <option value="audit">Sai lệch kiểm kê</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Data Table Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-x-auto mt-6">
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-surface border-b border-outline-variant">
+                <th class="py-3 px-4 text-xs font-normal text-on-surface-variant whitespace-nowrap font-semibold">MÃ PHIẾU</th>
+                <th class="py-3 px-4 text-xs font-normal text-on-surface-variant whitespace-nowrap font-semibold">NGÀY ĐIỀU CHỈNH</th>
+                <th class="py-3 px-4 text-xs font-normal text-on-surface-variant whitespace-nowrap font-semibold">SẢN PHẨM / SKU</th>
+                <th class="py-3 px-4 text-xs font-normal text-on-surface-variant text-right whitespace-nowrap font-semibold">SL ĐIỀU CHỈNH</th>
+                <th class="py-3 px-4 text-xs font-normal text-on-surface-variant whitespace-nowrap font-semibold">LÝ DO</th>
+                <th class="py-3 px-4 text-xs font-normal text-on-surface-variant whitespace-nowrap font-semibold">TRẠNG THÁI</th>
+                <th class="py-3 px-4 text-xs font-normal text-on-surface-variant text-right whitespace-nowrap"></th>
+            </tr>
+        </thead>
+        <tbody class="font-body-sm text-body-sm divide-y divide-outline-variant/50">
+            <!-- Row 1 -->
+            <tr class="hover:bg-surface-bright transition-colors group">
+                <td class="py-3 px-4 font-data-label text-primary-container font-medium">ADJ-2023-001</td>
+                <td class="py-3 px-4 text-on-surface-variant">15/10/2023</td>
+                <td class="py-3 px-4">
+                    <p class="text-on-surface font-medium">Mô tơ điện 3 pha</p>
+                    <p class="font-data-label text-[11px] text-on-surface-variant">SKU-MT3-001</p>
+                </td>
+                <td class="py-3 px-4 text-right font-data-label text-red-600 font-bold">-5</td>
+                <td class="py-3 px-4 text-on-surface-variant">Hàng hỏng/lỗi</td>
+                <td class="py-3 px-4">
+                    <span class="inline-flex items-center px-2 py-1 rounded font-data-label text-[11px] font-medium bg-blue-100 text-blue-800">Đã duyệt</span>
+                </td>
+                <td class="py-3 px-4 text-right">
+                    <button class="text-primary hover:underline font-button-text">Xem chi tiết</button>
+                </td>
+            </tr>
+            <!-- Row 2 -->
+            <tr class="hover:bg-surface-bright transition-colors group">
+                <td class="py-3 px-4 font-data-label text-primary-container font-medium">ADJ-2023-002</td>
+                <td class="py-3 px-4 text-on-surface-variant">16/10/2023</td>
+                <td class="py-3 px-4">
+                    <p class="text-on-surface font-medium">Cáp đồng bọc nhựa 2x1.5</p>
+                    <p class="font-data-label text-[11px] text-on-surface-variant">SKU-CAB-005</p>
+                </td>
+                <td class="py-3 px-4 text-right font-data-label text-green-600 font-bold">+10</td>
+                <td class="py-3 px-4 text-on-surface-variant">Tìm thấy thêm</td>
+                <td class="py-3 px-4">
+                    <span class="inline-flex items-center px-2 py-1 rounded font-data-label text-[11px] font-medium bg-yellow-100 text-yellow-800">Chờ duyệt</span>
+                </td>
+                <td class="py-3 px-4 text-right">
+                    <button class="text-primary hover:underline font-button-text">Duyệt phiếu</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <!-- Pagination Footer -->
+    <div class="border-t border-outline-variant p-4 flex items-center justify-between bg-surface-lowest">
+        <span class="font-body-sm text-on-surface-variant">Hiển thị 2 trong số 12 bản ghi</span>
+        <div class="flex gap-1">
+            <button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container disabled:opacity-50" disabled><span class="material-symbols-outlined text-sm">chevron_left</span></button>
+            <button class="w-8 h-8 flex items-center justify-center rounded bg-primary text-on-primary font-medium text-sm">1</button>
+            <button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container disabled:opacity-50" disabled><span class="material-symbols-outlined text-sm">chevron_right</span></button>
+        </div>
+    </div>
+</div>

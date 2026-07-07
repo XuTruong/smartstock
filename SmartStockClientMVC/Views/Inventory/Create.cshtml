@@ -1,0 +1,783 @@
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Inventory"; }
+
+<!-- Page Header & Actions -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+        <div class="flex items-center gap-2 text-secondary font-body-sm text-body-sm mb-1">
+            <a class="hover:text-primary transition-colors text-sm" href="/Inventory">Tồn kho</a>
+            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+            <span class="text-sm font-semibold">Tạo phiếu kiểm kê</span>
+        </div>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface">Tạo phiếu kiểm kê mới</h2>
+    </div>
+    <div class="flex gap-2">
+        <a href="/Inventory" class="px-4 py-2 rounded border border-outline-variant text-secondary hover:bg-surface-container transition-all flex items-center justify-center font-medium">
+            Hủy bỏ
+        </a>
+        <button id="btn-save-draft" onclick="saveSession('DRAFT')" class="px-4 py-2 rounded bg-surface-container text-on-surface hover:bg-surface-container-high transition-all flex items-center justify-center gap-1 font-semibold">
+            <span class="material-symbols-outlined text-[18px]">save</span> Lưu nháp
+        </button>
+        <button id="btn-save-submit" onclick="saveSession('SUBMIT')" class="px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container transition-all flex items-center justify-center gap-1 font-semibold shadow-sm">
+            <span class="material-symbols-outlined text-[18px]">send</span> Gửi duyệt
+        </button>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- Left Column: Fields and Items Table -->
+    <div class="lg:col-span-3 flex flex-col gap-6">
+        <!-- Fields Card -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2 font-semibold">
+                <span class="material-symbols-outlined text-primary">info</span>
+                Thông tin kiểm kê
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Warehouse -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Kho kiểm kê <span class="text-error">*</span></label>
+                    <select id="warehouse-select" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer" onchange="onWarehouseChange()">
+                        <option value="">Chọn kho...</option>
+                    </select>
+                </div>
+                <!-- Count Type -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Loại kiểm kê <span class="text-error">*</span></label>
+                    <select id="count-type-select" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer">
+                        <option value="0">Toàn bộ (FULL)</option>
+                        <option value="1">Một phần (PARTIAL)</option>
+                        <option value="2">Theo vị trí (LOCATION)</option>
+                        <option value="3">Theo sản phẩm (PRODUCT)</option>
+                    </select>
+                </div>
+                <!-- Count Date -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Ngày kiểm kê <span class="text-error">*</span></label>
+                    <input id="count-date" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer" type="date"/>
+                </div>
+                <!-- Person in charge -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Người phụ trách</label>
+                    <input id="creator-name" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm bg-surface-container-low text-secondary outline-none font-semibold" readonly type="text" value=""/>
+                </div>
+            </div>
+            <!-- Note -->
+            <div class="flex flex-col gap-1 mt-4">
+                <label class="font-data-label text-data-label text-secondary font-medium">Ghi chú</label>
+                <textarea id="session-note" rows="2" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary focus:ring-1 focus:ring-primary resize-none" placeholder="Nhập ghi chú hoặc mô tả về đợt kiểm kê..."></textarea>
+            </div>
+        </section>
+
+        <!-- Items Table Card -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-outline-variant">
+                <h3 class="font-title-md text-title-md text-on-surface flex items-center gap-2 font-semibold">
+                    <span class="material-symbols-outlined text-primary">list_alt</span>
+                    Danh sách chi tiết hàng hóa
+                </h3>
+                <button type="button" onclick="openAddProductModal()" class="px-4 py-1.5 bg-primary text-on-primary font-button-text text-button-text rounded hover:bg-primary-container hover:text-on-primary-container transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                    Thêm sản phẩm
+                </button>
+            </div>
+            
+            <div class="overflow-x-auto border border-outline-variant rounded w-full overflow-hidden">
+                <table class="w-full text-left border-collapse whitespace-nowrap min-w-max">
+                    <thead>
+                        <tr class="bg-surface-container-low border-b border-outline-variant">
+                            <th class="p-3 text-xs font-semibold text-secondary w-12 text-center">STT</th>
+                            <th class="p-3 text-xs font-semibold text-secondary">SẢN PHẨM / SKU</th>
+                            <th class="p-3 text-xs font-semibold text-secondary w-36">VỊ TRÍ</th>
+                            <th class="p-3 text-xs font-semibold text-secondary text-right w-28">TỒN HỆ THỐNG</th>
+                            <th class="p-3 text-xs font-semibold text-secondary text-right w-32">SL THỰC TẾ</th>
+                            <th class="p-3 text-xs font-semibold text-secondary text-right w-24">CHÊNH LỆCH</th>
+                            <th class="p-3 text-xs font-semibold text-secondary">LÝ DO CHÊNH LỆCH / GHI CHÚ</th>
+                            <th class="p-3 text-xs font-semibold text-secondary text-center w-20">THAO TÁC</th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-tbody">
+                        <tr>
+                            <td colspan="8" class="text-center py-8 text-on-surface-variant">Chưa có sản phẩm nào được chọn. Vui lòng bấm "Thêm sản phẩm".</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Right Column: Summary Card -->
+    <div class="lg:col-span-1">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-4 sticky top-6">
+            <h3 class="font-title-md text-title-md text-on-surface pb-2 border-b border-outline-variant font-semibold">Tóm tắt kiểm kê</h3>
+            <div class="flex justify-between items-center py-1">
+                <span class="text-sm text-secondary">Tổng SKU:</span>
+                <span id="summary-skus" class="text-sm font-bold text-on-surface">0</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+                <span class="text-sm text-secondary">Tổng tồn HT:</span>
+                <span id="summary-sys" class="text-sm font-bold text-on-surface">0</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+                <span class="text-sm text-secondary">Tổng thực tế:</span>
+                <span id="summary-act" class="text-sm font-bold text-primary">0</span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-outline-variant pb-3">
+                <span class="text-sm text-secondary">Tổng chênh lệch:</span>
+                <span id="summary-var" class="text-sm font-bold text-on-surface">0</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+                <span class="text-sm text-secondary uppercase font-bold text-[11px]">Trạng thái:</span>
+                <span class="px-2 py-0.5 bg-blue-100 text-blue-800 border border-blue-200 text-[10px] rounded font-bold">DRAFT</span>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Add Product Modal (Hidden by default) -->
+<div id="product-detail-modal" class="fixed inset-0 z-[60] flex items-center justify-center bg-on-surface/50 backdrop-blur-sm hidden p-4">
+    <div class="bg-surface-container-lowest rounded-xl shadow-lg w-full max-w-lg flex flex-col border border-outline-variant overflow-hidden">
+        <div class="p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+            <h3 class="font-title-md text-title-md font-bold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">add_box</span>
+                Thêm sản phẩm kiểm kê
+            </h3>
+            <button class="text-on-surface-variant hover:text-error transition-colors" onclick="closeAddProductModal()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="p-6 flex flex-col gap-4">
+            <!-- Product selection -->
+            <div class="flex flex-col gap-1">
+                <label class="font-body-sm font-semibold text-secondary">Sản phẩm <span class="text-error">*</span></label>
+                <select id="modal-product" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary cursor-pointer" onchange="onModalProductChange()">
+                    <option value="">Chọn sản phẩm...</option>
+                </select>
+            </div>
+            <!-- Location selection -->
+            <div class="flex flex-col gap-1">
+                <label class="font-body-sm font-semibold text-secondary">Vị trí kệ <span class="text-error">*</span></label>
+                <select id="modal-location" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary cursor-pointer" onchange="onModalLocationChange()">
+                    <option value="">Chọn vị trí...</option>
+                </select>
+            </div>
+            <!-- System Quantity Preview -->
+            <div class="bg-surface-container-low p-4 rounded border border-outline-variant flex justify-between items-center">
+                <span class="text-sm text-secondary font-medium">Tồn hệ thống tại vị trí này:</span>
+                <span id="modal-sys-qty" class="text-lg font-bold text-on-surface">--</span>
+            </div>
+        </div>
+        <div class="p-4 bg-surface-container-low border-t border-outline-variant flex justify-end gap-2">
+            <button type="button" onclick="closeAddProductModal()" class="px-4 py-2 border border-outline-variant rounded text-secondary font-medium hover:bg-surface-container transition-all">Hủy</button>
+            <button type="button" onclick="addProductToGrid()" class="px-4 py-2 bg-primary text-on-primary rounded font-bold hover:bg-primary-container hover:text-on-primary-container transition-all shadow-sm">Thêm sản phẩm</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const API_URL = "https://localhost:7207/api/inventory-counts";
+        const WH_API_URL = "https://localhost:7207/api/Warehouses";
+        const PROD_API_URL = "https://localhost:7207/api/Products";
+        const LOC_API_URL = "https://localhost:7207/api/StorageLocations";
+        const BALANCE_API_URL = "https://localhost:7207/api/StockBalances";
+
+        let selectedWarehouseId = null;
+        let productsList = [];
+        let locationsList = [];
+        let balancesList = [];
+        let gridItems = []; // Array of { productID, productName, sku, locationID, locationCode, systemQuantity, actualQuantity, varianceReason, note, files: [] }
+
+        // Active logged-in user
+        const getSimulatedUser = () => {
+            return {
+                id: CURRENT_USER_ID,
+                name: CURRENT_USER_NAME,
+                role: CURRENT_USER_ROLE
+            };
+        };
+
+        $(document).ready(function() {
+            // Set date default to today (local time)
+            const localDate = new Date();
+            const year = localDate.getFullYear();
+            const month = String(localDate.getMonth() + 1).padStart(2, '0');
+            const day = String(localDate.getDate()).padStart(2, '0');
+            document.getElementById("count-date").value = `${year}-${month}-${day}`;
+
+            // Set creator name
+            const user = getSimulatedUser();
+            $("#creator-name").val(`${user.name} (${user.role})`);
+
+            // Fetch Warehouses
+            loadWarehouses();
+        });
+
+        function getHeaders() {
+            const user = getSimulatedUser();
+            return {
+                "X-User-Id": user.id,
+                "X-User-Role": user.role,
+                "Content-Type": "application/json"
+            };
+        }
+
+        function loadWarehouses() {
+            $.ajax({
+                url: WH_API_URL,
+                type: "GET",
+                success: function(data) {
+                    const select = $("#warehouse-select");
+                    const list = data.value || data;
+                    list.forEach(wh => {
+                        const whId = wh.warehouseID !== undefined ? wh.warehouseID : wh.WarehouseID;
+                        const whName = wh.warehouseName !== undefined ? wh.warehouseName : wh.WarehouseName;
+                        select.append(`<option value="${whId}">${whName}</option>`);
+                    });
+                }
+            });
+        }
+
+        function onWarehouseChange() {
+            const newWarehouseId = $("#warehouse-select").val();
+            if (newWarehouseId !== selectedWarehouseId) {
+                if (gridItems.length > 0) {
+                    Swal.fire({
+                        title: "Thay đổi kho?",
+                        text: "Thay đổi kho kiểm kê sẽ xóa các sản phẩm hiện có trong danh sách chi tiết!",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonText: "Đồng ý",
+                        cancelButtonText: "Quay lại"
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            selectedWarehouseId = newWarehouseId;
+                            gridItems = [];
+                            updateGridTable();
+                            loadWarehouseData(selectedWarehouseId);
+                        } else {
+                            $("#warehouse-select").val(selectedWarehouseId);
+                        }
+                    });
+                } else {
+                    selectedWarehouseId = newWarehouseId;
+                    loadWarehouseData(selectedWarehouseId);
+                }
+            }
+        }
+
+        function loadWarehouseData(whId) {
+            if (!whId) {
+                productsList = [];
+                locationsList = [];
+                balancesList = [];
+                return;
+            }
+
+            // Load products from API
+            $.ajax({
+                url: PROD_API_URL + "?$expand=productVariants",
+                type: "GET",
+                success: function(res) {
+                    productsList = res.value || res; // depending on OData structure
+                }
+            });
+
+            // Load locations in this warehouse and filter client-side
+            $.ajax({
+                url: LOC_API_URL,
+                type: "GET",
+                success: function(res) {
+                    const list = res.value || res;
+                    locationsList = list.filter(l => {
+                        const whIdField = l.warehouseID !== undefined ? l.warehouseID : l.WarehouseID;
+                        return whIdField == whId;
+                    });
+                }
+            });
+
+            // Load stock balances to filter products in this warehouse
+            $.ajax({
+                url: BALANCE_API_URL,
+                type: "GET",
+                success: function(res) {
+                    balancesList = res.value || res;
+                }
+            });
+        }
+
+        function openAddProductModal() {
+            if (!selectedWarehouseId) {
+                Swal.fire("Thông báo", "Vui lòng chọn Kho kiểm kê trước khi thêm sản phẩm.", "warning");
+                return;
+            }
+
+            const locIdsInWh = new Set(locationsList.map(l => l.locationID !== undefined ? l.locationID : l.LocationID));
+            // Get product IDs in the current warehouse from stock balances
+            const variantIdsInWh = new Set(
+                balancesList
+                    .filter(b => {
+                        const bLocId = b.locationID !== undefined ? b.locationID : b.LocationID;
+                        return locIdsInWh.has(bLocId);
+                    })
+                    .map(b => b.variantID !== undefined ? b.variantID : b.VariantID)
+            );
+
+            // Populate Product dropdown (only show products in this warehouse)
+            const prodSelect = $("#modal-product");
+            prodSelect.html('<option value="">Chọn sản phẩm...</option>');
+            productsList.forEach(p => {
+                const variants = p.productVariants || p.ProductVariants || [];
+                variants.forEach(v => {
+                    const varId = v.variantID !== undefined ? v.variantID : v.VariantID;
+                    if (variantIdsInWh.has(varId)) {
+                        const prodName = p.productName !== undefined ? p.productName : p.ProductName;
+                        const varName = v.variantName !== undefined ? v.variantName : v.VariantName;
+                        const sku = v.sku !== undefined ? v.sku : v.SKU;
+                        const displayName = `${prodName} - ${varName} (${sku})`;
+                        prodSelect.append(`<option value="${varId}">${displayName}</option>`);
+                    }
+                });
+            });
+
+            // Populate Location dropdown
+            const locSelect = $("#modal-location");
+            locSelect.html('<option value="">Chọn vị trí...</option>');
+            locationsList.forEach(l => {
+                const locId = l.locationID !== undefined ? l.locationID : l.LocationID;
+                const locCode = l.locationCode !== undefined ? l.locationCode : l.LocationCode;
+                locSelect.append(`<option value="${locId}">${locCode}</option>`);
+            });
+
+            $("#modal-sys-qty").text("--");
+            $("#product-detail-modal").removeClass("hidden");
+        }
+
+        function closeAddProductModal() {
+            $("#product-detail-modal").addClass("hidden");
+        }
+
+        function onModalProductChange() {
+            const varId = $("#modal-product").val();
+            if (varId) {
+                const locIdsInWh = new Set(locationsList.map(l => l.locationID !== undefined ? l.locationID : l.LocationID));
+                const match = balancesList.find(b => {
+                    const bVarId = b.variantID !== undefined ? b.variantID : b.VariantID;
+                    const bLocId = b.locationID !== undefined ? b.locationID : b.LocationID;
+                    return bVarId == varId && locIdsInWh.has(bLocId);
+                });
+                if (match) {
+                    const matchLocId = match.locationID !== undefined ? match.locationID : match.LocationID;
+                    $("#modal-location").val(matchLocId);
+                } else {
+                    $("#modal-location").val("");
+                }
+            } else {
+                $("#modal-location").val("");
+            }
+            fetchSystemQuantity();
+        }
+
+        function onModalLocationChange() {
+            fetchSystemQuantity();
+        }
+
+        function fetchSystemQuantity() {
+            const prodId = $("#modal-product").val();
+            const locId = $("#modal-location").val();
+
+            if (!prodId || !locId) {
+                $("#modal-sys-qty").text("--");
+                return;
+            }
+
+            // Fetch balance from API and filter client-side
+            $.ajax({
+                url: BALANCE_API_URL,
+                type: "GET",
+                success: function(data) {
+                    const list = data.value || data;
+                    const match = list.find(b => {
+                        const bVarId = b.variantID !== undefined ? b.variantID : b.VariantID;
+                        const bLocId = b.locationID !== undefined ? b.locationID : b.LocationID;
+                        return bVarId == prodId && bLocId == locId;
+                    });
+                    const balance = match ? (match.quantity !== undefined ? match.quantity : match.Quantity) : 0;
+                    $("#modal-sys-qty").text(balance);
+                },
+                error: function() {
+                    $("#modal-sys-qty").text("0");
+                }
+            });
+        }
+
+        function addProductToGrid() {
+            const varId = parseInt($("#modal-product").val());
+            const locId = parseInt($("#modal-location").val());
+            const sysQty = parseInt($("#modal-sys-qty").text()) || 0;
+
+            if (!varId || !locId) {
+                Swal.fire("Lỗi", "Vui lòng chọn sản phẩm và vị trí.", "error");
+                return;
+            }
+
+            // Check if combination already exists in grid
+            const exists = gridItems.some(i => i.variantID === varId && i.locationID === locId);
+            if (exists) {
+                Swal.fire("Lỗi", "Sản phẩm tại vị trí này đã được thêm vào danh sách.", "error");
+                return;
+            }
+
+            let foundVariant = null;
+            let foundProduct = null;
+            for (let p of productsList) {
+                const variants = p.productVariants || p.ProductVariants || [];
+                const v = variants.find(varObj => (varObj.variantID !== undefined ? varObj.variantID : varObj.VariantID) === varId);
+                if (v) {
+                    foundVariant = v;
+                    foundProduct = p;
+                    break;
+                }
+            }
+
+            const location = locationsList.find(l => {
+                const lId = l.locationID !== undefined ? l.locationID : l.LocationID;
+                return lId === locId;
+            });
+
+            const prodName = foundProduct ? (foundProduct.productName !== undefined ? foundProduct.productName : foundProduct.ProductName) : "Unknown";
+            const varName = foundVariant ? (foundVariant.variantName !== undefined ? foundVariant.variantName : foundVariant.VariantName) : "Standard";
+            const prodSku = foundVariant ? (foundVariant.sku !== undefined ? foundVariant.sku : foundVariant.SKU) : "N/A";
+            const locCode = location ? (location.locationCode !== undefined ? location.locationCode : location.LocationCode) : "N/A";
+
+            gridItems.push({
+                variantID: varId,
+                productName: `${prodName} - ${varName}`,
+                sku: prodSku,
+                locationID: locId,
+                locationCode: locCode,
+                systemQuantity: sysQty,
+                actualQuantity: sysQty, // Default to system quantity
+                varianceReason: "",
+                note: "",
+                files: [] // Holds local File objects to upload
+            });
+
+            updateGridTable();
+            closeAddProductModal();
+        }
+
+        function removeGridItem(idx) {
+            gridItems.splice(idx, 1);
+            updateGridTable();
+        }
+
+        function updateItemQuantity(idx, val) {
+            const item = gridItems[idx];
+            item.actualQuantity = parseInt(val) || 0;
+            const variance = item.actualQuantity - item.systemQuantity;
+            
+            const varianceCell = $(`#variance-${idx}`);
+            varianceCell.text(variance > 0 ? `+${variance}` : variance);
+            
+            if (variance < 0) {
+                varianceCell.removeClass("text-green-600 text-on-surface").addClass("text-error");
+            } else if (variance > 0) {
+                varianceCell.removeClass("text-error text-on-surface").addClass("text-green-600 font-bold");
+            } else {
+                varianceCell.removeClass("text-error text-green-600 font-bold").addClass("text-on-surface");
+            }
+
+            updateSummary();
+        }
+
+        function updateItemVarianceReason(idx, val) {
+            gridItems[idx].varianceReason = val;
+        }
+
+        function triggerFileInput(idx) {
+            $(`#file-input-${idx}`).click();
+        }
+
+        function handleFileSelect(idx, files) {
+            const item = gridItems[idx];
+            for (let i = 0; i < files.length; i++) {
+                item.files.push(files[i]);
+            }
+            renderEvidenceThumbnails(idx);
+        }
+
+        function removeSelectedFile(idx, fileIdx) {
+            gridItems[idx].files.splice(fileIdx, 1);
+            renderEvidenceThumbnails(idx);
+        }
+
+        function renderEvidenceThumbnails(idx) {
+            const item = gridItems[idx];
+            const container = $(`#evidences-container-${idx}`);
+            container.html("");
+
+            item.files.forEach((file, fIdx) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    container.append(`
+                        <div class="relative w-12 h-12 border border-outline-variant rounded overflow-hidden shadow-sm group">
+                            <img src="${e.target.result}" class="w-full h-full object-cover"/>
+                            <button type="button" onclick="removeSelectedFile(${idx}, ${fIdx})" class="absolute inset-0 bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <span class="material-symbols-outlined text-sm">close</span>
+                            </button>
+                        </div>
+                    `);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updateGridTable() {
+            const tbody = $("#items-tbody");
+            if (gridItems.length === 0) {
+                tbody.html('<tr><td colspan="8" class="text-center py-8 text-on-surface-variant">Chưa có sản phẩm nào được chọn. Vui lòng bấm "Thêm sản phẩm".</td></tr>');
+                updateSummary();
+                return;
+            }
+
+            let html = "";
+            gridItems.forEach((item, idx) => {
+                const variance = item.actualQuantity - item.systemQuantity;
+                let varClass = "text-on-surface";
+                let varText = variance;
+                if (variance < 0) varClass = "text-error";
+                else if (variance > 0) {
+                    varClass = "text-green-600 font-bold";
+                    varText = `+${variance}`;
+                }
+
+                html += `
+                    <tr class="border-b border-outline-variant hover:bg-surface-bright transition-colors">
+                        <td class="p-3 text-center font-medium">${idx + 1}</td>
+                        <td class="p-3">
+                            <div class="flex flex-col">
+                                <span class="font-body-sm text-body-sm font-semibold text-on-surface">${item.productName}</span>
+                                <span class="text-xs text-secondary">${item.sku}</span>
+                            </div>
+                        </td>
+                        <td class="p-3 font-body-sm text-body-sm font-semibold text-secondary">${item.locationCode}</td>
+                        <td class="p-3 text-right font-body-sm text-body-sm">${item.systemQuantity}</td>
+                        <td class="p-3 text-right">
+                            <input type="number" value="${item.actualQuantity}" min="0" oninput="updateItemQuantity(${idx}, this.value)" class="w-20 px-2 py-1 border border-outline-variant rounded text-right focus:border-primary outline-none font-semibold text-sm"/>
+                        </td>
+                        <td id="variance-${idx}" class="p-3 text-right font-body-sm text-body-sm ${varClass}">${varText}</td>
+                        <td class="p-3">
+                            <div class="flex flex-col gap-2">
+                                <input type="text" value="${item.varianceReason}" oninput="updateItemVarianceReason(${idx}, this.value)" placeholder="Lý do chênh lệch (nếu có)..." class="w-full px-3 py-1 border border-outline-variant rounded focus:border-primary outline-none text-xs"/>
+                                <!-- Image Evidence Upload section -->
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="triggerFileInput(${idx})" class="px-2 py-1 bg-surface-container hover:bg-surface-container-high rounded text-[11px] font-semibold text-secondary flex items-center gap-1 border border-outline-variant">
+                                        <span class="material-symbols-outlined text-[14px]">photo_camera</span> Chọn ảnh
+                                    </button>
+                                    <input type="file" multiple id="file-input-${idx}" accept="image/*" class="hidden" onchange="handleFileSelect(${idx}, this.files)"/>
+                                    <!-- Thumbnails container -->
+                                    <div id="evidences-container-${idx}" class="flex items-center gap-1 flex-wrap"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-3 text-center">
+                            <button type="button" onclick="removeGridItem(${idx})" class="text-error hover:text-red-700 p-1 rounded hover:bg-surface-container transition-all" title="Xóa dòng này">
+                                <span class="material-symbols-outlined text-[18px]">delete</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.html(html);
+            // Render thumbnails again for items since table was re-created
+            gridItems.forEach((item, idx) => {
+                renderEvidenceThumbnails(idx);
+            });
+
+            updateSummary();
+        }
+
+        function updateSummary() {
+            let totalSkus = gridItems.length;
+            let totalSys = 0;
+            let totalAct = 0;
+            let totalVar = 0;
+
+            gridItems.forEach(i => {
+                totalSys += i.systemQuantity;
+                totalAct += i.actualQuantity;
+                totalVar += (i.actualQuantity - i.systemQuantity);
+            });
+
+            $("#summary-skus").text(totalSkus);
+            $("#summary-sys").text(totalSys);
+            $("#summary-act").text(totalAct);
+            $("#summary-var").text(totalVar > 0 ? `+${totalVar}` : totalVar);
+        }
+
+        function saveSession(actionType) {
+            if (!selectedWarehouseId) {
+                Swal.fire("Lỗi", "Vui lòng chọn Kho kiểm kê.", "error");
+                return;
+            }
+
+            if (gridItems.length === 0) {
+                Swal.fire("Lỗi", "Vui lòng thêm ít nhất một sản phẩm để kiểm kê.", "error");
+                return;
+            }
+
+            // Check actual quantity >= 0
+            for (let i = 0; i < gridItems.length; i++) {
+                if (gridItems[i].actualQuantity < 0) {
+                    Swal.fire("Lỗi", `Số lượng thực tế của sản phẩm '${gridItems[i].productName}' tại vị trí '${gridItems[i].locationCode}' phải lớn hơn hoặc bằng 0.`, "error");
+                    return;
+                }
+            }
+
+            // Show loading
+            Swal.fire({
+                title: "Đang lưu phiếu kiểm kê",
+                text: "Vui lòng chờ...",
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            try {
+                const sessionDate = $("#count-date").val();
+                const sessionNote = $("#session-note").val();
+                const countType = parseInt($("#count-type-select").val());
+
+                if (!sessionDate) {
+                    throw new Error("Vui lòng chọn ngày kiểm kê.");
+                }
+
+                // Prepare session payload with local timezone-naive date format
+                const payload = {
+                    warehouseID: parseInt(selectedWarehouseId),
+                    countType: countType,
+                    countDate: sessionDate + "T00:00:00",
+                    note: sessionNote,
+                    details: gridItems.map(i => ({
+                        variantID: i.variantID,
+                        locationID: i.locationID,
+                        actualQuantity: i.actualQuantity,
+                        varianceReason: i.varianceReason,
+                        note: i.note
+                    }))
+                };
+
+                // 1. Save main session DRAFT
+                $.ajax({
+                    url: API_URL,
+                    type: "POST",
+                    headers: getHeaders(),
+                    data: JSON.stringify(payload),
+                    success: async function(res) {
+                        try {
+                            const session = res.data !== undefined ? res.data : res;
+                            if (!session) {
+                                throw new Error("No session data returned from server.");
+                            }
+                            const sessionID = session.sessionID !== undefined ? session.sessionID : session.SessionID;
+                            const details = session.details !== undefined ? session.details : session.Details;
+                            const detailsList = details || [];
+
+                            // 2. Upload evidences for details
+                            // We must match gridItems to response details based on ProductID and LocationID to get detailId
+                            for (let i = 0; i < gridItems.length; i++) {
+                                const item = gridItems[i];
+                                const matchedDetail = detailsList.find(d => {
+                                    const dVarId = d.variantID !== undefined ? d.variantID : d.VariantID;
+                                    const dLocId = d.locationID !== undefined ? d.locationID : d.LocationID;
+                                    return dVarId === item.variantID && dLocId === item.locationID;
+                                });
+                                
+                                if (matchedDetail && item.files.length > 0) {
+                                    const detailId = matchedDetail.countDetailID !== undefined ? matchedDetail.countDetailID : matchedDetail.CountDetailID;
+                                    
+                                    // Upload all files for this detail
+                                    for (let f = 0; f < item.files.length; f++) {
+                                        const formData = new FormData();
+                                        formData.append("file", item.files[f]);
+                                        formData.append("description", `Evidence for ${item.productName}`);
+
+                                        await new Promise((resolve) => {
+                                            $.ajax({
+                                                url: `https://localhost:7207/api/inventory-count-details/${detailId}/evidences`,
+                                                type: "POST",
+                                                headers: {
+                                                    "X-User-Id": getHeaders()["X-User-Id"],
+                                                    "X-User-Role": getHeaders()["X-User-Role"]
+                                                    // Do NOT set Content-Type header when uploading FormData
+                                                },
+                                                data: formData,
+                                                processData: false,
+                                                contentType: false,
+                                                success: function() {
+                                                    resolve();
+                                                },
+                                                error: function(uploadErr) {
+                                                    console.error("Upload evidence error: ", uploadErr);
+                                                    resolve(); // proceed anyway
+                                                }
+                                            });
+                                        });
+                                    }
+                                }
+                            }
+
+                            // 3. If action is SUBMIT, call submit endpoint
+                            if (actionType === "SUBMIT") {
+                                $.ajax({
+                                    url: `${API_URL}/${sessionID}/submit`,
+                                    type: "POST",
+                                    headers: getHeaders(),
+                                    success: function() {
+                                        Swal.close();
+                                        Swal.fire({
+                                            title: "Thành công!",
+                                            text: "Đã tạo và gửi duyệt phiếu kiểm kê.",
+                                            icon: "success"
+                                        }).then(() => {
+                                            window.location.href = "/Inventory";
+                                        });
+                                    },
+                                    error: function(err) {
+                                        Swal.close();
+                                        Swal.fire("Cảnh báo", `Đã lưu nháp nhưng gửi duyệt thất bại: ${err.responseJSON?.message || ""}`, "warning").then(() => {
+                                            window.location.href = "/Inventory";
+                                        });
+                                    }
+                                });
+                            } else {
+                                Swal.close();
+                                Swal.fire({
+                                    title: "Thành công!",
+                                    text: "Đã lưu nháp phiếu kiểm kê thành công.",
+                                    icon: "success"
+                                }).then(() => {
+                                    window.location.href = "/Inventory";
+                                });
+                            }
+                        } catch (e) {
+                            console.error("Error inside success handler: ", e);
+                            Swal.close();
+                            Swal.fire("Lỗi", "Không thể xử lý phản hồi từ máy chủ.", "error");
+                        }
+                    },
+                    error: function(err) {
+                        Swal.close();
+                        Swal.fire("Lỗi", err.responseJSON?.message || "Không thể lưu phiếu kiểm kê.", "error");
+                    }
+                });
+            } catch (outerErr) {
+                console.error("Error preparing saveSession: ", outerErr);
+                Swal.close();
+                Swal.fire("Lỗi", outerErr.message || "Đã xảy ra lỗi khi chuẩn bị dữ liệu gửi đi.", "error");
+            }
+        }
+    </script>
+}

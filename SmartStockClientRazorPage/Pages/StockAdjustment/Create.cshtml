@@ -1,0 +1,124 @@
+@page
+@model SmartStockClientRazorPage.Pages.StockAdjustment.CreateModel
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "StockAdjustment"; ViewData["Title"] = "Tạo phiếu điều chỉnh kho"; }
+
+<!-- Page Header & Global Actions -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-stack-lg animate-fade-in">
+    <div>
+        <h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Tạo phiếu điều chỉnh kho</h2>
+        <p class="font-body-sm text-body-sm text-secondary mt-1">Mã phiếu tự động sinh ra bởi hệ thống</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Cột trái: Thông tin chính -->
+    <div class="lg:col-span-2 flex flex-col gap-6">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 h-full">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2 font-semibold">
+                <span class="material-symbols-outlined text-primary-container">info</span>
+                Thông tin phiếu điều chỉnh
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary">Ngày điều chỉnh <span class="text-error">*</span></label>
+                    <input id="adjustmentDate" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent" type="datetime-local" />
+                </div>
+                
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary">Lý do điều chỉnh <span class="text-error">*</span></label>
+                    <select id="reason" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent cursor-pointer">
+                        <option value="damage">Hàng hỏng/lỗi</option>
+                        <option value="loss">Mất mát</option>
+                        <option value="found">Tìm thấy thêm</option>
+                        <option value="audit">Sai lệch kiểm kê</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-1 md:col-span-2">
+                    <label class="font-data-label text-data-label text-secondary">Ghi chú thêm</label>
+                    <textarea id="notes" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container outline-none bg-transparent resize-none" placeholder="Nhập ghi chú giải trình..." rows="3"></textarea>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Cột phải: File đính kèm -->
+    <div class="lg:col-span-1">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 h-full">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2 font-semibold">
+                <span class="material-symbols-outlined text-primary-container">attach_file</span>
+                Biên bản đính kèm
+            </h3>
+            <div class="flex flex-col gap-4">
+                <p class="text-body-sm font-body-sm text-secondary">Tải lên biên bản kiểm kê hoặc hình ảnh hàng hỏng (Tùy chọn).</p>
+                <div class="border-2 border-dashed border-outline-variant rounded-lg p-6 flex flex-col items-center justify-center gap-2 hover:bg-surface-container-low transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[32px] text-secondary">cloud_upload</span>
+                    <p class="text-body-sm font-body-sm text-on-surface">Kéo thả hoặc <span class="text-primary hover:underline">Chọn file</span></p>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="mt-6 animate-fade-in">
+    <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 flex flex-col flex-1">
+        <div class="flex items-center justify-between mb-4 pb-2 border-b border-outline-variant">
+            <h3 class="font-title-md text-title-md text-on-surface flex items-center gap-2 font-semibold">
+                <span class="material-symbols-outlined text-primary-container">list_alt</span>
+                Sản phẩm điều chỉnh
+            </h3>
+            <button class="px-3 py-1.5 bg-primary-container text-on-primary-container font-button-text text-button-text rounded hover:bg-opacity-90 transition-colors flex items-center justify-center gap-1.5 shadow-sm active:scale-95" type="button">
+                <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                Thêm sản phẩm
+            </button>
+        </div>
+        
+        <div class="overflow-x-auto border border-outline-variant rounded w-full overflow-hidden">
+            <table class="w-full text-left border-collapse data-table whitespace-nowrap min-w-max">
+                <thead>
+                    <tr class="bg-surface-container-low border-b border-outline-variant">
+                        <th class="p-3 text-xs font-normal text-secondary font-semibold">Sản phẩm / SKU</th>
+                        <th class="p-3 text-xs font-normal text-secondary font-semibold">Vị trí kho</th>
+                        <th class="p-3 text-xs font-normal text-secondary font-semibold">Tồn hiện tại</th>
+                        <th class="p-3 text-xs font-normal text-secondary font-semibold text-right">SL Tăng/Giảm</th>
+                        <th class="p-3 text-xs font-normal text-secondary font-semibold text-center w-12">Xóa</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant font-body-sm text-body-sm">
+                    <!-- Demo row -->
+                    <tr class="hover:bg-surface-bright transition-colors">
+                        <td class="p-3 font-body-sm text-body-sm text-on-surface font-medium">Mô tơ điện 3 pha<br><span class="text-xs text-secondary font-normal">SKU-MT3-001</span></td>
+                        <td class="p-3 font-body-sm text-body-sm text-on-surface">Khu A-01</td>
+                        <td class="p-3 font-body-sm text-body-sm text-on-surface">150</td>
+                        <td class="p-3 text-right font-body-sm text-body-sm font-medium">
+                            <input type="number" class="w-24 px-2 py-1 border border-outline rounded text-right bg-transparent" placeholder="-5 or +5" value="-5">
+                        </td>
+                        <td class="p-3 text-center">
+                            <button type="button" class="text-on-surface-variant hover:text-error transition-colors">
+                                <span class="material-symbols-outlined" style="font-size: 20px;">delete</span>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div class="mt-6 animate-fade-in">
+    <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+        <div class="flex flex-col lg:flex-row justify-between gap-8 items-end">
+            <div class="flex-1"></div>
+            <div class="flex-1 lg:max-w-md flex flex-col justify-end gap-4">
+                <div class="flex gap-3 mt-4">
+                    <a href="/StockAdjustment" class="flex-1 py-3 text-center border border-outline text-secondary font-button-text text-button-text rounded-lg hover:bg-surface-container-high transition-colors">Hủy bỏ</a>
+                    <button class="flex-[2] py-3 bg-primary-container text-on-primary font-button-text text-button-text rounded-lg hover:opacity-90 transition-colors flex justify-center items-center gap-2 shadow-sm active:scale-[0.98]" type="button">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">save</span>
+                        Tạo phiếu điều chỉnh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<div class="h-8"></div>

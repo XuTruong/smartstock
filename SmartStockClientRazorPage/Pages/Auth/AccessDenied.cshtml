@@ -1,0 +1,33 @@
+@page
+@{
+    ViewData["Title"] = "Từ chối truy cập - SmartStock";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Từ chối truy cập - SmartStock</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen font-['Inter']">
+    <div class="max-w-md w-full text-center p-8 bg-white border border-gray-200 rounded-xl shadow-sm">
+        <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <span class="material-symbols-outlined text-4xl">block</span>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">Không có quyền truy cập</h1>
+        <p class="text-gray-600 mb-8">Bạn không có quyền xem trang này. Vui lòng liên hệ quản trị viên hoặc đăng nhập bằng tài khoản khác.</p>
+        <div class="flex flex-col gap-3">
+            <a href="/Home/Index" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 px-4 rounded-lg transition-colors">
+                Quay về trang chủ
+            </a>
+            <a href="/Auth/Logout" class="w-full bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 font-semibold py-2.5 px-4 rounded-lg transition-colors">
+                Đăng xuất / Đổi tài khoản
+            </a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,62 @@
+@page
+@model SmartStockClientRazorPage.Pages.Brand.EditModel
+@{
+    Layout = "_Layout";
+    ViewData["ActivePage"] = "Brand";
+    ViewData["Title"] = "Chỉnh sửa thương hiệu";
+}
+
+<form method="post">
+    <input type="hidden" asp-for="Brand.BrandID" />
+
+    <!-- Breadcrumbs -->
+    <nav class="flex items-center gap-2 mb-stack-sm text-on-surface-variant font-body-sm">
+        <a class="hover:text-primary transition-colors" href="/Brand">Thương hiệu</a>
+        <span class="material-symbols-outlined text-sm">chevron_right</span>
+        <span class="text-on-surface">Chỉnh sửa thương hiệu</span>
+    </nav>
+
+    <!-- Header Section -->
+    <div class="flex justify-between items-end mb-stack-lg">
+        <div>
+            <h2 class="font-headline-lg text-headline-lg text-on-surface">Chỉnh sửa thương hiệu</h2>
+            <p class="font-body-sm text-on-surface-variant">Cập nhật thông tin chi tiết của nhãn hàng.</p>
+        </div>
+        <div class="flex gap-stack-md">
+            <a href="/Brand" class="px-6 py-2 rounded-full border border-outline-variant text-primary font-button-text hover:bg-surface-container transition-all active:scale-95 flex items-center justify-center">
+                Hủy bỏ
+            </a>
+            <button type="submit" class="px-6 py-2 rounded-full bg-primary text-on-primary font-button-text shadow-sm hover:bg-primary-container transition-all active:scale-95">
+                Lưu thay đổi
+            </button>
+        </div>
+    </div>
+
+    <!-- Form Section -->
+    <div class="max-w-3xl bg-surface-container-lowest p-stack-lg border border-outline-variant rounded-xl shadow-sm">
+        <div class="flex items-center gap-2 mb-stack-md border-b border-outline-variant/20 pb-stack-sm">
+            <span class="material-symbols-outlined text-primary">edit</span>
+            <h3 class="font-title-md text-title-md font-semibold">Thông tin thương hiệu</h3>
+        </div>
+
+        <div asp-validation-summary="ModelOnly" class="text-error font-body-sm mb-4"></div>
+
+        <div class="flex flex-col gap-6">
+            <div>
+                <label class="block font-body-sm font-semibold mb-2">Tên thương hiệu *</label>
+                <input asp-for="Brand.BrandName" class="w-full px-4 py-2 border border-outline-variant rounded-full focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-surface-container-lowest" required />
+                <span asp-validation-for="Brand.BrandName" class="text-error text-xs mt-1 block"></span>
+            </div>
+
+            <div>
+                <label class="block font-body-sm font-semibold mb-2">Quốc gia / Xuất xứ</label>
+                <input asp-for="Brand.Country" class="w-full px-4 py-2 border border-outline-variant rounded-full focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-surface-container-lowest" />
+                <span asp-validation-for="Brand.Country" class="text-error text-xs mt-1 block"></span>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

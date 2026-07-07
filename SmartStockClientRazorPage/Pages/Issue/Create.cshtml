@@ -1,0 +1,1006 @@
+@page
+@model SmartStockClientRazorPage.Pages.Issue.CreateModel
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Issue"; ViewData["Title"] = "Tạo phiếu xuất kho mới"; }
+
+<!-- Page Header & Actions -->
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-stack-lg gap-4">
+    <div>
+        <div class="flex items-center gap-2 mb-1">
+            <a class="text-secondary hover:text-primary-container font-body-sm text-body-sm flex items-center transition-colors" href="/Issue">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                <span class="ml-1">Quay lại danh sách</span>
+            </a>
+        </div>
+        <h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Tạo phiếu xuất kho mới</h2>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+    <!-- Top Cards -->
+    <div class="lg:col-span-2">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 h-full">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2 font-semibold">
+                <span class="material-symbols-outlined text-primary-container">info</span>
+                Thông tin chung
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                <div class="flex flex-col gap-1 md:col-span-2">
+                    <label class="font-data-label text-data-label text-secondary">Tên Khách hàng / Đại lý <span class="text-error">*</span></label>
+                    <input id="receiverName" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent" placeholder="Nhập tên khách hàng / đại lý nhận hàng..." type="text"/>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary">Ngày xuất dự kiến <span class="text-error">*</span></label>
+                    <input id="issueDate" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent" type="datetime-local" />
+                </div>
+            </div>
+        </section>
+    </div>
+    <!-- Right Card: Notes -->
+    <div class="lg:col-span-1">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 h-full flex flex-col">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2 font-semibold">
+                <span class="material-symbols-outlined text-primary-container">edit_note</span>
+                Ghi chú xuất kho
+            </h3>
+            <div class="flex-1">
+                <div class="flex flex-col gap-1 h-full font-body-sm">
+                    <label class="font-data-label text-data-label text-secondary">Lý do xuất</label>
+                    <textarea id="reason" class="flex-1 w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent resize-none" placeholder="Nhập lý do xuất, ghi chú nội bộ..." rows="4"></textarea>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Middle Section: Dynamic Tables -->
+<div class="mt-6 flex justify-between items-center mb-4">
+    <h3 class="font-title-md text-title-md text-on-surface flex items-center gap-2 font-bold">
+        <span class="material-symbols-outlined text-primary-container">format_list_bulleted</span>
+        Danh sách hàng hóa xuất kho
+    </h3>
+    <button class="px-4 py-2 bg-primary-container text-white font-button-text text-button-text rounded-lg hover:opacity-90 transition-colors flex items-center gap-1.5 shadow-sm active:scale-95 duration-150" onclick="openAddModal()" type="button">
+        <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+        Thêm sản phẩm
+    </button>
+</div>
+
+<div class="space-y-6">
+    <!-- Table 1: NONE (Không quản lý lô/serial) -->
+    <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+        <h4 class="font-title-sm text-on-surface mb-3 flex items-center gap-2 font-semibold text-secondary">
+            <span class="material-symbols-outlined text-outline">inventory_2</span>
+            1. Hàng hóa thông thường (Không quản lý Lô/Serial)
+        </h4>
+        <div class="overflow-x-auto border border-outline-variant rounded-lg w-full bg-surface-container-lowest">
+            <table class="w-full text-left border-collapse data-table whitespace-nowrap min-w-[800px] table-auto">
+                <thead>
+                    <tr class="bg-surface-container-low border-b border-outline-variant">
+                        <th class="p-3 text-xs text-secondary font-semibold text-center w-12">STT</th>
+                        <th class="p-3 text-xs text-secondary font-semibold">Mã SKU / Sản phẩm</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-24">Vị trí kho</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-24">ĐVT</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-32 text-right">Số lượng</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-40 text-right">Đơn giá (VNĐ)</th>
+                        <th class="p-3 text-xs text-secondary font-semibold text-right min-w-[150px]">Thành tiền</th>
+                        <th class="p-3 text-xs text-secondary font-semibold text-center w-20">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-none" class="font-body-sm text-body-sm">
+                    <tr><td colspan="8" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Table 2: BATCH (Quản lý theo Số lô) -->
+    <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+        <h4 class="font-title-sm text-on-surface mb-3 flex items-center gap-2 font-semibold text-secondary">
+            <span class="material-symbols-outlined text-outline">calendar_today</span>
+            2. Hàng hóa quản lý theo Số lô (Batch Tracking)
+        </h4>
+        <div class="overflow-x-auto border border-outline-variant rounded-lg w-full bg-surface-container-lowest">
+            <table class="w-full text-left border-collapse data-table whitespace-nowrap min-w-[950px] table-auto">
+                <thead>
+                    <tr class="bg-surface-container-low border-b border-outline-variant">
+                        <th class="p-3 text-xs text-secondary font-semibold text-center w-12">STT</th>
+                        <th class="p-3 text-xs text-secondary font-semibold">Mã SKU / Sản phẩm</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-24">Vị trí kho</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-24">ĐVT</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-28 text-right">Số lượng</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-44">Số lô / Vị trí</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-36 text-right">Đơn giá (VNĐ)</th>
+                        <th class="p-3 text-xs text-secondary font-semibold text-right min-w-[130px]">Thành tiền</th>
+                        <th class="p-3 text-xs text-secondary font-semibold text-center w-20">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-batch" class="font-body-sm text-body-sm">
+                    <tr><td colspan="9" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Table 3: SERIAL (Quản lý theo Số serial) -->
+    <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+        <h4 class="font-title-sm text-on-surface mb-3 flex items-center gap-2 font-semibold text-secondary">
+            <span class="material-symbols-outlined text-outline">qr_code_2</span>
+            3. Hàng hóa quản lý theo Số serial (Serial Tracking)
+        </h4>
+        
+        <div class="overflow-x-auto border border-outline-variant rounded-lg w-full bg-surface-container-lowest">
+            <table class="w-full text-left border-collapse data-table whitespace-nowrap min-w-[950px] table-auto">
+                <thead>
+                    <tr class="bg-surface-container-low border-b border-outline-variant">
+                        <th class="p-3 text-xs text-secondary font-semibold text-center w-12">STT</th>
+                        <th class="p-3 text-xs text-secondary font-semibold">Mã SKU / Sản phẩm</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-24">Vị trí kho</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-24">ĐVT</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-28 text-right">Số lượng</th>
+                        <th class="p-3 text-xs text-secondary font-semibold min-w-[220px]">Danh sách số serial <span class="text-error">*</span></th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-36 text-right">Đơn giá (VNĐ)</th>
+                        <th class="p-3 text-xs text-secondary font-semibold text-right min-w-[130px]">Thành tiền</th>
+                        <th class="p-3 text-xs text-secondary font-semibold text-center w-20">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-serial" class="font-body-sm text-body-sm">
+                    <tr><td colspan="9" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Table 4: BATCH_AND_SERIAL (Quản lý theo Lô và Số serial) -->
+    <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+        <h4 class="font-title-sm text-on-surface mb-3 flex items-center gap-2 font-semibold text-secondary">
+            <span class="material-symbols-outlined text-outline">layers</span>
+            4. Hàng hóa quản lý theo Lô và Số serial (Batch &amp; Serial)
+        </h4>
+        
+        <div class="overflow-x-auto border border-outline-variant rounded-lg w-full bg-surface-container-lowest">
+            <table class="w-full text-left border-collapse data-table whitespace-nowrap min-w-[950px] table-auto">
+                <thead>
+                    <tr class="bg-surface-container-low border-b border-outline-variant">
+                        <th class="p-3 text-xs text-secondary font-semibold text-center w-12">STT</th>
+                        <th class="p-3 text-xs text-secondary font-semibold">Mã SKU / Sản phẩm</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-24">Vị trí kho</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-24">ĐVT</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-28 text-right">Số lượng</th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-36">Số lô / Vị trí</th>
+                        <th class="p-3 text-xs text-secondary font-semibold min-w-[250px]">Danh sách số serial <span class="text-error">*</span></th>
+                        <th class="p-3 text-xs text-secondary font-semibold w-36 text-right">Đơn giá (VNĐ)</th>
+                        <th class="p-3 text-xs text-secondary font-semibold text-right min-w-[130px]">Thành tiền</th>
+                        <th class="p-3 text-xs text-secondary font-semibold text-center w-20">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-batch-serial" class="font-body-sm text-body-sm">
+                    <tr><td colspan="10" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div class="mt-6 animate-fade-in">
+    <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+        <div class="flex flex-col lg:flex-row justify-between gap-8 items-end">
+            <div class="flex-1"></div>
+            <div class="flex-1 lg:max-w-md flex flex-col justify-end gap-4">
+                <div class="flex justify-between items-end border-b border-outline-variant pb-2">
+                    <span class="font-title-md text-title-md text-on-surface font-bold">Tổng số lượng xuất:</span>
+                    <span id="total-qty" class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary-container font-bold animate-pulse">0</span>
+                </div>
+                <div class="flex justify-between items-end border-b border-outline-variant pb-2 mt-2">
+                    <span class="font-title-md text-title-md text-on-surface font-bold">Tổng tiền:</span>
+                    <span id="total-amount" class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary-container font-bold">0 ₫</span>
+                </div>
+                <div class="flex gap-3 mt-4">
+                    <a href="/Issue" class="flex-1 py-3 text-center border border-outline text-secondary font-button-text text-button-text rounded-lg hover:bg-surface-container-high transition-colors">Hủy bỏ</a>
+                    <button onclick="submitIssue()" class="flex-[2] py-3 bg-primary-container text-on-primary font-button-text text-button-text rounded-lg hover:opacity-90 transition-colors flex justify-center items-center gap-2 shadow-sm active:scale-[0.98]" type="button">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">save</span>
+                        @(Model.IsAdmin ? "Lưu & Duyệt Phiếu" : "Xác nhận lưu Nháp")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<div class="h-8"></div>
+
+<!-- Modal Thêm Sản Phẩm -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/50 backdrop-blur-sm hidden animate-fade-in" id="add-product-modal">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg w-full max-w-2xl flex flex-col m-4">
+        <div class="flex items-center justify-between p-6 border-b border-outline-variant">
+            <h3 class="font-title-md text-title-md font-bold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary-container">add_box</span>
+                Thêm Sản Phẩm
+            </h3>
+            <button class="text-on-surface-variant hover:text-error transition-colors" onclick="closeModal()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="p-6 flex-1 flex flex-col gap-4">
+            
+            <div class="flex flex-col gap-2">
+                <label class="font-data-label text-data-label text-secondary font-medium">Sản phẩm gốc <span class="text-error">*</span></label>
+                <select id="modal-product" onchange="onProductChange()" class="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg outline-none">
+                    <option value="" disabled selected>Chọn sản phẩm...</option>
+                </select>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label class="font-data-label text-data-label text-secondary font-medium">Biến thể (Phiên bản) <span class="text-error">*</span></label>
+                <select id="modal-variant" onchange="onVariantChange()" class="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg outline-none">
+                    <option value="" disabled selected>Chọn biến thể...</option>
+                </select>
+                <div id="variant-info" class="text-[12px] text-primary-container font-medium hidden"></div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label class="font-data-label text-data-label text-secondary font-medium">Vị trí kho <span class="text-error">*</span></label>
+                <select id="modal-location" class="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg outline-none">
+                    <option value="" disabled selected>Vui lòng chọn Biến thể trước...</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-2">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Đơn vị xuất <span class="text-error">*</span></label>
+                    <select id="modal-unit" class="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg outline-none">
+                        <option value="" disabled selected>Chọn ĐVT...</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Số lượng xuất <span class="text-error">*</span></label>
+                    <input id="modal-qty" class="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg outline-none" min="1" placeholder="1" type="number" value="1"/>
+                </div>
+            </div>
+
+        </div>
+        <div class="p-6 border-t border-outline-variant bg-surface flex justify-end gap-3 rounded-b-xl">
+            <button class="px-6 py-2 rounded-lg border border-outline-variant text-secondary hover:bg-surface-container-high transition-colors" onclick="closeModal()">Hủy</button>
+            <button class="px-6 py-2 rounded-lg bg-primary-container text-on-primary font-button-text text-button-text hover:bg-opacity-90 transition-colors flex items-center gap-2" onclick="addProductToList()">
+                <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                Thêm Vào Phiếu
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<script>
+    function toggleSerialInput(index) {
+        const wrapper = document.getElementById(`serial-input-wrapper-${index}`);
+        const text = document.getElementById(`toggle-text-${index}`);
+        if (wrapper && wrapper.classList.contains('hidden')) {
+            wrapper.classList.remove('hidden');
+            if(text) text.innerText = "Ẩn nhập thủ công";
+        } else if (wrapper) {
+            wrapper.classList.add('hidden');
+            if(text) text.innerText = "Nhập thủ công";
+        }
+    }
+</script>
+<script>
+    const productVariantsData = @Html.Raw(ViewData["ProductVariants"] ?? "[]");
+    let groupedProducts = {};
+    let issueItems = [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+        let now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('issueDate').value = now.toISOString().slice(0,16);
+
+        productVariantsData.forEach(v => {
+            if (!groupedProducts[v.productID]) {
+                groupedProducts[v.productID] = { id: v.productID, name: v.productName, variants: [] };
+            }
+            groupedProducts[v.productID].variants.push(v);
+        });
+
+        const pSelect = document.getElementById('modal-product');
+        Object.values(groupedProducts).forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.innerText = p.name;
+            pSelect.appendChild(opt);
+        });
+    });
+
+    function openAddModal() {
+        document.getElementById('add-product-modal').classList.remove('hidden');
+        document.getElementById('modal-product').value = "";
+        document.getElementById('modal-variant').innerHTML = '<option value="" disabled selected>Chọn biến thể...</option>';
+        document.getElementById('modal-location').innerHTML = '<option value="" disabled selected>Vui lòng chọn Biến thể trước...</option>';
+        document.getElementById('modal-unit').innerHTML = '<option value="" disabled selected>Chọn ĐVT...</option>';
+        document.getElementById('modal-qty').value = "1";
+    }
+
+    function closeModal() { document.getElementById('add-product-modal').classList.add('hidden'); }
+
+    function onProductChange() {
+        document.getElementById('variant-info').classList.add('hidden');
+        const pId = document.getElementById('modal-product').value;
+        const vSelect = document.getElementById('modal-variant');
+        vSelect.innerHTML = '<option value="" disabled selected>Chọn biến thể...</option>';
+        if(groupedProducts[pId]) {
+            groupedProducts[pId].variants.forEach(v => {
+                const trackingMethodNames = ["Không", "Lô", "Serial", "Lô + Serial"];
+                const opt = document.createElement('option');
+                opt.value = v.variantID;
+                opt.innerText = v.sku + " | " + v.variantName + " (" + trackingMethodNames[v.trackingMethod] + ")";
+                vSelect.appendChild(opt);
+            });
+        }
+    }
+
+    async function onVariantChange() {
+        const vId = parseInt(document.getElementById('modal-variant').value);
+        const lSelect = document.getElementById('modal-location');
+        const uSelect = document.getElementById('modal-unit');
+        
+        lSelect.innerHTML = '<option value="" disabled selected>Đang tải tồn kho...</option>';
+        uSelect.innerHTML = '<option value="" disabled selected>Chọn ĐVT...</option>';
+
+        let variant = null;
+        Object.values(groupedProducts).forEach(p => {
+            const f = p.variants.find(x => x.variantID === vId);
+            if(f) variant = f;
+        });
+
+        if (variant) {
+            const variantInfo = document.getElementById('variant-info');
+            variantInfo.classList.remove('hidden');
+            variantInfo.innerText = `Giá bán lẻ cơ bản: ${formatCurrency(variant.costPrice || 0)} đ / đơn vị nhỏ nhất`;
+
+            variant.allowedUnits.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.unitID;
+                opt.setAttribute('data-factor', u.conversionFactor);
+                opt.innerText = `${u.unitName} (${u.symbol}) - HS: ${u.conversionFactor}`;
+                uSelect.appendChild(opt);
+            });
+            const baseUnit = variant.allowedUnits.find(u => u.conversionFactor === 1);
+            if (baseUnit) uSelect.value = baseUnit.unitID;
+
+            // Tracking method UI logic
+            if (variant.trackingMethod === 1 || variant.trackingMethod === 3) {
+                lSelect.innerHTML = '<option value="0" selected>Tự động xác định theo Lô (FIFO)</option>';
+                lSelect.disabled = true;
+            } else {
+                lSelect.disabled = false;
+            }
+
+            try {
+                const res = await fetch(`/Issue/Create?handler=GetLocationsForProduct&productId=${vId}`);
+                if (res.ok) {
+                    let stocks = await res.json();
+                    
+                    // Remove already allocated quantities and serials from stocks
+                    issueItems.forEach(item => {
+                        if (item.VariantID === vId) {
+                            if (item.TrackingMethod === 1 || item.TrackingMethod === 3) {
+                                let qtyToSubtract = item.Quantity * item.UnitFactor;
+                                for (let stock of stocks) {
+                                    if (stock.batchID === item.BatchID && stock.locationID === item.LocationID) {
+                                        let sub = Math.min(stock.quantity, qtyToSubtract);
+                                        stock.quantity -= sub;
+                                        qtyToSubtract -= sub;
+                                        if (item.TrackingMethod === 3 && stock.serials && item.SerialNumbers) {
+                                            stock.serials = stock.serials.filter(s => !item.SerialNumbers.includes(s));
+                                        }
+                                    }
+                                }
+                            } else {
+                                let qtyToSubtract = item.Quantity * item.UnitFactor;
+                                for (let stock of stocks) {
+                                    if (stock.locationID === item.LocationID) {
+                                        let sub = Math.min(stock.quantity, qtyToSubtract);
+                                        stock.quantity -= sub;
+                                        qtyToSubtract -= sub;
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    
+                    variant.availableStocks = stocks;
+                    let totalInventory = 0;
+                    stocks.forEach(s => totalInventory += s.quantity);
+                    
+                    const variantInfo = document.getElementById('variant-info');
+                    if (variantInfo) {
+                        const priceText = `Giá bán lẻ cơ bản: ${formatCurrency(variant.costPrice || 0)} đ / đơn vị nhỏ nhất`;
+                        const stockText = `<br><span class="text-primary font-medium mt-1 inline-block">Tổng tồn kho hiện tại: ${totalInventory} ${baseUnit ? baseUnit.symbol : ''}</span>`;
+                        variantInfo.innerHTML = priceText + stockText;
+                        variantInfo.classList.remove('hidden');
+                    }
+
+                    if (variant.trackingMethod !== 1 && variant.trackingMethod !== 3) {
+                        lSelect.innerHTML = '';
+                        if (stocks.length === 0) {
+                            lSelect.innerHTML = '<option value="" disabled selected>Biến thể này hiện đang hết hàng!</option>';
+                        } else {
+                            // Aggregate by location for NONE and SERIAL
+                            let locations = [];
+                            stocks.forEach(s => {
+                                if(!locations.find(l => l.locationID === s.locationID)) {
+                                    locations.push({ locationID: s.locationID, locationName: s.locationName, totalQty: 0 });
+                                }
+                                let loc = locations.find(l => l.locationID === s.locationID);
+                                loc.totalQty += s.quantity;
+                            });
+                            
+                            if (locations.length === 1) {
+                                const opt = document.createElement('option');
+                                opt.value = locations[0].locationID; 
+                                opt.innerText = `Kho: ${locations[0].locationName} (SL Tồn: ${locations[0].totalQty} ${baseUnit ? baseUnit.symbol : ''})`;
+                                opt.setAttribute('data-name', locations[0].locationName);
+                                opt.selected = true;
+                                lSelect.appendChild(opt);
+                            } else {
+                                lSelect.innerHTML = '<option value="" disabled selected>Chọn kho...</option>';
+                                locations.forEach((loc) => {
+                                    const opt = document.createElement('option');
+                                    opt.value = loc.locationID; 
+                                    opt.innerText = `Kho: ${loc.locationName} (SL Tồn: ${loc.totalQty} ${baseUnit ? baseUnit.symbol : ''})`;
+                                    opt.setAttribute('data-name', loc.locationName);
+                                    lSelect.appendChild(opt);
+                                });
+                            }
+                        }
+                    }
+                }
+            } catch (e) {
+                lSelect.innerHTML = '<option value="" disabled selected>Lỗi kết nối.</option>';
+            }
+        }
+    }
+
+    function addProductToList() {
+        const vSelect = document.getElementById('modal-variant');
+        const lSelect = document.getElementById('modal-location');
+        const uSelect = document.getElementById('modal-unit');
+        const qty = parseInt(document.getElementById('modal-qty').value);
+
+        if (!vSelect.value || !uSelect.value || qty <= 0) {
+            Swal.fire('Lỗi', 'Vui lòng điền đúng và đủ thông tin.', 'warning');
+            return;
+        }
+
+        const vId = parseInt(vSelect.value);
+        let variant = null;
+        Object.values(groupedProducts).forEach(p => { const f = p.variants.find(x => x.variantID === vId); if(f) variant = f; });
+
+        if ((variant.trackingMethod === 0 || variant.trackingMethod === 2) && !lSelect.value) {
+            Swal.fire('Lỗi', 'Vui lòng chọn Vị trí kho.', 'warning');
+            return;
+        }
+
+        const unitOpt = uSelect.options[uSelect.selectedIndex];
+        const unitFactor = parseFloat(unitOpt.getAttribute('data-factor') || 1);
+        const baseUnit = variant.allowedUnits.find(u => u.conversionFactor === 1) || variant.allowedUnits[0];
+        
+        const unitOptText = unitOpt.innerText.split('(')[1]?.split(')')[0] || uSelect.options[uSelect.selectedIndex].text;
+        const unitSymbol = baseUnit.unitID === parseInt(uSelect.value) ? baseUnit.symbol : unitOptText;
+        const selectedUnitName = unitOpt.innerText.split(' ')[0];
+
+        if (variant.trackingMethod === 1 || variant.trackingMethod === 3) {
+            let remainingQty = qty * unitFactor;
+            let addedQty = 0;
+            
+            if (!variant.availableStocks || variant.availableStocks.length === 0) {
+                Swal.fire('Lỗi', 'Không có hàng tồn kho cho sản phẩm này.', 'error');
+                return;
+            }
+
+            variant.availableStocks.forEach(stock => {
+                if (remainingQty <= 0) return;
+                
+                let allocateQty = Math.min(stock.quantity, remainingQty);
+                let selectedSerials = [];
+                if (variant.trackingMethod === 3 && stock.serials) {
+                    selectedSerials = stock.serials.splice(0, allocateQty);
+                }
+                
+                stock.quantity -= allocateQty; // Deduct from modal state
+                
+                let qtyInSelectedUnit = allocateQty / unitFactor;
+                let finalUnitId = parseInt(uSelect.value);
+                let finalUnitSymbol = selectedUnitName;
+                let finalUnitFactor = unitFactor;
+                
+                if (allocateQty % unitFactor !== 0) {
+                    finalUnitId = baseUnit.unitID;
+                    finalUnitSymbol = baseUnit.symbol || baseUnit.unitName;
+                    finalUnitFactor = 1;
+                    qtyInSelectedUnit = allocateQty;
+                }
+                
+                let existingItem = issueItems.find(i => 
+                    i.VariantID === vId && 
+                    i.LocationID === stock.locationID && 
+                    i.BatchID === stock.batchID &&
+                    i.UnitID === finalUnitId
+                );
+                
+                if (existingItem) {
+                    existingItem.Quantity += qtyInSelectedUnit;
+                    if (variant.trackingMethod === 3 && selectedSerials.length > 0) {
+                        existingItem.SerialNumbers = existingItem.SerialNumbers.concat(selectedSerials);
+                    }
+                } else {
+                    issueItems.push({
+                        DetailID: 0,
+                        id: Date.now() + Math.random(),
+                        VariantID: vId,
+                        SKU: variant.sku,
+                        ProductName: variant.productName,
+                        LocationID: stock.locationID,
+                        LocationCode: stock.locationName,
+                        UnitID: finalUnitId,
+                        UnitSymbol: finalUnitSymbol,
+                        BaseUnitSymbol: baseUnit.symbol,
+                        UnitFactor: finalUnitFactor,
+                        UnitPrice: (variant.costPrice || 0) * finalUnitFactor,
+                        Quantity: qtyInSelectedUnit,
+                        TrackingMethod: variant.trackingMethod,
+                        BatchID: stock.batchID,
+                        BatchNumber: stock.batchNumber,
+                        SerialNumbers: selectedSerials,
+                        IsManualSerial: false
+                    });
+                }
+                
+                remainingQty -= allocateQty;
+                addedQty += allocateQty;
+            });
+            
+            if (remainingQty > 0) {
+                Swal.fire('Cảnh báo', `Không đủ tồn kho! Đã thêm ${addedQty / unitFactor} ${selectedUnitName}. Còn thiếu ${remainingQty / unitFactor} ${selectedUnitName}.`, 'warning');
+            }
+        } else {
+            let locationId = 0;
+            let locationName = "";
+            const locOpt = lSelect.options[lSelect.selectedIndex];
+            locationId = parseInt(locOpt.value);
+            locationName = locOpt.getAttribute('data-name');
+            
+            let maxAvailable = 0;
+            if (variant.availableStocks) {
+                variant.availableStocks.forEach(s => {
+                    if (s.locationID === locationId) maxAvailable += s.quantity;
+                });
+            }
+            if (qty * unitFactor > maxAvailable) {
+                Swal.fire('Lỗi', `Vị trí kho này chỉ còn tối đa ${maxAvailable / unitFactor} ${selectedUnitName}.`, 'error');
+                return;
+            }
+            
+            if (variant.availableStocks) {
+                let remainingToDeduct = qty * unitFactor;
+                variant.availableStocks.forEach(s => {
+                    if (s.locationID === locationId && remainingToDeduct > 0) {
+                        let sub = Math.min(s.quantity, remainingToDeduct);
+                        s.quantity -= sub;
+                        remainingToDeduct -= sub;
+                    }
+                });
+            }
+
+            let existingItem = issueItems.find(i => 
+                i.VariantID === vId && 
+                i.LocationID === locationId && 
+                i.UnitID === parseInt(uSelect.value)
+            );
+            if (existingItem) {
+                existingItem.Quantity += qty;
+            } else {
+                issueItems.push({
+                    DetailID: 0,
+                    id: Date.now() + Math.random(),
+                    VariantID: vId,
+                    SKU: variant.sku,
+                    ProductName: variant.productName,
+                    LocationID: locationId,
+                    LocationCode: locationName,
+                    UnitID: parseInt(uSelect.value),
+                    UnitSymbol: selectedUnitName,
+                    BaseUnitSymbol: baseUnit.symbol,
+                    UnitFactor: unitFactor,
+                    UnitPrice: (variant.costPrice || 0) * unitFactor,
+                    Quantity: qty,
+                    TrackingMethod: variant.trackingMethod,
+                    BatchID: null,
+                    BatchNumber: "",
+                    SerialNumbers: [],
+                    IsManualSerial: true
+                });
+            }
+        }
+
+        renderTable();
+        closeModal();
+    }
+
+    function renderTable() {
+        const tbodyNone = document.getElementById('tbody-none');
+        const tbodyBatch = document.getElementById('tbody-batch');
+        const tbodySerial = document.getElementById('tbody-serial');
+        const tbodyBatchSerial = document.getElementById('tbody-batch-serial');
+
+        tbodyNone.innerHTML = '';
+        tbodyBatch.innerHTML = '';
+        tbodySerial.innerHTML = '';
+        tbodyBatchSerial.innerHTML = '';
+
+        let countNone = 0, countBatch = 0, countSerial = 0, countBatchSerial = 0;
+
+        issueItems.forEach((item, index) => {
+            const baseQty = Math.round(item.Quantity * item.UnitFactor);
+            const conversionNote = item.UnitFactor !== 1.0 ? `Quy đổi: ${baseQty} ${item.BaseUnitSymbol}` : '';
+            const subtotal = item.Quantity * item.UnitPrice;
+
+            // Batch Display HTML (Replaces Dropdown)
+            const batchSelectHtml = `<div class="bg-surface-container-low px-2 py-1 rounded border border-outline-variant text-[12px] opacity-90 inline-block text-center">
+                                        <span class="font-semibold text-primary-dark">${item.BatchNumber || 'Tự động FIFO'}</span>
+                                     </div>`;
+
+            // Serials HTML
+            const enteredSerials = item.SerialNumbers || [];
+            const enteredCount = enteredSerials.length;
+            let validationMsg = '';
+            if (enteredCount === baseQty) validationMsg = `<span class="text-success text-[11px]">Đã đủ ${enteredCount}/${baseQty}</span>`;
+            else validationMsg = `<span class="text-error text-[11px]">Đã có ${enteredCount}/${baseQty}</span>`;
+
+            const isManual = true;
+            let serialInputHtml = `
+                    <div class="flex justify-between items-center mb-1">
+                        <button type="button" onclick="toggleSerialInput(${index})" class="text-[11px] text-primary hover:underline flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">edit_note</span> <span id="toggle-text-${index}">Nhập thủ công</span>
+                        </button>
+                    </div>
+                    <div id="serial-input-wrapper-${index}" class="hidden animate-fade-in bg-surface-container-lowest p-2 rounded border border-outline-variant mb-2">
+                        <div class="flex items-center gap-2 mb-1">
+                            <button type="button" onclick="downloadExcelTemplate()" class="flex items-center gap-1 text-[11px] bg-surface-container-high border border-outline-variant text-on-surface-variant px-2 py-0.5 rounded hover:bg-surface-bright transition-colors">
+                                <span class="material-symbols-outlined text-[13px]">download</span> Tải file mẫu
+                            </button>
+                            <button type="button" onclick="triggerImportExcel(${index})" class="flex items-center gap-1 text-[11px] bg-primary text-white px-2 py-0.5 rounded hover:bg-primary-dark transition-colors">
+                                <span class="material-symbols-outlined text-[13px]">file_upload</span> Nhập Excel
+                            </button>
+                            <input type="file" id="import-excel-${index}" class="hidden" accept=".xlsx, .xls, .csv" onchange="importSerialsFromExcel(${index}, this)">
+                        </div>
+                        <div class="mt-1">
+                            <input type="text" id="manual-serial-${index}" placeholder="Nhập Serial rồi nhấn Enter..." class="w-full text-[12px] border border-outline-variant rounded px-2 py-1 outline-none bg-transparent" onkeypress="handleManualSerial(event, ${index})">
+                        </div>
+                    </div>
+            `;
+
+            serialInputHtml += `
+                <div class="flex flex-wrap gap-1 mt-1 max-w-xs">
+                    ${item.SerialNumbers.map((s, i) => `<span class="inline-flex items-center gap-1 ${isManual ? 'bg-surface-container-high border-outline-variant text-on-surface-variant' : 'bg-primary-container/20 border-primary/20 text-primary-dark'} border text-[11px] px-1 rounded">${s} ${isManual ? `<button onclick="issueItems[${index}].SerialNumbers.splice(${i}, 1); renderTable();" class="text-error hover:opacity-70"><span class="material-symbols-outlined text-[12px]">close</span></button>` : ''}</span>`).join('')}
+                </div>
+                ${validationMsg}
+            `;
+
+            let commonCells = `
+                <td class="p-3 text-center">idx</td>
+                <td class="p-3"><span class="font-medium text-on-surface">${item.SKU} | ${item.ProductName}</span></td>
+                <td class="p-3 text-[11px] text-secondary">${item.LocationCode}</td>
+                <td class="p-3">
+                    ${item.UnitSymbol}
+                    ${conversionNote ? `<br><span class="text-[10px] text-secondary bg-surface-container-high px-1 rounded">${conversionNote}</span>` : ''}
+                </td>
+                <td class="p-3 text-right">
+                    <input type="number" min="0.001" step="any" value="${Number(item.Quantity.toFixed(4))}" ${item.TrackingMethod === 1 || item.TrackingMethod === 3 ? 'readonly title="Không thể sửa số lượng sau khi tự động phân bổ FIFO" class="w-16 text-right border border-outline-variant rounded px-2 py-1 text-body-sm outline-none bg-surface-container-low opacity-80 cursor-not-allowed"' : 'onchange="onItemQtyChange(' + index + ', this)" class="w-16 text-right border border-outline-variant rounded px-2 py-1 text-body-sm outline-none bg-transparent"'} >
+                </td>
+            `;
+
+            if (item.TrackingMethod === 0) { // NONE
+                countNone++;
+                tbodyNone.innerHTML += `<tr class="border-b border-outline-variant hover:bg-surface-bright">
+                    ${commonCells.replace('idx', countNone)}
+                    <td class="p-3 text-right">${formatCurrency(item.UnitPrice)}</td>
+                    <td class="p-3 text-right font-medium">${formatCurrency(subtotal)}</td>
+                    <td class="p-3 text-center"><button type="button" onclick="issueItems.splice(${index}, 1); renderTable()" class="text-outline hover:text-error"><span class="material-symbols-outlined">delete</span></button></td>
+                </tr>`;
+            } else if (item.TrackingMethod === 1) { // BATCH
+                countBatch++;
+                tbodyBatch.innerHTML += `<tr class="border-b border-outline-variant hover:bg-surface-bright">
+                    ${commonCells.replace('idx', countBatch)}
+                    <td class="p-3">${batchSelectHtml}</td>
+                    <td class="p-3 text-right">${formatCurrency(item.UnitPrice)}</td>
+                    <td class="p-3 text-right font-medium">${formatCurrency(subtotal)}</td>
+                    <td class="p-3 text-center"><button type="button" onclick="issueItems.splice(${index}, 1); renderTable()" class="text-outline hover:text-error"><span class="material-symbols-outlined">delete</span></button></td>
+                </tr>`;
+            } else if (item.TrackingMethod === 2) { // SERIAL
+                countSerial++;
+                tbodySerial.innerHTML += `<tr class="border-b border-outline-variant hover:bg-surface-bright align-top">
+                    ${commonCells.replace('idx', countSerial)}
+                    <td class="p-3">${serialInputHtml}</td>
+                    <td class="p-3 text-right">${formatCurrency(item.UnitPrice)}</td>
+                    <td class="p-3 text-right font-medium">${formatCurrency(subtotal)}</td>
+                    <td class="p-3 text-center"><button type="button" onclick="issueItems.splice(${index}, 1); renderTable()" class="text-outline hover:text-error"><span class="material-symbols-outlined">delete</span></button></td>
+                </tr>`;
+            } else if (item.TrackingMethod === 3) { // BATCH_AND_SERIAL
+                countBatchSerial++;
+                tbodyBatchSerial.innerHTML += `<tr class="border-b border-outline-variant hover:bg-surface-bright align-top">
+                    ${commonCells.replace('idx', countBatchSerial)}
+                    <td class="p-3">${batchSelectHtml}</td>
+                    <td class="p-3">${serialInputHtml}</td>
+                    <td class="p-3 text-right">${formatCurrency(item.UnitPrice)}</td>
+                    <td class="p-3 text-right font-medium">${formatCurrency(subtotal)}</td>
+                    <td class="p-3 text-center"><button type="button" onclick="issueItems.splice(${index}, 1); renderTable()" class="text-outline hover:text-error"><span class="material-symbols-outlined">delete</span></button></td>
+                </tr>`;
+            }
+        });
+
+        if (countNone === 0) tbodyNone.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-secondary">Chưa có sản phẩm.</td></tr>';
+        if (countBatch === 0) tbodyBatch.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-secondary">Chưa có sản phẩm.</td></tr>';
+        if (countSerial === 0) tbodySerial.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-secondary">Chưa có sản phẩm.</td></tr>';
+        if (countBatchSerial === 0) tbodyBatchSerial.innerHTML = '<tr><td colspan="10" class="p-4 text-center text-secondary">Chưa có sản phẩm.</td></tr>';
+        
+        calcTotals();
+    }
+
+    function formatCurrency(val) { return new Intl.NumberFormat('vi-VN').format(val); }
+
+    function onItemQtyChange(index, inputObj) {
+        let val = parseFloat(inputObj.value);
+        if (isNaN(val) || val <= 0) val = 1;
+        
+        const item = issueItems[index];
+        const vId = item.VariantID;
+        let variant = null;
+        Object.values(groupedProducts).forEach(p => { const f = p.variants.find(x => x.variantID === vId); if(f) variant = f; });
+        
+        if (variant && (item.TrackingMethod === 0 || item.TrackingMethod === 2)) {
+            let maxAvailable = 0;
+            if (variant.availableStocks) {
+                variant.availableStocks.forEach(s => {
+                    if (s.locationID === item.LocationID) maxAvailable += s.quantity;
+                });
+            }
+            // Add back the quantity currently held by this item because maxAvailable 
+            // is the REMAINING stock. The true max allowed is remaining + currently held.
+            let trueMax = maxAvailable + (item.Quantity * item.UnitFactor);
+            if (val * item.UnitFactor > trueMax) {
+                Swal.fire('Lỗi', `Vị trí kho này chỉ còn tối đa ${trueMax / item.UnitFactor} ${item.UnitSymbol}.`, 'error');
+                val = trueMax / item.UnitFactor;
+                inputObj.value = val;
+            }
+            
+            // Adjust variant.availableStocks logic:
+            if (variant.availableStocks) {
+                let diff = (val - item.Quantity) * item.UnitFactor;
+                // If diff > 0, we deduct from availableStocks. If diff < 0, we add back.
+                variant.availableStocks.forEach(s => {
+                    if (s.locationID === item.LocationID) {
+                        if (diff > 0) {
+                            let sub = Math.min(s.quantity, diff);
+                            s.quantity -= sub;
+                            diff -= sub;
+                        } else if (diff < 0) {
+                            // Simplified: just add it back to the first matching location
+                            s.quantity += Math.abs(diff);
+                            diff = 0;
+                        }
+                    }
+                });
+            }
+        }
+        item.Quantity = val;
+        renderTable();
+    }
+
+    function calcTotals() {
+        let total = 0;
+        let amount = 0;
+        issueItems.forEach(x => { total += x.Quantity; amount += x.Quantity * x.UnitPrice; });
+        document.getElementById('total-qty').innerText = total;
+        document.getElementById('total-amount').innerText = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount) + ' đ';
+    }
+
+    function downloadExcelTemplate() {
+        const headers = [["SerialNumber"]];
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(headers);
+        XLSX.utils.book_append_sheet(wb, ws, "Template");
+        XLSX.writeFile(wb, "Template_Xuat_Serial.xlsx");
+    }
+
+    function triggerImportExcel(index) { document.getElementById(`import-excel-${index}`).click(); }
+
+    function importSerialsFromExcel(index, input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+            const serials = [];
+            
+            let serialColIdx = 0;
+            if (rows.length > 0) {
+                const headerRow = rows[0];
+                for (let i = 0; i < headerRow.length; i++) {
+                    const val = String(headerRow[i] || '').trim().toLowerCase();
+                    if (val.includes('serial') || val.includes('mã') || val.includes('số máy')) {
+                        serialColIdx = i; break;
+                    }
+                }
+            }
+            
+            const startRow = rows.length > 1 ? 1 : 0;
+            for (let r = startRow; r < rows.length; r++) {
+                const val = String(rows[r][serialColIdx] || '').trim();
+                if (val && val !== 'undefined') serials.push(val);
+            }
+            
+            if (serials.length === 0 && rows.length > 0) {
+                for (let r = 0; r < rows.length; r++) {
+                    const val = String(rows[r][0] || '').trim();
+                    if (val && val !== 'undefined' && !val.toLowerCase().includes('serial') && !val.toLowerCase().includes('stt')) {
+                        serials.push(val);
+                    }
+                }
+            }
+
+            if (serials.length > 0) {
+                validateAndAddSerials(index, serials);
+            } else {
+                Swal.fire('Lỗi!', 'Không tìm thấy số serial nào.', 'error');
+            }
+        };
+        reader.readAsArrayBuffer(file);
+        input.value = '';
+    }
+
+    function handleManualSerial(e, index) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const val = e.target.value.trim();
+            if (val) {
+                validateAndAddSerials(index, [val]);
+                e.target.value = '';
+            }
+        }
+    }
+
+    async function validateAndAddSerials(index, newSerialsInput) {
+        if (!newSerialsInput || newSerialsInput.length === 0) return;
+        
+        const item = issueItems[index];
+        const vId = item.VariantID;
+        
+        Swal.fire({
+            title: 'Đang xác thực mã Serial...',
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+        });
+
+        try {
+            const res = await fetch(`https://localhost:7207/api/Serials?$filter=variantID eq ${vId}`, {
+                headers: { 'Authorization': 'Bearer ' + getCookie('jwt_token') }
+            });
+            if (!res.ok) {
+                Swal.fire('Lỗi', 'Không thể xác thực mã Serial từ máy chủ.', 'error');
+                return;
+            }
+            const data = await res.json();
+            const availableSerials = (Array.isArray(data) ? data : (data.value || []))
+                .filter(s => s.status === 1 || s.status === 'AVAILABLE')
+                .map(s => s.serialNumber.toLowerCase());
+                
+            const maxAllowed = Math.round(item.Quantity * item.UnitFactor);
+            const spaceLeft = maxAllowed - item.SerialNumbers.length;
+            
+            if (spaceLeft <= 0) {
+                Swal.fire('Cảnh báo', `Bạn đã nhập đủ ${maxAllowed} mã Serial. Không thể nhập thêm.`, 'warning');
+                const inputField = document.getElementById(`manual-serial-${index}`);
+                if(inputField) { inputField.value = ''; inputField.focus(); }
+                return;
+            }
+
+            let validSerials = [];
+            let invalidSerials = [];
+            let duplicateSerials = [];
+            let exceededSerials = [];
+            
+            const existing = item.SerialNumbers.map(s => s.toLowerCase());
+            
+            newSerialsInput.forEach(s => {
+                const lowerS = s.toLowerCase();
+                if (existing.includes(lowerS)) {
+                    duplicateSerials.push(s);
+                } else if (availableSerials.includes(lowerS)) {
+                    if (!validSerials.find(vs => vs.toLowerCase() === lowerS)) {
+                        if (validSerials.length < spaceLeft) {
+                            validSerials.push(s);
+                        } else {
+                            exceededSerials.push(s);
+                        }
+                    }
+                } else {
+                    invalidSerials.push(s);
+                }
+            });
+            
+            if (validSerials.length > 0) {
+                item.SerialNumbers = [...item.SerialNumbers, ...validSerials];
+                renderTable();
+            }
+            
+            let msg = '';
+            if (validSerials.length > 0) msg += `Thêm thành công ${validSerials.length} serial.<br>`;
+            if (invalidSerials.length > 0) msg += `<div class="text-error mt-2">Có ${invalidSerials.length} serial không tồn tại hoặc không khả dụng:</div><div class="text-sm">${invalidSerials.slice(0,5).join(', ')}${invalidSerials.length>5?'...':''}</div>`;
+            if (duplicateSerials.length > 0) msg += `<div class="text-warning mt-2">Có ${duplicateSerials.length} serial bị trùng (đã nhập).</div>`;
+            if (exceededSerials.length > 0) msg += `<div class="text-info mt-2">Có ${exceededSerials.length} serial hợp lệ nhưng bị bỏ qua vì vượt quá số lượng cần xuất (${maxAllowed}).</div>`;
+            
+            if (invalidSerials.length > 0 || duplicateSerials.length > 0 || exceededSerials.length > 0) {
+                Swal.fire({ title: 'Kết quả nhập Serial', html: msg, icon: 'warning' }).then(() => {
+                    const inputField = document.getElementById(`manual-serial-${index}`);
+                    if(inputField) inputField.focus();
+                });
+            } else {
+                Swal.fire({ 
+                    toast: true, position: 'top-end', showConfirmButton: false, timer: 1500,
+                    title: `Đã nhập hợp lệ ${validSerials.length} số serial.`, icon: 'success' 
+                });
+                const inputField = document.getElementById(`manual-serial-${index}`);
+                if(inputField) inputField.focus();
+            }
+
+        } catch (e) {
+            Swal.fire('Lỗi', 'Không thể xác thực mã Serial: ' + e, 'error');
+        }
+    }
+
+    async function submitIssue() {
+        let receiverName = document.getElementById('receiverName').value;
+        let issueDate = document.getElementById('issueDate').value;
+        let reason = document.getElementById('reason').value;
+
+        if (!receiverName) { Swal.fire('Cảnh báo', 'Vui lòng nhập tên Khách hàng', 'warning'); return; }
+        if (issueItems.length === 0) { Swal.fire('Cảnh báo', 'Vui lòng thêm sản phẩm xuất kho', 'warning'); return; }
+
+        let payload = {
+            issueDate: issueDate,
+            receiverName: receiverName,
+            reason: reason,
+            details: issueItems.map(d => ({
+                productId: d.VariantID,
+                locationId: d.LocationID,
+                unitId: d.UnitID,
+                unitPrice: d.UnitPrice,
+                quantity: d.Quantity,
+                batchId: d.BatchID || null,
+                serialCodes: d.SerialNumbers || []
+            }))
+        };
+
+        try {
+            const response = await fetch('/Issue/Create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                Swal.fire('Thành công', 'Tạo phiếu xuất thành công!', 'success').then(() => window.location.href = '/Issue');
+            } else {
+                let errObj = {};
+                try { errObj = await response.json(); } catch(e) {}
+                Swal.fire('Lỗi', 'Lỗi: ' + (errObj.message || 'Kiểm tra lại dữ liệu.'), 'error');
+            }
+        } catch (e) {
+            Swal.fire('Lỗi', 'Lỗi kết nối tới Server', 'error');
+        }
+    }
+</script>
+}

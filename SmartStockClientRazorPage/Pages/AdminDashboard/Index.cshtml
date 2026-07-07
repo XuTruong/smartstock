@@ -1,0 +1,34 @@
+@page
+@model SmartStockClientRazorPage.Pages.AdminDashboard.IndexModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+<div class="text-center mt-5">
+    <h1 class="display-4 text-primary font-bold text-3xl">Admin Dashboard</h1>
+    <p class="lead mt-2">Welcome, @User.Identity.Name! You have full access to the system.</p>
+    <hr class="my-4" />
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4 max-w-4xl mx-auto">
+        <div class="bg-green-600 text-white rounded-lg p-6 shadow">
+            <h5 class="text-lg font-bold">Products</h5>
+            <p class="text-sm opacity-90 mt-2">Create, edit, or delete product records.</p>
+            <a href="/Product" class="inline-block bg-white text-green-700 font-bold px-4 py-2 rounded mt-4 hover:bg-gray-100 transition-colors">Go to Products</a>
+        </div>
+        <div class="bg-cyan-600 text-white rounded-lg p-6 shadow">
+            <h5 class="text-lg font-bold">Inventory</h5>
+            <p class="text-sm opacity-90 mt-2">View and manage stock levels.</p>
+            <a href="/Inventory" class="inline-block bg-white text-cyan-700 font-bold px-4 py-2 rounded mt-4 hover:bg-gray-100 transition-colors">Go to Inventory</a>
+        </div>
+        <div class="bg-red-600 text-white rounded-lg p-6 shadow">
+            <h5 class="text-lg font-bold">Procurement & Issues</h5>
+            <p class="text-sm opacity-90 mt-2">Manage imports and exports.</p>
+            <div class="flex gap-2 mt-4">
+                <a href="/Procurement" class="flex-1 bg-white text-red-700 font-bold px-2 py-2 rounded hover:bg-gray-100 transition-colors text-center text-sm">Nhập kho</a>
+                <a href="/Issue" class="flex-1 bg-white text-red-700 font-bold px-2 py-2 rounded hover:bg-gray-100 transition-colors text-center text-sm">Xuất kho</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-8">
+        <a href="/Auth/Logout" class="inline-block border border-red-600 text-red-600 px-6 py-2 rounded hover:bg-red-50 transition-colors">Logout</a>
+    </div>
+</div>

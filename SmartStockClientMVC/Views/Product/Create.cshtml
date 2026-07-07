@@ -1,0 +1,171 @@
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Product"; }
+<!-- Breadcrumbs -->
+<nav class="flex items-center gap-2 mb-stack-sm text-on-surface-variant font-body-sm">
+<a class="hover:text-primary transition-colors" href="#">Sản phẩm</a>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span class="text-on-surface">Thêm sản phẩm mới</span>
+</nav>
+<!-- Header Section -->
+<div class="flex justify-between items-end mb-stack-lg">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Thêm sản phẩm mới</h2>
+<p class="font-body-sm text-on-surface-variant">Khởi tạo thông tin sản phẩm và thiết lập cấu hình kho vận.</p>
+</div>
+<div class="flex gap-stack-md">
+<button class="px-6 py-2 rounded-full border border-outline-variant text-primary font-button-text hover:bg-surface-container transition-all active:scale-95">
+                        Hủy bỏ
+                    </button>
+<button class="px-6 py-2 rounded-full bg-primary text-on-primary font-button-text shadow-sm hover:bg-primary-container transition-all active:scale-95">
+                        Lưu sản phẩm
+                    </button>
+</div>
+</div>
+<!-- Bento Grid Form -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+    <!-- Left Column: Main Form Sections -->
+    <div class="lg:col-span-2 flex flex-col gap-gutter">
+        <!-- Section 1: Thông tin cơ bản -->
+        <div class="form-card p-stack-lg rounded-xl shadow-sm">
+            <div class="flex items-center gap-2 mb-stack-md border-b border-outline-variant/20 pb-stack-sm">
+                <span class="material-symbols-outlined text-primary">info</span>
+                <h3 class="font-title-md text-title-md">Thông tin cơ bản</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-stack-md">
+                <div class="col-span-full">
+                    <label class="block font-body-sm font-semibold mb-2">Tên sản phẩm *</label>
+                    <input class="input-pill" placeholder="Nhập tên sản phẩm" type="text">
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold mb-2">Mã SKU *</label>
+                    <div class="relative">
+                        <input class="input-pill font-data-label" placeholder="SKU-0000" type="text">
+                        <button class="absolute right-3 top-1/2 -translate-y-1/2 text-primary hover:text-primary-container">
+                            <span class="material-symbols-outlined text-sm">refresh</span>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold mb-2">Thương hiệu</label>
+                    <input class="input-pill" placeholder="Chọn hoặc nhập thương hiệu" type="text">
+                </div>
+                <div class="col-span-full">
+                    <label class="block font-body-sm font-semibold mb-2">Danh mục</label>
+                    <select class="input-pill appearance-none bg-no-repeat bg-[right_1rem_center]" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%238b716f%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E');">
+                        <option>Chọn danh mục</option>
+                        <option>Điện tử &amp; Linh kiện</option>
+                        <option>Vật liệu xây dựng</option>
+                        <option>Dược phẩm</option>
+                        <option>Hóa chất công nghiệp</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Quản lý kho -->
+        <div class="form-card p-stack-lg rounded-xl shadow-sm">
+            <div class="flex items-center gap-2 mb-stack-md border-b border-outline-variant/20 pb-stack-sm">
+                <span class="material-symbols-outlined text-primary">inventory</span>
+                <h3 class="font-title-md text-title-md">Quản lý kho</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-stack-md">
+                <div>
+                    <label class="block font-body-sm font-semibold mb-2">Đơn vị tính</label>
+                    <div class="flex gap-2">
+                        <button class="flex-1 py-2 px-3 border border-primary bg-primary/5 text-primary rounded-lg text-center font-body-sm font-semibold">Cái</button>
+                        <button class="flex-1 py-2 px-3 border border-outline-variant text-on-surface-variant rounded-lg text-center font-body-sm hover:bg-surface-container-low transition-colors">Bộ</button>
+                        <button class="flex-1 py-2 px-3 border border-outline-variant text-on-surface-variant rounded-lg text-center font-body-sm hover:bg-surface-container-low transition-colors">Lô</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold mb-2">Trọng lượng (kg)</label>
+                    <input class="input-pill font-data-label" placeholder="0.00" step="0.01" type="number">
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold mb-2">Quy cách đóng gói</label>
+                    <input class="input-pill" placeholder="Ví dụ: 24 hộp/thùng" type="text">
+                </div>
+            </div>
+            <div class="mt-stack-lg border-t border-outline-variant/20 pt-stack-md">
+                <h4 class="font-body-sm font-semibold mb-3">Cài đặt theo dõi</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-stack-md">
+                    <label class="flex items-center p-3 rounded-lg border border-outline-variant hover:bg-surface-container-low transition-colors cursor-pointer"><input checked="" class="w-4 h-4 text-primary focus:ring-primary" name="tracking" type="radio"><div class="ml-3"><p class="font-body-sm font-semibold">Theo dõi Số lượng</p><p class="text-[12px] text-on-surface-variant">Chỉ quản lý tổng số lượng tồn kho.</p></div></label>
+                    <label class="flex items-center p-3 rounded-lg border border-outline-variant hover:bg-surface-container-low transition-colors cursor-pointer"><input class="w-4 h-4 text-primary focus:ring-primary" name="tracking" type="radio"><div class="ml-3"><p class="font-body-sm font-semibold">Theo dõi Serial</p><p class="text-[12px] text-on-surface-variant">Mỗi sản phẩm là duy nhất.</p></div></label>
+                    <label class="flex items-center p-3 rounded-lg border border-outline-variant hover:bg-surface-container-low transition-colors cursor-pointer"><input class="w-4 h-4 text-primary focus:ring-primary" name="tracking" type="radio"><div class="ml-3"><p class="font-body-sm font-semibold">Theo dõi Số lô</p><p class="text-[12px] text-on-surface-variant">Quản lý theo ngày SX/HĐ.</p></div></label>
+                </div>
+            </div>
+            <div class="mt-stack-lg p-stack-md bg-secondary-container/20 rounded-lg border border-secondary-container flex items-start gap-4">
+                <span class="material-symbols-outlined text-secondary mt-1">lightbulb</span>
+                <div>
+                    <p class="font-title-md text-sm text-secondary font-bold">Mẹo thông minh</p>
+                    <p class="font-body-sm text-on-secondary-container text-sm leading-relaxed">Sử dụng đơn vị "Lô" (Batch) nếu sản phẩm này yêu cầu quản lý theo ngày hết hạn hoặc theo đợt nhập hàng cụ thể.</p>
+                </div>
+            </div>
+            <div class="mt-4 bg-surface-container-low p-4 rounded-xl flex items-center justify-between border border-outline-variant/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary shrink-0"><span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">auto_awesome</span></div>
+                    <p class="font-body-sm text-[13px] italic text-on-surface-variant">"Dựa trên các sản phẩm điện tử tương tự, tôi gợi ý đặt ngưỡng tồn kho tối thiểu là 50 đơn vị cho sản phẩm này."</p>
+                </div>
+                <button class="px-4 py-2 rounded-lg bg-primary/10 text-primary font-button-text text-[12px] hover:bg-primary hover:text-on-primary transition-all whitespace-nowrap">Áp dụng gợi ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Sidebar Sections -->
+    <div class="lg:col-span-1 flex flex-col gap-gutter">
+        <!-- Section 2: Hình ảnh sản phẩm -->
+        <div class="form-card p-stack-lg rounded-xl shadow-sm flex flex-col">
+            <div class="flex items-center gap-2 mb-stack-md border-b border-outline-variant/20 pb-stack-sm">
+                <span class="material-symbols-outlined text-primary">image</span>
+                <h3 class="font-title-md text-title-md">Hình ảnh sản phẩm</h3>
+            </div>
+            <div class="border-2 border-dashed border-outline-variant/50 rounded-xl flex flex-col items-center justify-center p-stack-lg bg-surface-container-low/30 hover:bg-surface-container-low transition-colors cursor-pointer group min-h-[200px]">
+                <div class="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-2xl">cloud_upload</span>
+                </div>
+                <p class="font-body-sm font-semibold text-on-surface">Tải lên hình ảnh</p>
+                <p class="text-[11px] text-on-surface-variant mt-1 text-center">Hỗ trợ JPG, PNG (Tối đa 5MB)</p>
+            </div>
+        </div>
+
+        <!-- New Section: Thông tin bổ sung & Tài chính -->
+        <div class="form-card p-stack-lg rounded-xl shadow-sm flex flex-col">
+            <div class="flex items-center gap-2 mb-stack-md border-b border-outline-variant/20 pb-stack-sm">
+                <span class="material-symbols-outlined text-primary">payments</span>
+                <h3 class="font-title-md text-title-md">Thông tin bổ sung &amp; Tài chính</h3>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block font-body-sm font-semibold mb-1.5">Giá nhập tham chiếu</label>
+                    <div class="relative">
+                        <input class="input-pill pr-12" placeholder="0" type="number">
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 font-body-sm text-on-surface-variant font-semibold">VNĐ</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold mb-1.5">Giá bán niêm yết</label>
+                    <div class="relative">
+                        <input class="input-pill pr-12" placeholder="0" type="number">
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 font-body-sm text-on-surface-variant font-semibold">VNĐ</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold mb-1.5">Nhà cung cấp chính</label>
+                    <select class="input-pill appearance-none bg-no-repeat bg-[right_1rem_center]" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%238b716f%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E');">
+                        <option>Chọn nhà cung cấp</option>
+                        <option>Công ty Cổ phần ABC</option>
+                        <option>Tập đoàn Industrial Pro</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold mb-1.5">Vị trí lưu kho mặc định</label>
+                    <input class="input-pill" placeholder="Ví dụ: Zone A-01" type="text">
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold mb-1.5">Ghi chú nội bộ</label>
+                    <textarea class="input-pill resize-none min-h-[100px]" placeholder="Ghi chú cho nhân viên kho..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- AI Assistant Floating Widget -->

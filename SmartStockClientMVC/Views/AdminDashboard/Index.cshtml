@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="text-center mt-5">
+    <h1 class="display-4 text-primary">Admin Dashboard</h1>
+    <p class="lead">Welcome, @User.Identity.Name! You have full access to the system.</p>
+    <hr />
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">Products</div>
+                <div class="card-body">
+                    <h5 class="card-title">Manage Products</h5>
+                    <p class="card-text">Create, edit, or delete product records.</p>
+                    <a href="/Product" class="btn btn-light text-success mt-2">Go to Products</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-header">Inventory</div>
+                <div class="card-body">
+                    <h5 class="card-title">Stock Check</h5>
+                    <p class="card-text">View and manage stock levels.</p>
+                    <a href="/Inventory" class="btn btn-light text-info mt-2">Go to Inventory</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-header">Procurement & Issues</div>
+                <div class="card-body">
+                    <h5 class="card-title">Manage Flows</h5>
+                    <p class="card-text">Manage imports and exports.</p>
+                    <div class="d-flex gap-2 mt-2">
+                        <a href="/Procurement" class="btn btn-light text-danger flex-fill">Nhập kho</a>
+                        <a href="/Issue" class="btn btn-light text-danger flex-fill">Xuất kho</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a asp-controller="Auth" asp-action="Logout" class="btn btn-outline-danger">Logout</a>
+    </div>
+</div>

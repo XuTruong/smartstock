@@ -1,0 +1,824 @@
+@page "{id:int}"
+@model SmartStockClientRazorPage.Pages.Product.DetailsModel
+@{
+    Layout = "_Layout";
+    ViewData["ActivePage"] = "Product";
+    ViewData["Title"] = "Chi tiết sản phẩm";
+}
+
+@Html.AntiForgeryToken()
+
+<!-- Breadcrumbs & Header -->
+<div class="space-y-2 animate-fade-in">
+    <nav class="flex items-center gap-2 text-on-surface-variant font-body-sm text-[13px]">
+        <a class="hover:text-primary transition-colors font-medium" href="/Product">Sản phẩm</a>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        <span class="text-primary font-semibold">Chi tiết sản phẩm</span>
+    </nav>
+    
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
+        <div class="flex items-center gap-4">
+            <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight" id="lblProductName">Samsung Galaxy S23 Ultra</h2>
+            <span class="text-[12px] font-bold px-3 py-1 rounded-full border flex items-center gap-1" id="lblProductStatus">
+                <span class="w-1.5 h-1.5 rounded-full" id="lblProductStatusDot"></span>
+                <span id="lblProductStatusText">Đang kinh doanh</span>
+            </span>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="window.location.href='/Product/Edit/' + @Model.Id" class="flex items-center gap-2 px-4 py-2 text-sm bg-primary/10 text-primary font-semibold border border-primary/20 rounded-xl hover:bg-primary/20 transition-all active:scale-95 duration-150">
+                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">edit</span>
+                Chỉnh sửa sản phẩm
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Compact Top Grid Section -->
+<div class="grid grid-cols-12 gap-6 mt-6 animate-fade-in">
+    <!-- Product Overview Card (9 columns - very compact) -->
+    <div class="col-span-12 lg:col-span-9 bg-white border border-outline-variant/60 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
+            <!-- Shrunk Product Image -->
+            <div class="w-32 h-32 bg-surface-dim/20 rounded-xl overflow-hidden border border-outline-variant/20 relative flex items-center justify-center flex-shrink-0 mx-auto sm:mx-0">
+                <img id="productImg" alt="Product Image" class="w-full h-full object-contain p-2 transition-transform duration-500 hover:scale-105" src="" onerror="this.src='https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400'">
+            </div>
+            
+            <!-- Compact Stats -->
+            <div class="flex-1 w-full space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="p-3 bg-surface-container rounded-xl border border-outline-variant/20">
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">Mã sản phẩm</p>
+                        <p class="font-bold text-sm text-primary font-mono" id="lblProductId">#0</p>
+                    </div>
+                    <div class="p-3 bg-surface-container rounded-xl border border-outline-variant/20">
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">Thương hiệu</p>
+                        <p class="font-bold text-sm text-on-surface" id="lblBrandName">-</p>
+                    </div>
+                    <div class="p-3 bg-surface-container rounded-xl border border-outline-variant/20">
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">Danh mục</p>
+                        <p class="font-bold text-sm text-on-surface" id="lblCategoryName">-</p>
+                    </div>
+                    <div class="p-3 bg-surface-container rounded-xl border border-outline-variant/20">
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">ĐVT cơ bản</p>
+                        <p class="font-bold text-sm text-on-surface" id="lblBaseUnitName">-</p>
+                    </div>
+                </div>
+                
+                <div class="pt-3 border-t border-outline-variant/30 flex items-start gap-4">
+                    <div class="flex-shrink-0 px-2.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wider mt-0.5">Mô tả</div>
+                    <p class="text-xs text-on-surface-variant leading-relaxed line-clamp-2" id="lblDescription">
+                        Chưa có mô tả chi tiết sản phẩm.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Compact Tracking Info Card (3 columns - compact) -->
+    <div class="col-span-12 lg:col-span-3 bg-white border border-outline-variant/60 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+        <div>
+            <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: 'FILL' 1;">qr_code_scanner</span>
+                <span class="text-xs font-bold text-on-surface uppercase tracking-wider">Theo dõi tồn kho</span>
+            </div>
+            <div class="mb-3">
+                <span class="font-mono text-base font-black text-primary" id="lblTrackingMethod">-</span>
+            </div>
+            <div class="text-[11px] text-on-surface-variant leading-relaxed" id="tracking-info-rules">
+                <!-- Rules output -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Large Prominent Variants & Conversions Section -->
+<div class="grid grid-cols-12 gap-6 mt-8 animate-fade-in">
+    <!-- Variants Table (Left - 7 columns, large layout) -->
+    <div class="col-span-12 lg:col-span-7 bg-white border border-outline-variant/70 rounded-2xl shadow-sm overflow-hidden flex flex-col min-h-[480px]">
+        <div class="px-6 py-4 border-b border-outline-variant/50 flex items-center justify-between bg-surface-container-lowest">
+            <h3 class="font-title-lg text-title-lg font-bold flex items-center gap-2 text-on-surface">
+                <span class="material-symbols-outlined text-primary text-[22px]">layers</span>
+                Danh sách Biến thể (Variants)
+            </h3>
+            <button onclick="openCreateVariantModal()" class="text-xs font-semibold text-on-primary bg-primary hover:bg-surface-tint px-3 py-1.5 rounded-xl transition-all active:scale-95 flex items-center gap-1 shadow-sm">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+                Thêm biến thể
+            </button>
+        </div>
+        
+        <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse min-w-[500px]">
+                <thead>
+                    <tr class="bg-surface border-b border-outline-variant/40 text-on-surface-variant font-semibold">
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider w-16 text-center">Ảnh</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider">Tên biến thể</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider">SKU</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider">Barcode</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-right">Giá mua</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-center">Trạng thái</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-center w-28">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="variants-tbody" class="divide-y divide-outline-variant/20 font-body-sm text-on-surface">
+                    <!-- Rendered dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Unit Conversions Table (Right - 5 columns, large layout) -->
+    <div class="col-span-12 lg:col-span-5 bg-white border border-outline-variant/70 rounded-2xl shadow-sm overflow-hidden flex flex-col min-h-[480px]">
+        <div class="px-6 py-4 border-b border-outline-variant/50 flex items-center justify-between bg-surface-container-lowest">
+            <h3 class="font-title-lg text-title-lg font-bold flex items-center gap-2 text-on-surface">
+                <span class="material-symbols-outlined text-primary text-[22px]">square_foot</span>
+                Quy đổi Đơn vị tính (<span id="lblActiveVariantName" class="text-primary">Chọn biến thể</span>)
+            </h3>
+            <button id="btnAddConversion" disabled onclick="openCreateConversionModal()" class="text-xs font-semibold text-on-primary bg-primary hover:bg-surface-tint disabled:opacity-40 disabled:pointer-events-none px-3 py-1.5 rounded-xl transition-all active:scale-95 flex items-center gap-1 shadow-sm">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+                Thêm quy đổi
+            </button>
+        </div>
+        
+        <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-surface border-b border-outline-variant/40 text-on-surface-variant font-semibold">
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider">Đơn vị tính</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider">Ký hiệu</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-right">Tỷ lệ quy đổi</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-center w-24">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="conversions-tbody" class="divide-y divide-outline-variant/20 font-body-sm text-on-surface">
+                    <tr>
+                        <td colspan="4" class="px-6 py-12 text-center text-on-surface-variant">Vui lòng chọn một biến thể bên trái để xem quy đổi đơn vị tính.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Variant Create/Edit Modal -->
+<div id="variantModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center backdrop-blur-sm transition-opacity duration-300">
+    <div class="bg-white border border-outline-variant rounded-xl max-w-md w-full p-6 shadow-2xl mx-4 transform transition-all scale-95 duration-300">
+        <div class="flex items-center justify-between border-b border-outline-variant/30 pb-4 mb-4">
+            <h3 id="variantModalTitle" class="font-headline-sm text-headline-sm font-semibold text-on-surface">Thêm biến thể</h3>
+            <button onclick="closeVariantModal()" class="text-on-surface-variant hover:text-error transition-colors rounded-full p-1">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+        
+        <form id="variantForm" onsubmit="handleVariantSubmit(event)">
+            <input type="hidden" id="variantId" />
+            <div class="space-y-4">
+                <div>
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1">Tên biến thể *</label>
+                    <input type="text" id="variantName" required class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-body-sm bg-surface transition-all" placeholder="Ví dụ: Đen nhám, 512GB, Bản thép" />
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1">Mã SKU *</label>
+                    <input type="text" id="variantSku" required class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-data-label bg-surface transition-all" placeholder="Ví dụ: SS-S23U-512BK" />
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1">Mã vạch (Barcode)</label>
+                    <input type="text" id="variantBarcode" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-data-label bg-surface transition-all" placeholder="Ví dụ: 880609..." />
+                </div>
+                <input type="hidden" id="variantPrice" value="0" />
+                <div>
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1">Mức tồn tối thiểu *</label>
+                    <input type="number" id="variantMinStock" required min="0" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-data-label bg-surface transition-all" />
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1">Hình ảnh biến thể</label>
+                    <input type="hidden" id="variantImageUrl" />
+                    <div onclick="document.getElementById('variant-image-file-input').click()" class="border-2 border-dashed border-outline-variant/50 rounded-xl flex flex-col items-center justify-center p-4 bg-surface-container-low/30 hover:bg-surface-container-low transition-colors cursor-pointer group min-h-[140px] relative overflow-hidden" id="variant-upload-box">
+                        <div id="variant-upload-state-init" class="flex flex-col items-center text-center">
+                            <span class="material-symbols-outlined text-primary text-2xl mb-1 group-hover:scale-110 transition-transform">cloud_upload</span>
+                            <p class="text-xs font-semibold text-on-surface">Tải lên hình ảnh</p>
+                            <p class="text-[10px] text-on-surface-variant">Hỗ trợ JPG, PNG (Tối đa 5MB)</p>
+                        </div>
+                        <div id="variant-upload-state-loading" class="hidden flex-col items-center">
+                            <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-primary mb-1"></div>
+                            <p class="text-[10px] text-on-surface-variant">Đang tải ảnh...</p>
+                        </div>
+                        <img id="variant-image-preview" src="" alt="Preview" class="absolute inset-0 w-full h-full object-cover hidden" />
+                    </div>
+                    <input type="file" id="variant-image-file-input" class="hidden" accept="image/*" onchange="uploadVariantImage(event)" />
+                </div>
+                <div id="divVariantStatus" class="hidden">
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1">Trạng thái *</label>
+                    <select id="variantStatus" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-body-sm bg-surface transition-all">
+                        <option value="1">Đang hoạt động (Active)</option>
+                        <option value="0">Ngừng kinh doanh (Inactive)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-outline-variant/30">
+                <button type="button" onclick="closeVariantModal()" class="px-4 py-2 rounded-lg border border-outline-variant text-on-surface-variant font-button-text hover:bg-surface-container transition-colors">
+                    Hủy bỏ
+                </button>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-primary text-on-primary font-button-text hover:bg-surface-tint transition-colors">
+                    Lưu thông tin
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Unit Conversion Add/Edit Modal -->
+<div id="conversionModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center backdrop-blur-sm transition-opacity duration-300">
+    <div class="bg-white border border-outline-variant rounded-xl max-w-md w-full p-6 shadow-2xl mx-4 transform transition-all scale-95 duration-300">
+        <div class="flex items-center justify-between border-b border-outline-variant/30 pb-4 mb-4">
+            <h3 id="conversionModalTitle" class="font-headline-sm text-headline-sm font-semibold text-on-surface">Thêm đơn vị quy đổi</h3>
+            <button onclick="closeConversionModal()" class="text-on-surface-variant hover:text-error transition-colors rounded-full p-1">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+        
+        <form id="conversionForm" onsubmit="handleConversionSubmit(event)">
+            <input type="hidden" id="conversionId" />
+            <div class="space-y-4">
+                <div id="divConversionUnitSelect">
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1">Đơn vị tính quy đổi *</label>
+                    <select id="conversionUnit" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-body-sm bg-surface transition-all">
+                        <option value="">Chọn đơn vị tính</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1">Hệ số quy đổi *</label>
+                    <input type="number" step="0.0001" id="conversionFactor" required min="0.0001" class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-data-label bg-surface transition-all" />
+                    <p class="text-xs text-on-surface-variant mt-1.5" id="lblConversionHelp">Ý nghĩa: 1 [Đơn vị quy đổi] = [Hệ số] x [Đơn vị cơ bản]</p>
+                </div>
+            </div>
+            
+            <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-outline-variant/30">
+                <button type="button" onclick="closeConversionModal()" class="px-4 py-2 rounded-lg border border-outline-variant text-on-surface-variant font-button-text hover:bg-surface-container transition-colors">
+                    Hủy bỏ
+                </button>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-primary text-on-primary font-button-text hover:bg-surface-tint transition-colors">
+                    Lưu quy đổi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const product = @Html.Raw(Model.ProductJson);
+    const units = @Html.Raw(Model.UnitsJson);
+
+    let activeVariantId = null;
+    let currentConversions = [];
+
+    document.addEventListener("DOMContentLoaded", function() {
+        bindProductDetails();
+        populateUnitDropdown();
+    });
+
+    function getVerificationToken() {
+        return document.querySelector('input[name="__RequestVerificationToken"]').value;
+    }
+
+    function bindProductDetails() {
+        if (!product || !product.productID) return;
+
+        document.getElementById("lblProductName").innerText = product.productName;
+        document.getElementById("lblProductId").innerText = `#${product.productID}`;
+        document.getElementById("lblBrandName").innerText = product.brandName;
+        document.getElementById("lblCategoryName").innerText = product.categoryName;
+        document.getElementById("lblBaseUnitName").innerText = `${product.baseUnitName} (${product.baseUnitSymbol})`;
+        document.getElementById("lblDescription").innerText = product.description || "Chưa có mô tả chi tiết sản phẩm.";
+        
+        // Status Badge
+        const statusText = product.status === 1 ? "Đang kinh doanh" : "Ngừng kinh doanh";
+        const dot = document.getElementById("lblProductStatusDot");
+        const badge = document.getElementById("lblProductStatus");
+        document.getElementById("lblProductStatusText").innerText = statusText;
+        if (product.status === 1) {
+            badge.className = "text-[12px] font-bold px-3 py-1 rounded-full border bg-green-100 text-green-800 border-green-200 flex items-center gap-1";
+            dot.className = "w-1.5 h-1.5 rounded-full bg-green-600";
+        } else {
+            badge.className = "text-[12px] font-bold px-3 py-1 rounded-full border bg-red-100 text-red-800 border-red-200 flex items-center gap-1";
+            dot.className = "w-1.5 h-1.5 rounded-full bg-red-600";
+        }
+
+        // Image
+        if (product.imageUrl) {
+            document.getElementById("productImg").src = product.imageUrl;
+        }
+
+        // Tracking Method & Helper Rules
+        let trackingStr = "NONE";
+        let ruleHtml = "";
+        
+        if (product.trackingMethod === 1 || product.trackingMethod === "BATCH") {
+            trackingStr = "BATCH / Số Lô";
+            ruleHtml = `
+                <p class="font-bold text-on-surface mb-0.5">Số Lô (BATCH):</p>
+                <p class="text-[11px] text-on-surface-variant leading-relaxed">Phiếu nhập/xuất kho yêu cầu điền số lô, ngày SX và hạn dùng.</p>
+            `;
+        } else if (product.trackingMethod === 2 || product.trackingMethod === "SERIAL") {
+            trackingStr = "SERIAL / Số Serial";
+            ruleHtml = `
+                <p class="font-bold text-on-surface mb-0.5">Mã Serial (SERIAL):</p>
+                <p class="text-[11px] text-on-surface-variant leading-relaxed">Theo dõi đơn chiếc. Yêu cầu quét mã serial duy nhất khi nhập/xuất kho.</p>
+            `;
+        } else if (product.trackingMethod === 3 || product.trackingMethod === "BATCH_AND_SERIAL") {
+            trackingStr = "LÔ & SERIAL / Số Lô và Serial";
+            ruleHtml = `
+                <p class="font-bold text-on-surface mb-0.5">Lô & Serial (BATCH & SERIAL):</p>
+                <p class="text-[11px] text-on-surface-variant leading-relaxed">Theo dõi kết hợp. Phiếu nhập/xuất kho yêu cầu điền Số lô, ngày SX, hạn dùng và nhập đủ mã serial cho từng lượng sản phẩm.</p>
+            `;
+        } else {
+            trackingStr = "NONE / Hàng Thường";
+            ruleHtml = `
+                <p class="font-bold text-on-surface mb-0.5">Hàng Thường (NONE):</p>
+                <p class="text-[11px] text-on-surface-variant leading-relaxed">Cập nhật số lượng trực tiếp. Không yêu cầu thông tin lô/serial.</p>
+            `;
+        }
+        document.getElementById("lblTrackingMethod").innerText = trackingStr;
+        document.getElementById("tracking-info-rules").innerHTML = ruleHtml;
+
+        // Render variants table
+        renderVariantsTable();
+    }
+
+    function populateUnitDropdown() {
+        const select = document.getElementById("conversionUnit");
+        units.forEach(u => {
+            // Base unit cannot be conversion target again
+            if (u.unitID !== product.baseUnitID) {
+                const opt = document.createElement("option");
+                opt.value = u.unitID;
+                opt.text = `${u.unitName} (${u.symbol})`;
+                select.add(opt);
+            }
+        });
+    }
+
+    function renderVariantsTable() {
+        const tbody = document.getElementById("variants-tbody");
+        tbody.innerHTML = "";
+
+        if (!product.productVariants || product.productVariants.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-on-surface-variant">
+                        Sản phẩm này chưa có biến thể nào được tạo.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        product.productVariants.forEach(v => {
+            const isSelected = activeVariantId === v.variantID;
+            const trClass = isSelected 
+                ? "bg-primary/5 border-l-4 border-primary font-medium" 
+                : "hover:bg-surface-bright border-l-4 border-transparent";
+                
+            const statusClass = v.status === 1 
+                ? "bg-green-100 text-green-800" 
+                : "bg-red-100 text-red-800";
+            const statusText = v.status === 1 ? "Đang hoạt động" : "Ngừng kinh doanh";
+
+            const tr = document.createElement("tr");
+            tr.className = `${trClass} transition-all cursor-pointer`;
+            tr.onclick = () => selectVariant(v.variantID, v.variantName);
+            
+            tr.innerHTML = `
+                <td class="px-6 py-4 text-center">
+                    <div class="w-10 h-10 mx-auto bg-surface-container-high rounded overflow-hidden flex items-center justify-center border border-outline-variant/50 shadow-sm">
+                        ${v.imageUrl ? `<img class="w-full h-full object-cover" src="${v.imageUrl}">` : `<span class="material-symbols-outlined text-secondary opacity-50 text-[18px]">image</span>`}
+                    </div>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="font-bold text-on-surface text-sm">${v.variantName}</div>
+                    <div class="text-[11px] text-on-surface-variant font-mono">ID: #${v.variantID}</div>
+                </td>
+                <td class="px-6 py-4 font-mono text-xs font-semibold text-slate-800">${v.sku}</td>
+                <td class="px-6 py-4 font-mono text-xs text-on-surface-variant">${v.barcode || "-"}</td>
+                <td class="px-6 py-4 text-right font-mono text-xs font-bold text-primary">${v.costPrice.toLocaleString('vi-VN')}đ</td>
+                <td class="px-6 py-4 text-center">
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${statusClass}">${statusText}</span>
+                </td>
+                <td class="px-6 py-4 text-center" onclick="event.stopPropagation();">
+                    <div class="flex items-center justify-center gap-1.5">
+                        <button onclick="openEditVariantModal(${v.variantID})" class="text-on-surface-variant hover:text-primary transition-colors p-1.5 rounded-lg hover:bg-surface-container" title="Sửa biến thể">
+                            <span class="material-symbols-outlined text-[18px]">edit</span>
+                        </button>
+                        <button onclick="confirmDeleteVariant(${v.variantID}, '${v.variantName}')" class="text-on-surface-variant hover:text-error transition-colors p-1.5 rounded-lg hover:bg-surface-container" title="Xóa biến thể">
+                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                        </button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        // Auto select first variant if none selected
+        if (activeVariantId === null && product.productVariants.length > 0) {
+            const first = product.productVariants[0];
+            selectVariant(first.variantID, first.variantName);
+        }
+    }
+
+    async function selectVariant(variantId, variantName) {
+        activeVariantId = variantId;
+        document.getElementById("lblActiveVariantName").innerText = variantName;
+        document.getElementById("btnAddConversion").disabled = false;
+        
+        // Re-render variants table to show active highlights
+        renderVariantsTable();
+        
+        // Fetch and render unit conversions
+        await loadUnitConversions();
+    }
+
+    async function loadUnitConversions() {
+        const tbody = document.getElementById("conversions-tbody");
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" class="px-6 py-12 text-center">
+                    <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto"></div>
+                </td>
+            </tr>
+        `;
+
+        try {
+            const res = await fetch(`/Product/Details/${product.productID}?handler=VariantConversions&variantId=${activeVariantId}`);
+            if (res.ok) {
+                const data = await res.json();
+                const items = data.data || [];
+                currentConversions = items;
+                
+                tbody.innerHTML = "";
+                
+                // Add the Base Unit conversion row implicitly
+                const baseTr = document.createElement("tr");
+                baseTr.className = "bg-surface-container-low/50 font-medium italic";
+                baseTr.innerHTML = `
+                    <td class="px-6 py-4">${product.baseUnitName} <span class="text-xs text-on-surface-variant font-normal">(Đơn vị cơ bản)</span></td>
+                    <td class="px-6 py-4 font-mono text-xs">${product.baseUnitSymbol}</td>
+                    <td class="px-6 py-4 text-right font-mono text-xs font-semibold">1.00</td>
+                    <td class="px-6 py-4 text-center text-on-surface-variant text-xs font-semibold">—</td>
+                `;
+                tbody.appendChild(baseTr);
+
+                if (items.length === 0) {
+                    return;
+                }
+
+                items.forEach(c => {
+                    const tr = document.createElement("tr");
+                    tr.className = "hover:bg-surface-bright transition-colors";
+                    tr.innerHTML = `
+                        <td class="px-6 py-4">${c.unitName}</td>
+                        <td class="px-6 py-4 font-mono text-xs text-on-surface-variant">${c.symbol}</td>
+                        <td class="px-6 py-4 text-right font-mono text-xs font-semibold">${c.conversionFactor.toLocaleString('vi-VN', {minimumFractionDigits: 2})}</td>
+                        <td class="px-6 py-4 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="openEditConversionModal(${c.productUnitID})" class="text-on-surface-variant hover:text-primary transition-colors p-1.5 rounded-lg hover:bg-surface-container" title="Sửa hệ số">
+                                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                                </button>
+                                <button onclick="confirmDeleteConversion(${c.productUnitID})" class="text-on-surface-variant hover:text-error transition-colors p-1.5 rounded-lg hover:bg-surface-container" title="Xóa quy đổi">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="px-6 py-12 text-center text-error font-medium">Không thể tải quy đổi đơn vị.</td>
+                    </tr>
+                `;
+            }
+        } catch (e) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="px-6 py-12 text-center text-error font-medium">Không thể kết nối máy chủ.</td>
+                </tr>
+            `;
+        }
+    }
+
+    // ================== MODAL CONTROLS ==================
+    // Variant Modal
+    function openCreateVariantModal() {
+        document.getElementById("variantModalTitle").innerText = "Thêm biến thể mới";
+        document.getElementById("variantForm").reset();
+        document.getElementById("variantId").value = "";
+        document.getElementById("divVariantStatus").classList.add("hidden");
+        
+        // Populate default values based on product name
+        document.getElementById("variantName").value = `${product.productName} - `;
+        document.getElementById("variantPrice").value = 0;
+        document.getElementById("variantMinStock").value = 5;
+
+        resetVariantImageUpload();
+
+        const modal = document.getElementById("variantModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => modal.firstElementChild.classList.remove("scale-95"), 50);
+    }
+
+    function openEditVariantModal(variantId) {
+        const variant = product.productVariants.find(v => v.variantID === variantId);
+        if (!variant) return;
+
+        document.getElementById("variantModalTitle").innerText = "Cập nhật biến thể";
+        document.getElementById("variantId").value = variant.variantID;
+        document.getElementById("variantName").value = variant.variantName;
+        document.getElementById("variantSku").value = variant.sku;
+        document.getElementById("variantBarcode").value = variant.barcode || "";
+        document.getElementById("variantPrice").value = variant.costPrice;
+        document.getElementById("variantMinStock").value = variant.minimumStockLevel;
+        
+        document.getElementById("divVariantStatus").classList.remove("hidden");
+        document.getElementById("variantStatus").value = variant.status !== undefined && variant.status !== null ? variant.status : 1;
+
+        if (variant.imageUrl) {
+            document.getElementById("variantImageUrl").value = variant.imageUrl;
+            const preview = document.getElementById("variant-image-preview");
+            preview.src = variant.imageUrl;
+            preview.classList.remove("hidden");
+            document.getElementById("variant-upload-state-init").classList.add("hidden");
+        } else {
+            resetVariantImageUpload();
+        }
+
+        const modal = document.getElementById("variantModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => modal.firstElementChild.classList.remove("scale-95"), 50);
+    }
+
+    function closeVariantModal() {
+        const modal = document.getElementById("variantModal");
+        modal.firstElementChild.classList.add("scale-95");
+        setTimeout(() => {
+            modal.classList.remove("flex");
+            modal.classList.add("hidden");
+        }, 150);
+    }
+
+    async function uploadVariantImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        document.getElementById("variant-upload-state-init").classList.add("hidden");
+        document.getElementById("variant-upload-state-loading").classList.remove("hidden");
+        document.getElementById("variant-image-preview").classList.add("hidden");
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch(`/Product/Details/${product.productID}?handler=UploadImage`, {
+                method: "POST",
+                headers: {
+                    "RequestVerificationToken": getVerificationToken()
+                },
+                body: formData
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                document.getElementById("variantImageUrl").value = data.url;
+                const preview = document.getElementById("variant-image-preview");
+                preview.src = data.url;
+                preview.classList.remove("hidden");
+                document.getElementById("variant-upload-state-loading").classList.add("hidden");
+            } else {
+                const err = await response.text();
+                Swal.fire("Lỗi!", "Không thể tải hình ảnh lên Cloudinary: " + err, "error");
+                resetVariantImageUpload();
+            }
+        } catch (error) {
+            console.error(error);
+            Swal.fire("Lỗi!", "Có lỗi xảy ra trong quá trình tải ảnh.", "error");
+            resetVariantImageUpload();
+        }
+    }
+
+    function resetVariantImageUpload() {
+        document.getElementById("variantImageUrl").value = "";
+        document.getElementById("variant-image-preview").src = "";
+        document.getElementById("variant-image-preview").classList.add("hidden");
+        document.getElementById("variant-upload-state-init").classList.remove("hidden");
+        document.getElementById("variant-upload-state-loading").classList.add("hidden");
+    }
+
+    async function handleVariantSubmit(e) {
+        e.preventDefault();
+        const id = document.getElementById("variantId").value;
+        const variantName = document.getElementById("variantName").value.trim();
+        const sku = document.getElementById("variantSku").value.trim();
+        const barcode = document.getElementById("variantBarcode").value.trim();
+        const costPrice = parseFloat(document.getElementById("variantPrice").value) || 0;
+        const minimumStockLevel = parseInt(document.getElementById("variantMinStock").value) || 0;
+        const status = parseInt(document.getElementById("variantStatus").value) || 0;
+        const imageUrl = document.getElementById("variantImageUrl").value.trim();
+
+        const isUpdate = !!id;
+        const payload = { variantName, sku, barcode, costPrice, minimumStockLevel, status, imageUrl };
+        const url = isUpdate 
+            ? `/Product/Details/${product.productID}?handler=UpdateVariant&variantId=${id}` 
+            : `/Product/Details/${product.productID}?handler=CreateVariant&productId=${product.productID}`;
+
+        try {
+            const res = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "RequestVerificationToken": getVerificationToken()
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                Swal.fire("Thành công!", "Đã lưu thông tin biến thể sản phẩm.", "success").then(() => {
+                    closeVariantModal();
+                    window.location.reload();
+                });
+            } else {
+                const errorData = await res.json();
+                let errMsg = "Có lỗi xảy ra khi lưu biến thể.";
+                if (errorData.errors && Array.isArray(errorData.errors)) {
+                    errMsg = errorData.errors.map(err => err.message).join("<br/>");
+                } else if (errorData.message) {
+                    errMsg = errorData.message;
+                }
+                Swal.fire("Lỗi!", errMsg, "error");
+            }
+        } catch (err) {
+            Swal.fire("Lỗi!", "Không thể kết nối máy chủ.", "error");
+        }
+    }
+
+    function confirmDeleteVariant(variantId, name) {
+        Swal.fire({
+            title: "Xác nhận xóa?",
+            text: `Bạn có chắc chắn muốn xóa biến thể "${name}"? Thao tác này chỉ thành công nếu biến thể chưa có giao dịch tồn kho liên quan.`,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#ba1a1a",
+            cancelButtonColor: "#8e706e",
+            confirmButtonText: "Xóa biến thể",
+            cancelButtonText: "Hủy bỏ"
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const res = await fetch(`/Product/Details/${product.productID}?handler=DeleteVariant&variantId=${variantId}`, {
+                        method: "POST",
+                        headers: {
+                            "RequestVerificationToken": getVerificationToken()
+                        }
+                    });
+
+                    if (res.ok) {
+                        Swal.fire("Đã xóa!", "Xóa biến thể thành công.", "success").then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        const error = await res.json();
+                        Swal.fire("Lỗi!", error.message || "Không thể xóa biến thể. Biến thể có thể đang có số dư hoặc giao dịch kho.", "error");
+                    }
+                } catch (e) {
+                    Swal.fire("Lỗi!", "Không thể kết nối máy chủ.", "error");
+                }
+            }
+        });
+    }
+
+    // Conversion Modal
+    function openCreateConversionModal() {
+        document.getElementById("conversionModalTitle").innerText = "Thêm đơn vị quy đổi";
+        document.getElementById("conversionForm").reset();
+        document.getElementById("conversionId").value = "";
+        
+        document.getElementById("divConversionUnitSelect").classList.remove("hidden");
+        document.getElementById("conversionUnit").required = true;
+        document.getElementById("conversionFactor").value = 1.0;
+        
+        const modal = document.getElementById("conversionModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => modal.firstElementChild.classList.remove("scale-95"), 50);
+    }
+
+    function openEditConversionModal(conversionId) {
+        const conv = currentConversions.find(c => c.productUnitID === conversionId);
+        if (!conv) return;
+
+        document.getElementById("conversionModalTitle").innerText = "Cập nhật hệ số quy đổi";
+        document.getElementById("conversionId").value = conv.productUnitID;
+        
+        document.getElementById("divConversionUnitSelect").classList.add("hidden");
+        document.getElementById("conversionUnit").required = false;
+        document.getElementById("conversionFactor").value = conv.conversionFactor;
+
+        const modal = document.getElementById("conversionModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => modal.firstElementChild.classList.remove("scale-95"), 50);
+    }
+
+    function closeConversionModal() {
+        const modal = document.getElementById("conversionModal");
+        modal.firstElementChild.classList.add("scale-95");
+        setTimeout(() => {
+            modal.classList.remove("flex");
+            modal.classList.add("hidden");
+        }, 150);
+    }
+
+    async function handleConversionSubmit(e) {
+        e.preventDefault();
+        const id = document.getElementById("conversionId").value;
+        const conversionFactor = parseFloat(document.getElementById("conversionFactor").value) || 1.0;
+        
+        const isUpdate = !!id;
+        let payload = {};
+        let url = "";
+
+        if (isUpdate) {
+            payload = { conversionFactor };
+            url = `/Product/Details/${product.productID}?handler=UpdateConversion&conversionId=${id}`;
+        } else {
+            const unitID = parseInt(document.getElementById("conversionUnit").value);
+            payload = { variantID: activeVariantId, unitID, conversionFactor };
+            url = `/Product/Details/${product.productID}?handler=CreateConversion`;
+        }
+
+        try {
+            const res = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "RequestVerificationToken": getVerificationToken()
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                Swal.fire("Thành công!", "Đã lưu quy đổi đơn vị tính.", "success").then(() => {
+                    closeConversionModal();
+                    loadUnitConversions();
+                });
+            } else {
+                const errorData = await res.json();
+                let errMsg = "Có lỗi xảy ra khi lưu quy đổi.";
+                if (errorData.errors && Array.isArray(errorData.errors)) {
+                    errMsg = errorData.errors.map(err => err.message).join("<br/>");
+                } else if (errorData.message) {
+                    errMsg = errorData.message;
+                }
+                Swal.fire("Lỗi!", errMsg, "error");
+            }
+        } catch (err) {
+            Swal.fire("Lỗi!", "Không thể kết nối máy chủ.", "error");
+        }
+    }
+
+    function confirmDeleteConversion(conversionId) {
+        Swal.fire({
+            title: "Xác nhận xóa?",
+            text: "Xóa dòng quy đổi đơn vị tính này khỏi biến thể? Thao tác chỉ thành công nếu đơn vị tính quy đổi chưa có giao dịch kho liên quan.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#ba1a1a",
+            cancelButtonColor: "#8e706e",
+            confirmButtonText: "Xóa ngay",
+            cancelButtonText: "Hủy bỏ"
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const res = await fetch(`/Product/Details/${product.productID}?handler=DeleteConversion&conversionId=${conversionId}`, {
+                        method: "POST",
+                        headers: {
+                            "RequestVerificationToken": getVerificationToken()
+                        }
+                    });
+
+                    if (res.ok) {
+                        Swal.fire("Đã xóa!", "Xóa quy đổi đơn vị tính thành công.", "success").then(() => {
+                            loadUnitConversions();
+                        });
+                    } else {
+                        const error = await res.json();
+                        Swal.fire("Lỗi!", error.message || "Không thể xóa quy đổi đơn vị tính. Có thể đã phát sinh giao dịch nhập/xuất kho sử dụng đơn vị này.", "error");
+                    }
+                } catch (e) {
+                    Swal.fire("Lỗi!", "Không thể kết nối máy chủ.", "error");
+                }
+            }
+        });
+    }
+</script>

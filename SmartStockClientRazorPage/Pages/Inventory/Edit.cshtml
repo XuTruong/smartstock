@@ -1,0 +1,1689 @@
+@page "{id:int}"
+@model SmartStockClientRazorPage.Pages.Inventory.EditModel
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Inventory"; ViewData["Title"] = "Chỉnh sửa phiếu kiểm kê"; }
+
+<style>
+    .swal2-image {
+        max-width: 90vw !important;
+        max-height: 70vh !important;
+        object-fit: contain !important;
+        border-radius: 0.5rem;
+    }
+</style>
+
+<!-- Page Header & Actions -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 animate-fade-in">
+    <div>
+        <div class="flex items-center gap-2 text-secondary font-body-sm text-body-sm mb-1">
+            <a class="hover:text-primary transition-colors text-sm" href="/Inventory">Tồn kho</a>
+            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+            <span class="text-sm font-semibold">Chỉnh sửa phiếu kiểm kê</span>
+        </div>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface">Chỉnh sửa phiếu kiểm kê</h2>
+    </div>
+    <div class="flex gap-2">
+        <a href="/Inventory" class="px-4 py-2 rounded border border-outline-variant text-secondary hover:bg-surface-container transition-all flex items-center justify-center font-medium">
+            Hủy bỏ
+        </a>
+        <button id="btn-save-draft" onclick="saveSession('DRAFT')" class="px-4 py-2 rounded bg-surface-container text-on-surface hover:bg-surface-container-high transition-all flex items-center justify-center gap-1 font-semibold">
+            <span class="material-symbols-outlined text-[18px]">save</span> Lưu nháp
+        </button>
+        <button id="btn-save-submit" onclick="saveSession('SUBMIT')" class="px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container transition-all flex items-center justify-center gap-1 font-semibold shadow-sm">
+            <span class="material-symbols-outlined text-[18px]">send</span> Gửi duyệt
+        </button>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-6 animate-fade-in">
+    <!-- Left Column: Fields and Items Table -->
+    <div class="lg:col-span-3 flex flex-col gap-6">
+        <!-- Fields Card -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2 font-semibold">
+                <span class="material-symbols-outlined text-primary">info</span>
+                Thông tin kiểm kê
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Warehouse -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Kho kiểm kê <span class="text-error">*</span></label>
+                    <select id="warehouse-select" disabled class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface-container-low text-secondary cursor-not-allowed">
+                        <option value="">Chọn kho...</option>
+                    </select>
+                </div>
+                <!-- Count Type -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Loại kiểm kê <span class="text-error">*</span></label>
+                    <select id="count-type-select" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer" onchange="onCountTypeChange()">
+                        <option value="0">Toàn bộ (FULL)</option>
+                        <option value="1">Một phần (PARTIAL)</option>
+                        <option value="2">Theo vị trí (LOCATION)</option>
+                        <option value="3">Theo sản phẩm (PRODUCT)</option>
+                    </select>
+                </div>
+                <!-- Count Date -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Ngày kiểm kê <span class="text-error">*</span></label>
+                    <input id="count-date" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer" type="date"/>
+                </div>
+                <!-- Person in charge -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Người phụ trách</label>
+                    <input id="creator-name" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm bg-surface-container-low text-secondary outline-none font-semibold" readonly type="text" value=""/>
+                </div>
+            </div>
+
+            <!-- Selection Filters Container -->
+            <div id="selection-filters-container" class="mt-4 border-t border-outline-variant pt-4 hidden flex flex-col gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Location checklist -->
+                    <div id="filter-locations-card" class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex flex-col gap-2">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-xs text-secondary">Chọn vị trí kệ</span>
+                            <div class="flex gap-2">
+                                <button type="button" class="text-xs text-primary font-bold hover:underline" onclick="toggleSelectAllLocations(true)">Chọn tất cả</button>
+                                <span class="text-xs text-outline font-medium">/</span>
+                                <button type="button" class="text-xs text-secondary font-bold hover:underline" onclick="toggleSelectAllLocations(false)">Bỏ chọn</button>
+                            </div>
+                        </div>
+                        <input type="text" id="search-locations" placeholder="Tìm kiếm vị trí..." class="border border-outline-variant rounded px-2 py-1 text-xs outline-none focus:border-primary w-full bg-surface" oninput="filterLocationsList()"/>
+                        <div id="locations-checkbox-list" class="max-h-48 overflow-y-auto border border-outline-variant rounded p-2 bg-surface flex flex-col gap-1.5">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Product checklist -->
+                    <div id="filter-products-card" class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex flex-col gap-3">
+                        <!-- Parent Product checklist -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold text-xs text-secondary">Chọn sản phẩm cha</span>
+                                <div class="flex gap-2">
+                                    <button type="button" class="text-xs text-primary font-bold hover:underline" onclick="toggleSelectAllParentProducts(true)">Chọn tất cả</button>
+                                    <span class="text-xs text-outline font-medium">/</span>
+                                    <button type="button" class="text-xs text-secondary font-bold hover:underline" onclick="toggleSelectAllParentProducts(false)">Bỏ chọn</button>
+                                </div>
+                            </div>
+                            <input type="text" id="search-parent-products" placeholder="Tìm kiếm sản phẩm cha..." class="border border-outline-variant rounded px-2 py-1 text-xs outline-none focus:border-primary w-full bg-surface" oninput="filterParentProductsList()"/>
+                            <div id="parent-products-checkbox-list" class="max-h-32 overflow-y-auto border border-outline-variant rounded p-2 bg-surface flex flex-col gap-1.5">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Product Variant checklist -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold text-xs text-secondary">Chọn sản phẩm con (Biến thể)</span>
+                                <div class="flex gap-2">
+                                    <button type="button" class="text-xs text-primary font-bold hover:underline" onclick="toggleSelectAllProducts(true)">Chọn tất cả</button>
+                                    <span class="text-xs text-outline font-medium">/</span>
+                                    <button type="button" class="text-xs text-secondary font-bold hover:underline" onclick="toggleSelectAllProducts(false)">Bỏ chọn</button>
+                                </div>
+                            </div>
+                            <input type="text" id="search-products" placeholder="Tìm kiếm biến thể..." class="border border-outline-variant rounded px-2 py-1 text-xs outline-none focus:border-primary w-full bg-surface" oninput="filterProductsList()"/>
+                            <div id="products-checkbox-list" class="max-h-32 overflow-y-auto border border-outline-variant rounded p-2 bg-surface flex flex-col gap-1.5">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Note -->
+            <div class="flex flex-col gap-1 mt-4">
+                <label class="font-data-label text-data-label text-secondary font-medium">Ghi chú</label>
+                <textarea id="session-note" rows="2" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary focus:ring-1 focus:ring-primary resize-none" placeholder="Nhập ghi chú hoặc mô tả về đợt kiểm kê..."></textarea>
+            </div>
+        </section>
+
+        <!-- Items Table Card -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-outline-variant">
+                <h3 class="font-title-md text-title-md text-on-surface flex items-center gap-2 font-semibold">
+                    <span class="material-symbols-outlined text-primary">list_alt</span>
+                    Danh sách chi tiết hàng hóa
+                </h3>
+                <button type="button" onclick="openAddProductModal()" class="px-4 py-1.5 bg-primary text-on-primary font-button-text text-button-text rounded hover:bg-primary-container hover:text-on-primary-container transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                    Thêm sản phẩm
+                </button>
+            </div>
+            
+            <div class="overflow-x-auto border border-outline-variant rounded w-full overflow-hidden">
+                <table class="w-full text-left border-collapse whitespace-nowrap min-w-max">
+                    <thead>
+                        <tr class="bg-surface-container-low border-b border-outline-variant">
+                            <th class="p-3 text-xs font-semibold text-secondary w-12 text-center">STT</th>
+                            <th class="p-3 text-xs font-semibold text-secondary">SẢN PHẨM / SKU</th>
+                            <th class="p-3 text-xs font-semibold text-secondary w-36">VỊ TRÍ</th>
+                            <th class="p-3 text-xs font-semibold text-secondary text-right w-28 font-semibold">TỒN HỆ THỐNG</th>
+                            <th class="p-3 text-xs font-semibold text-secondary text-right w-32 font-semibold">SL THỰC TẾ</th>
+                            <th class="p-3 text-xs font-semibold text-secondary text-right w-24 font-semibold">CHÊNH LỆCH</th>
+                            <th class="p-3 text-xs font-semibold text-secondary font-semibold">LÝ DO CHÊNH LỆCH / GHI CHÚ</th>
+                            <th class="p-3 text-xs font-semibold text-secondary text-center w-20">THAO TÁC</th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-tbody">
+                        <tr>
+                            <td colspan="8" class="text-center py-8 text-on-surface-variant">Đang tải chi tiết hàng hóa...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Right Column: Summary Card -->
+    <div class="lg:col-span-1">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-4 sticky top-6 animate-fade-in">
+            <h3 class="font-title-md text-title-md text-on-surface pb-2 border-b border-outline-variant font-semibold">Tóm tắt kiểm kê</h3>
+            <div class="flex justify-between items-center py-1 font-body-sm">
+                <span class="text-sm text-secondary">Tổng SKU:</span>
+                <span id="summary-skus" class="text-sm font-bold text-on-surface">0</span>
+            </div>
+            <div class="flex justify-between items-center py-1 font-body-sm">
+                <span class="text-sm text-secondary">Tổng tồn HT:</span>
+                <span id="summary-sys" class="text-sm font-bold text-on-surface">0</span>
+            </div>
+            <div class="flex justify-between items-center py-1 font-body-sm">
+                <span class="text-sm text-secondary">Tổng thực tế:</span>
+                <span id="summary-act" class="text-sm font-bold text-primary">0</span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-outline-variant pb-3 font-body-sm">
+                <span class="text-sm text-secondary">Tổng chênh lệch:</span>
+                <span id="summary-var" class="text-sm font-bold text-on-surface">0</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+                <span class="text-sm text-secondary uppercase font-bold text-[11px] font-body-sm">Trạng thái:</span>
+                <span id="session-status" class="px-2 py-0.5 bg-blue-100 text-blue-800 border border-blue-200 text-[10px] rounded font-bold">DRAFT</span>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Add Product Modal -->
+<div id="product-detail-modal" class="fixed inset-0 z-[60] flex items-center justify-center bg-on-surface/50 backdrop-blur-sm hidden p-4">
+    <div class="bg-surface-container-lowest rounded-xl shadow-lg w-full max-w-lg flex flex-col border border-outline-variant overflow-hidden m-4 animate-fade-in">
+        <div class="p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+            <h3 class="font-title-md text-title-md font-bold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">add_box</span>
+                Thêm sản phẩm kiểm kê
+            </h3>
+            <button class="text-on-surface-variant hover:text-error transition-colors" onclick="closeAddProductModal()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="p-6 flex flex-col gap-4">
+            <!-- Parent Product selection -->
+            <div class="flex flex-col gap-1">
+                <label class="font-body-sm font-semibold text-secondary">Sản phẩm <span class="text-error">*</span></label>
+                <select id="modal-parent-product" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary cursor-pointer" onchange="onModalParentProductChange()">
+                    <option value="">Chọn sản phẩm...</option>
+                </select>
+            </div>
+            <!-- Product Variant selection -->
+            <div class="flex flex-col gap-1">
+                <label class="font-body-sm font-semibold text-secondary">Biến thể sản phẩm <span class="text-error">*</span></label>
+                <select id="modal-product" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary cursor-pointer" onchange="onModalProductChange()">
+                    <option value="">Chọn biến thể...</option>
+                </select>
+            </div>
+            <!-- Location selection -->
+            <div class="flex flex-col gap-1">
+                <label class="font-body-sm font-semibold text-secondary">Vị trí kệ <span class="text-error">*</span></label>
+                <select id="modal-location" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm outline-none bg-surface focus:border-primary cursor-pointer" onchange="onModalLocationChange()">
+                    <option value="">Chọn vị trí...</option>
+                </select>
+            </div>
+            <!-- System Quantity Preview -->
+            <div class="bg-surface-container-low p-4 rounded border border-outline-variant flex justify-between items-center">
+                <span class="text-sm text-secondary font-medium">Tồn hệ thống tại vị trí này:</span>
+                <span id="modal-sys-qty" class="text-lg font-bold text-on-surface">--</span>
+            </div>
+        </div>
+        <div class="p-4 bg-surface-container-low border-t border-outline-variant flex justify-end gap-2 rounded-b-xl">
+            <button type="button" onclick="closeAddProductModal()" class="px-4 py-2 border border-outline-variant rounded text-secondary font-medium hover:bg-surface-container transition-all">Hủy</button>
+            <button type="button" onclick="addProductToGrid()" class="px-4 py-2 bg-primary text-on-primary rounded font-bold hover:bg-primary-container hover:text-on-primary-container transition-all shadow-sm">Thêm sản phẩm</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const SESSION_ID = @Model.Id;
+        const API_URL = "https://localhost:7207/api/inventory-counts";
+        const WH_API_URL = "https://localhost:7207/api/Warehouses";
+        const PROD_API_URL = "https://localhost:7207/api/Products";
+        const LOC_API_URL = "https://localhost:7207/api/StorageLocations";
+        const BALANCE_API_URL = "https://localhost:7207/api/StockBalances";
+
+        let selectedWarehouseId = null;
+        function getTrackingMethodNum(method) {
+            if (method === 0 || method === 1 || method === 2 || method === 3) return method;
+            if (method === "NONE" || method === "None" || method === "0" || method === 0) return 0;
+            if (method === "BATCH" || method === "Batch" || method === "1" || method === 1) return 1;
+            if (method === "SERIAL" || method === "Serial" || method === "2" || method === 2) return 2;
+            if (method === "BATCH_AND_SERIAL" || method === "BatchAndSerial" || method === "Batch_And_Serial" || method === "3" || method === 3) return 3;
+            return 0;
+        }
+        let productsList = [];
+        let locationsList = [];
+        let balancesList = [];
+        let serialsList = [];
+        let gridItems = []; 
+        let selectedLocations = new Set();
+        let selectedProducts = new Set();
+        let selectedParentProducts = new Set();
+
+        const getSimulatedUser = () => {
+            return {
+                id: CURRENT_USER_ID,
+                name: CURRENT_USER_NAME,
+                role: CURRENT_USER_ROLE
+            };
+        };
+
+        $(document).ready(function() {
+            fetchSessionDetails();
+        });
+
+        function getHeaders() {
+            const user = getSimulatedUser();
+            return {
+                "X-User-Id": user.id,
+                "X-User-Role": user.role,
+                "Content-Type": "application/json"
+            };
+        }
+
+        function loadWarehouses(currentWhId) {
+            $.ajax({
+                url: WH_API_URL,
+                type: "GET",
+                success: function(whData) {
+                    const select = $("#warehouse-select");
+                    const list = whData.value || whData;
+                    select.html('<option value="">Chọn kho...</option>');
+                    list.forEach(wh => {
+                        const status = wh.status !== undefined ? wh.status : wh.Status;
+                        const whId = wh.warehouseID !== undefined ? wh.warehouseID : wh.WarehouseID;
+                        const whName = wh.warehouseName !== undefined ? wh.warehouseName : wh.WarehouseName;
+                        if (whId == currentWhId || status === 1 || status === "ACTIVE" || (status !== undefined && status.toString().toUpperCase() === "ACTIVE")) {
+                            select.append(`<option value="${whId}">${whName}</option>`);
+                        }
+                    });
+                    if (currentWhId) {
+                        select.val(currentWhId);
+                    }
+                }
+            });
+        }
+
+        function fetchSessionDetails() {
+            const user = getSimulatedUser();
+            const query = `/${SESSION_ID}?$expand=Warehouse,CreatedByUser,Details($expand=ProductVariant($expand=Product),StorageLocation,Batch,Serial,Evidences)`;
+            
+            $.ajax({
+                url: API_URL + query,
+                type: "GET",
+                headers: getHeaders(),
+                success: function(s) {
+                    const normSession = {
+                        sessionID: s.sessionID !== undefined ? s.sessionID : (s.sessionId !== undefined ? s.sessionId : s.SessionID),
+                        status: s.status !== undefined ? s.status : s.Status,
+                        countType: s.countType !== undefined ? s.countType : s.CountType,
+                        warehouseID: s.warehouseID !== undefined ? s.warehouseID : (s.warehouseId !== undefined ? s.warehouseId : s.WarehouseID),
+                        createdByUser: s.createdByUser !== undefined ? s.createdByUser : s.CreatedByUser,
+                        createdBy: s.createdBy !== undefined ? s.createdBy : s.CreatedBy,
+                        countDate: s.countDate !== undefined ? s.countDate : s.CountDate,
+                        note: s.note !== undefined ? s.note : s.Note,
+                        details: s.details !== undefined ? s.details : s.Details
+                    };
+
+                    let statusStr = normSession.status;
+                    if (typeof statusStr === "number") {
+                        const statusMap = ["DRAFT", "PENDING", "APPROVED", "REJECTED", "CANCELLED", "POSTED"];
+                        statusStr = statusMap[statusStr] || "DRAFT";
+                    }
+                    normSession.status = statusStr;
+
+                    if (normSession.status !== "DRAFT") {
+                        Swal.fire("Lỗi", "Chỉ cho phép sửa phiếu kiểm kê ở trạng thái DRAFT.", "error").then(() => {
+                            window.location.href = "/Inventory";
+                        });
+                        return;
+                    }
+
+                    if (user.role === "Staff" && normSession.createdBy !== user.id) {
+                        Swal.fire("Từ chối truy cập", "Bạn chỉ được chỉnh sửa phiếu do chính mình tạo.", "warning").then(() => {
+                            window.location.href = "/Inventory";
+                        });
+                        return;
+                    }
+
+                    selectedWarehouseId = normSession.warehouseID;
+                    loadWarehouses(selectedWarehouseId);
+                    $("#count-type-select").val(normSession.countType);
+                    $("#count-date").val(normSession.countDate ? normSession.countDate.split('T')[0] : "");
+                    $("#session-note").val(normSession.note || "");
+                    
+                    const badge = $("#session-status-badge");
+                    const lblMap = { DRAFT:"NHÁP", PENDING:"CHỜ DUYỆT", APPROVED:"ĐÃ DUYỆT", REJECTED:"TỪ CHỐI", CANCELLED:"ĐÃ HỦY", POSTED:"ĐÃ GHI NHẬN" };
+                    badge.text(lblMap[normSession.status] || normSession.status);
+                    badge.removeClass().addClass("px-2 py-1 font-bold text-[11px] rounded border tracking-wider uppercase animate-pulse");
+                    
+                    const creator = normSession.createdByUser;
+                    const creatorName = creator ? (creator.fullName !== undefined ? creator.fullName : creator.FullName) : "N/A";
+                    $("#creator-name").val(`${creatorName}`);
+
+                    const rawDetails = (normSession.details || []).map(d => {
+                        const pv = (d.productVariant || d.ProductVariant);
+                        const prod = (pv.product || pv.Product);
+                        const sl = (d.storageLocation || d.StorageLocation);
+                        const batchObj = d.batch || d.Batch;
+                        const serialObj = d.serial || d.Serial;
+                        const trackingMethod = getTrackingMethodNum(prod ? (prod.trackingMethod !== undefined ? prod.trackingMethod : (prod.TrackingMethod !== undefined ? prod.TrackingMethod : 0)) : 0);
+                        return {
+                            variantID: (d.variantID || d.variantId || d.VariantID),
+                            batchID: (d.batchID || d.batchId || d.BatchID || null),
+                            batchNumber: batchObj ? (batchObj.batchNumber || batchObj.BatchNumber) : null,
+                            serialID: (d.serialID || d.serialId || d.SerialID || null),
+                            serialNumber: serialObj ? (serialObj.serialNumber || serialObj.SerialNumber) : null,
+                            productName: `${(prod.productName || prod.ProductName)} - ${(pv.variantName || pv.VariantName)}`,
+                            sku: (pv.sku || pv.SKU),
+                            locationID: (d.locationID || d.locationId || d.LocationID),
+                            locationCode: (sl.locationCode || sl.LocationCode),
+                            systemQuantity: (d.systemQuantity !== undefined ? d.systemQuantity : (d.SystemQuantity !== undefined ? d.SystemQuantity : 0)),
+                            actualQuantity: (d.actualQuantity !== undefined ? d.actualQuantity : (d.ActualQuantity !== undefined ? d.ActualQuantity : 0)),
+                            varianceReason: (d.varianceReason || d.VarianceReason || ""),
+                            note: (d.note || d.Note || ""),
+                            evidences: (d.evidences || d.Evidences || []),
+                            files: [],
+                            trackingMethod: trackingMethod
+                        };
+                    });
+
+                    const groupedMap = {};
+                    rawDetails.forEach(d => {
+                        const key = `${d.variantID}-${d.locationID}-${d.batchID || ''}`;
+                        if (!groupedMap[key]) {
+                            groupedMap[key] = [];
+                        }
+                        groupedMap[key].push(d);
+                    });
+
+                    gridItems = [];
+                    Object.values(groupedMap).forEach(group => {
+                        const first = group[0];
+                        if (first.trackingMethod === 2 || first.trackingMethod === 3) {
+                            const serialsArray = group.map(d => ({
+                                serialID: d.serialID,
+                                serialNumber: d.serialNumber,
+                                isPresent: d.actualQuantity === 1
+                            })).filter(s => s.serialID !== null);
+
+                            const evidencesMap = {};
+                            group.forEach(d => {
+                                (d.evidences || []).forEach(ev => {
+                                    const evId = ev.evidenceID !== undefined ? ev.evidenceID : ev.EvidenceID;
+                                    evidencesMap[evId] = ev;
+                                });
+                            });
+
+                            gridItems.push({
+                                variantID: first.variantID,
+                                batchID: first.batchID,
+                                batchNumber: first.batchNumber,
+                                productName: first.productName,
+                                sku: first.sku,
+                                locationID: first.locationID,
+                                locationCode: first.locationCode,
+                                systemQuantity: group.reduce((sum, d) => sum + d.systemQuantity, 0),
+                                actualQuantity: group.reduce((sum, d) => sum + d.actualQuantity, 0),
+                                varianceReason: first.varianceReason,
+                                note: first.note,
+                                evidences: Object.values(evidencesMap),
+                                files: [],
+                                trackingMethod: first.trackingMethod,
+                                serials: serialsArray
+                            });
+                        } else {
+                            gridItems.push(first);
+                        }
+                    });
+
+                    loadWarehouseData(selectedWarehouseId);
+                }
+            });
+        }
+
+        function loadWarehouseData(whId) {
+            if (!whId) {
+                productsList = [];
+                locationsList = [];
+                balancesList = [];
+                serialsList = [];
+                selectedLocations.clear();
+                selectedProducts.clear();
+                renderFilters();
+                regenerateGridFromFilters();
+                return;
+            }
+
+            Swal.fire({
+                title: "Đang tải dữ liệu kho",
+                text: "Vui lòng chờ...",
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            const p1 = new Promise((resolve, reject) => {
+                $.ajax({
+                    url: PROD_API_URL + "?pageSize=10000",
+                    type: "GET",
+                    success: resolve,
+                    error: reject
+                });
+            });
+
+            const p2 = new Promise((resolve, reject) => {
+                $.ajax({
+                    url: LOC_API_URL + "/lookup",
+                    type: "GET",
+                    success: resolve,
+                    error: reject
+                });
+            });
+
+            const p3 = new Promise((resolve, reject) => {
+                $.ajax({
+                    url: BALANCE_API_URL,
+                    type: "GET",
+                    success: resolve,
+                    error: reject
+                });
+            });
+
+            const p4 = new Promise((resolve, reject) => {
+                $.ajax({
+                    url: "https://localhost:7207/api/Serials",
+                    type: "GET",
+                    success: resolve,
+                    error: reject
+                });
+            });
+
+            Promise.all([p1, p2, p3, p4]).then(([prodRes, locRes, balRes, serialRes]) => {
+                const rawProducts = prodRes.data && prodRes.data.items ? prodRes.data.items : (prodRes.value || prodRes || []);
+                productsList = rawProducts.filter(p => {
+                    const status = p.status !== undefined ? p.status : p.Status;
+                    return status === 1 || status === "ACTIVE" || (status !== undefined && status.toString().toUpperCase() === "ACTIVE");
+                });
+                productsList.forEach(p => {
+                    if (p.productVariants) {
+                        p.productVariants = p.productVariants.filter(v => {
+                            const vStatus = v.status !== undefined ? v.status : v.Status;
+                            return vStatus === 1 || vStatus === "ACTIVE" || (vStatus !== undefined && vStatus.toString().toUpperCase() === "ACTIVE");
+                        });
+                    } else if (p.ProductVariants) {
+                        p.ProductVariants = p.ProductVariants.filter(v => {
+                            const vStatus = v.status !== undefined ? v.status : v.Status;
+                            return vStatus === 1 || vStatus === "ACTIVE" || (vStatus !== undefined && vStatus.toString().toUpperCase() === "ACTIVE");
+                        });
+                    }
+                });
+                
+                const rawLocList = locRes.data && locRes.data.items ? locRes.data.items : (locRes.value || locRes || []);
+                locationsList = rawLocList.filter(l => {
+                    const whIdField = l.warehouseID !== undefined ? l.warehouseID : l.WarehouseID;
+                    return whIdField == whId;
+                });
+                const warehouseLocIds = new Set(locationsList.map(l => l.locationID !== undefined ? l.locationID : l.LocationID));
+
+                balancesList = balRes.data && balRes.data.items ? balRes.data.items : (balRes.value || balRes || []);
+
+                const rawSerials = serialRes.data && serialRes.data.items ? serialRes.data.items : (serialRes.value || serialRes || []);
+                serialsList = rawSerials.filter(s => {
+                    const status = s.status !== undefined ? s.status : s.Status;
+                    const sLocId = s.locationID !== undefined ? s.locationID : s.LocationID;
+                    const isAvailable = status === 1 || status === "AVAILABLE" || (status !== undefined && status.toString().toUpperCase() === "AVAILABLE");
+                    return isAvailable && warehouseLocIds.has(sLocId);
+                });
+
+                Swal.close();
+                onCountTypeChange(true);
+            }).catch(err => {
+                Swal.close();
+                console.error("Error loading warehouse data: ", err);
+                Swal.fire("Lỗi", "Không thể tải dữ liệu kho từ máy chủ.", "error");
+            });
+        }
+
+        function onCountTypeChange(isInitialLoad = false) {
+            const countType = $("#count-type-select").val();
+            const container = $("#selection-filters-container");
+            const filterLocCard = $("#filter-locations-card");
+            const filterProdCard = $("#filter-products-card");
+            const addProductBtn = $("button[onclick='openAddProductModal()']");
+
+            if (countType === "0") {
+                container.addClass("hidden");
+                addProductBtn.addClass("hidden");
+                selectedLocations.clear();
+                selectedProducts.clear();
+                selectedParentProducts.clear();
+                $("#search-parent-products").val("");
+                $("#search-products").val("");
+            } else if (countType === "2") {
+                container.removeClass("hidden");
+                filterLocCard.removeClass("hidden");
+                filterProdCard.addClass("hidden");
+                addProductBtn.addClass("hidden");
+                selectedProducts.clear();
+                selectedParentProducts.clear();
+                $("#search-parent-products").val("");
+                $("#search-products").val("");
+            } else if (countType === "3") {
+                container.removeClass("hidden");
+                filterLocCard.addClass("hidden");
+                filterProdCard.removeClass("hidden");
+                addProductBtn.addClass("hidden");
+                selectedLocations.clear();
+            } else if (countType === "1") {
+                container.removeClass("hidden");
+                filterLocCard.removeClass("hidden");
+                filterProdCard.removeClass("hidden");
+                addProductBtn.toggleClass("hidden", selectedLocations.size > 0 || selectedProducts.size > 0);
+            }
+
+            if (isInitialLoad) {
+                if (gridItems.length > 0) {
+                    gridItems.forEach(item => {
+                        if (["2", "1"].includes(countType)) selectedLocations.add(item.locationID);
+                        if (["3", "1"].includes(countType)) {
+                            selectedProducts.add(item.variantID);
+                            const parentProd = productsList.find(p => {
+                                const variants = p.productVariants || p.ProductVariants || [];
+                                return variants.some(v => (v.variantID || v.VariantID) === item.variantID);
+                            });
+                            if (parentProd) {
+                                const pId = parentProd.productID !== undefined ? parentProd.productID : parentProd.ProductID;
+                                selectedParentProducts.add(pId);
+                            }
+                        }
+                    });
+                }
+                if (countType === "1" && (selectedLocations.size > 0 || selectedProducts.size > 0)) addProductBtn.addClass("hidden");
+                renderFilters();
+                updateGridTable();
+            } else {
+                renderFilters();
+                regenerateGridFromFilters();
+            }
+        }
+
+        function renderFilters() {
+            renderLocationsList();
+            renderParentProductsList();
+            renderProductsList();
+        }
+
+        function renderLocationsList() {
+            const listContainer = $("#locations-checkbox-list");
+            listContainer.html("");
+            const term = $("#search-locations").val().toLowerCase();
+            const filtered = locationsList.filter(l => (l.locationCode || l.LocationCode).toLowerCase().includes(term));
+            if (filtered.length === 0) return listContainer.html('<span class="text-xs text-secondary italic">Không tìm thấy</span>');
+            filtered.forEach(l => {
+                const id = (l.locationID || l.LocationID);
+                listContainer.append(`<label class="flex items-center gap-2 text-xs font-semibold text-secondary hover:text-on-surface cursor-pointer select-none">
+                    <input type="checkbox" class="location-checkbox border-outline rounded" value="${id}" ${selectedLocations.has(id) ? "checked" : ""} onchange="onLocationCheckboxChange(this, ${id})"/>
+                    <span>${(l.locationCode || l.LocationCode)}</span>
+                </label>`);
+            });
+        }
+
+        function renderParentProductsList() {
+            const listContainer = $("#parent-products-checkbox-list");
+            listContainer.html("");
+
+            const locIdsInWh = new Set(locationsList.map(l => l.locationID || l.locationId || l.LocationID));
+            let allowedVariantIds = new Set(
+                balancesList
+                    .filter(b => locIdsInWh.has(b.locationID || b.locationId || b.LocationID) && (b.quantity !== undefined ? b.quantity : (b.Quantity !== undefined ? b.Quantity : 0)) > 0)
+                    .map(b => b.variantID || b.variantId || b.VariantID)
+            );
+
+            const countType = $("#count-type-select").val();
+            if (countType === "1" && selectedLocations.size > 0) {
+                const variantsInLocs = new Set(
+                    balancesList
+                        .filter(b => selectedLocations.has(b.locationID || b.locationId || b.LocationID) && (b.quantity !== undefined ? b.quantity : (b.Quantity !== undefined ? b.Quantity : 0)) > 0)
+                        .map(b => b.variantID || b.variantId || b.VariantID)
+                );
+                allowedVariantIds = new Set([...allowedVariantIds].filter(x => variantsInLocs.has(x)));
+            }
+
+            const searchTerm = $("#search-parent-products").val().toLowerCase();
+            let renderedCount = 0;
+
+            productsList.forEach(p => {
+                const variants = p.productVariants || p.ProductVariants || [];
+                const hasMatchingVariant = variants.some(v => {
+                    const varId = v.variantID !== undefined ? v.variantID : v.VariantID;
+                    return allowedVariantIds.has(varId);
+                });
+
+                if (hasMatchingVariant) {
+                    const prodId = p.productID !== undefined ? p.productID : p.ProductID;
+                    const prodName = p.productName !== undefined ? p.productName : p.ProductName;
+
+                    if (searchTerm && !prodName.toLowerCase().includes(searchTerm)) return;
+
+                    renderedCount++;
+                    const isChecked = selectedParentProducts.has(prodId) ? "checked" : "";
+
+                    listContainer.append(`
+                        <label class="flex items-center gap-2 text-xs font-semibold text-secondary hover:text-on-surface cursor-pointer select-none">
+                            <input type="checkbox" class="parent-product-checkbox border-outline rounded" value="${prodId}" ${isChecked} onchange="onParentProductCheckboxChange(this, ${prodId})"/>
+                            <span>${prodName}</span>
+                        </label>
+                    `);
+                }
+            });
+
+            if (renderedCount === 0) {
+                listContainer.html('<span class="text-xs text-secondary italic">Không tìm thấy sản phẩm cha nào</span>');
+            }
+        }
+
+        function onParentProductCheckboxChange(checkbox, pId) {
+            const locIdsInWh = new Set(locationsList.map(l => l.locationID || l.locationId || l.LocationID));
+            let allowedVariantIds = new Set(
+                balancesList
+                    .filter(b => locIdsInWh.has(b.locationID || b.locationId || b.LocationID) && (b.quantity !== undefined ? b.quantity : (b.Quantity !== undefined ? b.Quantity : 0)) > 0)
+                    .map(b => b.variantID || b.variantId || b.VariantID)
+            );
+
+            const countType = $("#count-type-select").val();
+            if (countType === "1" && selectedLocations.size > 0) {
+                const variantsInLocs = new Set(
+                    balancesList
+                        .filter(b => selectedLocations.has(b.locationID || b.locationId || b.LocationID) && (b.quantity !== undefined ? b.quantity : (b.Quantity !== undefined ? b.Quantity : 0)) > 0)
+                        .map(b => b.variantID || b.variantId || b.VariantID)
+                );
+                allowedVariantIds = new Set([...allowedVariantIds].filter(x => variantsInLocs.has(x)));
+            }
+
+            const parentProduct = productsList.find(p => (p.productID !== undefined ? p.productID : p.ProductID) == pId);
+            const variants = parentProduct ? (parentProduct.productVariants || parentProduct.ProductVariants || []) : [];
+
+            if (checkbox.checked) {
+                selectedParentProducts.add(pId);
+                variants.forEach(v => {
+                    const varId = v.variantID !== undefined ? v.variantID : v.VariantID;
+                    if (allowedVariantIds.has(varId)) {
+                        selectedProducts.add(varId);
+                    }
+                });
+            } else {
+                selectedParentProducts.delete(pId);
+                variants.forEach(v => {
+                    const varId = v.variantID !== undefined ? v.variantID : v.VariantID;
+                    selectedProducts.delete(varId);
+                });
+            }
+
+            if (countType === "1") {
+                const addProductBtn = $("button[onclick='openAddProductModal()']");
+                if (selectedLocations.size === 0 && selectedProducts.size === 0) {
+                    addProductBtn.removeClass("hidden");
+                } else {
+                    addProductBtn.addClass("hidden");
+                }
+            }
+
+            renderProductsList();
+            regenerateGridFromFilters();
+        }
+
+        function filterParentProductsList() {
+            renderParentProductsList();
+        }
+
+        function renderProductsList() {
+            const listContainer = $("#products-checkbox-list");
+            listContainer.html("");
+            const locIdsInWh = new Set(locationsList.map(l => l.locationID || l.locationId || l.LocationID));
+            let allowed = new Set(balancesList.filter(b => locIdsInWh.has(b.locationID || b.locationId || b.LocationID) && (b.quantity !== undefined ? b.quantity : (b.Quantity !== undefined ? b.Quantity : 0)) > 0).map(b => b.variantID || b.variantId || b.VariantID));
+            
+            if ($("#count-type-select").val() === "1" && selectedLocations.size > 0) {
+                const variantsInLocs = new Set(balancesList.filter(b => selectedLocations.has(b.locationID || b.locationId || b.LocationID) && (b.quantity !== undefined ? b.quantity : (b.Quantity !== undefined ? b.Quantity : 0)) > 0).map(b => b.variantID || b.variantId || b.VariantID));
+                allowed = new Set([...allowed].filter(x => variantsInLocs.has(x)));
+            }
+
+            if (selectedParentProducts.size === 0) {
+                listContainer.html('<span class="text-xs text-secondary italic">Vui lòng chọn sản phẩm cha để hiển thị biến thể</span>');
+                return;
+            }
+            
+            const term = $("#search-products").val().toLowerCase();
+            let rendered = 0;
+            productsList.forEach(p => {
+                const pId = p.productID !== undefined ? p.productID : p.ProductID;
+                if (!selectedParentProducts.has(pId)) return;
+
+                const prodName = (p.productName || p.ProductName);
+                (p.productVariants || p.ProductVariants || []).forEach(v => {
+                    const id = (v.variantID || v.VariantID);
+                    if (!allowed.has(id)) return;
+                    const name = `${prodName} - ${(v.variantName || v.VariantName)}`;
+                    if (term && !name.toLowerCase().includes(term)) return;
+                    rendered++;
+                    listContainer.append(`<label class="flex items-center gap-2 text-xs font-semibold text-secondary hover:text-on-surface cursor-pointer select-none">
+                        <input type="checkbox" class="product-checkbox border-outline rounded" value="${id}" ${selectedProducts.has(id) ? "checked" : ""} onchange="onProductCheckboxChange(this, ${id})"/>
+                        <div class="flex flex-col"><span class="font-medium">${name}</span><span class="text-[10px] text-outline">${(v.sku || v.SKU)}</span></div>
+                    </label>`);
+                });
+            });
+            if (rendered === 0) listContainer.html('<span class="text-xs text-secondary italic">Không tìm thấy biến thể nào</span>');
+        }
+
+        function onLocationCheckboxChange(cb, id) {
+            cb.checked ? selectedLocations.add(id) : selectedLocations.delete(id);
+            if ($("#count-type-select").val() === "1") {
+                renderProductsList();
+                $("button[onclick='openAddProductModal()']").toggleClass("hidden", selectedLocations.size > 0 || selectedProducts.size > 0);
+            }
+            regenerateGridFromFilters();
+        }
+
+        function onProductCheckboxChange(cb, id) {
+            cb.checked ? selectedProducts.add(id) : selectedProducts.delete(id);
+            if ($("#count-type-select").val() === "1") {
+                $("button[onclick='openAddProductModal()']").toggleClass("hidden", selectedLocations.size > 0 || selectedProducts.size > 0);
+            }
+            regenerateGridFromFilters();
+        }
+
+        function filterLocationsList() { renderLocationsList(); }
+        function filterProductsList() { renderProductsList(); }
+
+        function toggleSelectAllLocations(select) {
+            select ? locationsList.forEach(l => selectedLocations.add(l.locationID || l.LocationID)) : selectedLocations.clear();
+            $(".location-checkbox").prop("checked", select);
+            if ($("#count-type-select").val() === "1") {
+                renderProductsList();
+                $("button[onclick='openAddProductModal()']").toggleClass("hidden", selectedLocations.size > 0 || selectedProducts.size > 0);
+            }
+            regenerateGridFromFilters();
+        }
+
+        function toggleSelectAllParentProducts(select) {
+            const locIdsInWh = new Set(locationsList.map(l => l.locationID || l.locationId || l.LocationID));
+            let allowedVariantIds = new Set(
+                balancesList
+                    .filter(b => locIdsInWh.has(b.locationID || b.locationId || b.LocationID) && (b.quantity !== undefined ? b.quantity : (b.Quantity !== undefined ? b.Quantity : 0)) > 0)
+                    .map(b => b.variantID || b.variantId || b.VariantID)
+            );
+
+            const countType = $("#count-type-select").val();
+            if (countType === "1" && selectedLocations.size > 0) {
+                const variantsInLocs = new Set(
+                    balancesList
+                        .filter(b => selectedLocations.has(b.locationID || b.locationId || b.LocationID) && (b.quantity !== undefined ? b.quantity : (b.Quantity !== undefined ? b.Quantity : 0)) > 0)
+                        .map(b => b.variantID || b.variantId || b.VariantID)
+                );
+                allowedVariantIds = new Set([...allowedVariantIds].filter(x => variantsInLocs.has(x)));
+            }
+
+            if (select) {
+                productsList.forEach(p => {
+                    const variants = p.productVariants || p.ProductVariants || [];
+                    const hasMatchingVariant = variants.some(v => {
+                        const varId = v.variantID !== undefined ? v.variantID : v.VariantID;
+                        return allowedVariantIds.has(varId);
+                    });
+
+                    if (hasMatchingVariant) {
+                        const prodId = p.productID !== undefined ? p.productID : p.ProductID;
+                        selectedParentProducts.add(prodId);
+                        variants.forEach(v => {
+                            const varId = v.variantID !== undefined ? v.variantID : v.VariantID;
+                            if (allowedVariantIds.has(varId)) {
+                                selectedProducts.add(varId);
+                            }
+                        });
+                    }
+                });
+            } else {
+                selectedParentProducts.clear();
+                selectedProducts.clear();
+            }
+
+            $(".parent-product-checkbox").prop("checked", select);
+            $(".product-checkbox").prop("checked", select);
+
+            if ($("#count-type-select").val() === "1") {
+                $("button[onclick='openAddProductModal()']").toggleClass("hidden", selectedLocations.size > 0 || selectedProducts.size > 0);
+            }
+
+            renderProductsList();
+            regenerateGridFromFilters();
+        }
+
+        function toggleSelectAllProducts(select) {
+            const locIdsInWh = new Set(locationsList.map(l => l.locationID || l.locationId || l.LocationID));
+            let allowed = new Set(balancesList.filter(b => locIdsInWh.has(b.locationID || b.locationId || b.LocationID) && (b.quantity !== undefined ? b.quantity : (b.Quantity !== undefined ? b.Quantity : 0)) > 0).map(b => b.variantID || b.variantId || b.VariantID));
+            
+            if ($("#count-type-select").val() === "1" && selectedLocations.size > 0) {
+                const variantsInLocs = new Set(balancesList.filter(b => selectedLocations.has(b.locationID || b.locationId || b.LocationID) && (b.quantity !== undefined ? b.quantity : (b.Quantity !== undefined ? b.Quantity : 0)) > 0).map(b => b.variantID || b.variantId || b.VariantID));
+                allowed = new Set([...allowed].filter(x => variantsInLocs.has(x)));
+            }
+
+            if (select) {
+                productsList.forEach(p => {
+                    const pId = p.productID !== undefined ? p.productID : p.ProductID;
+                    if (!selectedParentProducts.has(pId)) return;
+
+                    const variants = p.productVariants || p.ProductVariants || [];
+                    variants.forEach(v => {
+                        const id = v.variantID !== undefined ? v.variantID : v.VariantID;
+                        if (!allowed.has(id)) return;
+
+                        selectedProducts.add(id);
+                    });
+                });
+            } else {
+                selectedParentProducts.forEach(pId => {
+                    const parent = productsList.find(p => (p.productID !== undefined ? p.productID : p.ProductID) == pId);
+                    if (parent) {
+                        const variants = parent.productVariants || parent.ProductVariants || [];
+                        variants.forEach(v => {
+                            const id = v.variantID !== undefined ? v.variantID : v.VariantID;
+                            selectedProducts.delete(id);
+                        });
+                    }
+                });
+            }
+            $(".product-checkbox").prop("checked", select);
+            if ($("#count-type-select").val() === "1") {
+                $("button[onclick='openAddProductModal()']").toggleClass("hidden", selectedLocations.size > 0 || selectedProducts.size > 0);
+            }
+            regenerateGridFromFilters();
+        }
+
+        function regenerateGridFromFilters() {
+            const countType = $("#count-type-select").val();
+            if (countType === "1" && selectedLocations.size === 0 && selectedProducts.size === 0) return;
+            
+            const existingMap = {};
+            gridItems.forEach(item => {
+                const key = `${item.variantID}-${item.locationID}-${item.batchID || ''}-${item.serialID || ''}`;
+                existingMap[key] = {
+                    actualQuantity: item.actualQuantity,
+                    varianceReason: item.varianceReason,
+                    note: item.note,
+                    evidences: item.evidences || [],
+                    files: item.files || []
+                };
+            });
+
+            const newGridItems = [];
+            balancesList.forEach(b => {
+                const locId = (b.locationID || b.locationId || b.LocationID);
+                const varId = (b.variantID || b.variantId || b.VariantID);
+                const qty = (b.quantity !== undefined ? b.quantity : (b.Quantity !== undefined ? b.Quantity : 0));
+                const bBatchId = (b.batchID || b.batchId || b.BatchID || null);
+                if (qty <= 0) return;
+                
+                let match = false;
+                if (countType === "0") match = true;
+                else if (countType === "2") match = selectedLocations.has(locId);
+                else if (countType === "3") match = selectedProducts.has(varId);
+                else if (countType === "1") match = (selectedLocations.size === 0 || selectedLocations.has(locId)) && (selectedProducts.size === 0 || selectedProducts.has(varId));
+                
+                if (match) {
+                    const loc = locationsList.find(l => (l.locationID || l.LocationID) == locId);
+                    const prod = productsList.find(p => (p.productVariants || p.ProductVariants || []).some(v => (v.variantID || v.VariantID) == varId));
+                    const variant = prod ? (prod.productVariants || prod.ProductVariants || []).find(v => (v.variantID || v.VariantID) == varId) : null;
+                    
+                    if (loc && variant) {
+                        const prodName = prod ? (prod.productName || prod.ProductName) : "Unknown";
+                        const varName = variant.variantName || variant.VariantName;
+                        const sku = variant.sku || variant.SKU;
+                        const locCode = loc.locationCode || loc.LocationCode;
+
+                        const trackingMethod = prod ? (prod.trackingMethod !== undefined ? prod.trackingMethod : prod.TrackingMethod) : 0;
+                        if (trackingMethod === 2 || trackingMethod === 3) {
+                            // SERIAL or BATCH_AND_SERIAL
+                            const matchedSerials = serialsList.filter(s => {
+                                const sVarId = s.variantID !== undefined ? s.variantID : s.VariantID;
+                                const sLocId = s.locationID !== undefined ? s.locationID : s.LocationID;
+                                const sBatchId = s.batchID !== undefined ? s.batchID : s.BatchID;
+                                return sVarId === varId && sLocId === locId && (trackingMethod === 3 ? sBatchId === bBatchId : true);
+                            });
+
+                            if (matchedSerials.length > 0) {
+                                const serialsArray = matchedSerials.map(s => {
+                                    const sId = s.serialID !== undefined ? s.serialID : s.SerialID;
+                                    const sNum = s.serialNumber !== undefined ? s.serialNumber : s.SerialNumber;
+                                    return {
+                                        serialID: sId,
+                                        serialNumber: sNum,
+                                        isPresent: true
+                                    };
+                                });
+
+                                const bNum = matchedSerials[0].batchNumber || matchedSerials[0].BatchNumber || null;
+                                const sBatch = matchedSerials[0].batchID || matchedSerials[0].BatchID || null;
+
+                                newGridItems.push({
+                                    variantID: varId,
+                                    batchID: sBatch || null,
+                                    batchNumber: bNum || null,
+                                    productName: `${prodName} - ${varName}`,
+                                    sku: sku,
+                                    locationID: locId,
+                                    locationCode: locCode,
+                                    systemQuantity: serialsArray.length,
+                                    actualQuantity: serialsArray.length,
+                                    varianceReason: "",
+                                    note: "",
+                                    evidences: [],
+                                    files: [],
+                                    trackingMethod: trackingMethod,
+                                    serials: serialsArray
+                                });
+                            }
+                        } else {
+                            // NONE or BATCH
+                            const key = `${varId}-${locId}-${bBatchId || ''}-`;
+                            const existing = existingMap[key];
+                            const batchObj = b.batch || b.Batch;
+                            const batchNum = batchObj ? (batchObj.batchNumber || batchObj.BatchNumber) : null;
+
+                            newGridItems.push({
+                                variantID: varId,
+                                batchID: bBatchId || null,
+                                batchNumber: batchNum || null,
+                                serialID: null,
+                                serialNumber: null,
+                                productName: `${prodName} - ${varName}`,
+                                sku: sku,
+                                locationID: locId,
+                                locationCode: locCode,
+                                systemQuantity: qty,
+                                actualQuantity: existing ? existing.actualQuantity : qty,
+                                varianceReason: existing ? existing.varianceReason : "",
+                                note: existing ? existing.note : "",
+                                evidences: existing ? existing.evidences : [],
+                                files: existing ? existing.files : [],
+                                trackingMethod: trackingMethod
+                            });
+                        }
+                    }
+                }
+            });
+            gridItems = newGridItems;
+            updateGridTable();
+        }
+
+        function openAddProductModal() {
+            const locIdsInWh = new Set(locationsList.map(l => l.locationID || l.locationId || l.LocationID));
+            const variantIdsInWh = new Set(balancesList.filter(b => locIdsInWh.has(b.locationID || b.locationId || b.LocationID)).map(b => b.variantID || b.variantId || b.VariantID));
+            
+            const parentSelect = $("#modal-parent-product");
+            parentSelect.html('<option value="">Chọn sản phẩm...</option>');
+            productsList.forEach(p => {
+                const variants = p.productVariants || p.ProductVariants || [];
+                const hasMatchingVariant = variants.some(v => {
+                    const varId = v.variantID !== undefined ? v.variantID : v.VariantID;
+                    return variantIdsInWh.has(varId);
+                });
+                if (hasMatchingVariant) {
+                    const prodId = p.productID !== undefined ? p.productID : p.ProductID;
+                    const prodName = p.productName !== undefined ? p.productName : p.ProductName;
+                    parentSelect.append(`<option value="${prodId}">${prodName}</option>`);
+                }
+            });
+
+            const prodSelect = $("#modal-product");
+            prodSelect.html('<option value="">Chọn biến thể...</option>');
+
+            const locSelect = $("#modal-location");
+            locSelect.html('<option value="">Chọn vị trí...</option>');
+            locationsList.forEach(l => locSelect.append(`<option value="${(l.locationID || l.LocationID)}">${(l.locationCode || l.LocationCode)}</option>`));
+            $("#modal-sys-qty").text("--");
+            $("#product-detail-modal").removeClass("hidden");
+        }
+
+        function onModalParentProductChange() {
+            const parentId = $("#modal-parent-product").val();
+            const prodSelect = $("#modal-product");
+            prodSelect.html('<option value="">Chọn biến thể...</option>');
+            $("#modal-location").val("");
+            $("#modal-sys-qty").text("--");
+
+            if (!parentId) return;
+
+            const locIdsInWh = new Set(locationsList.map(l => l.locationID || l.locationId || l.LocationID));
+            const variantIdsInWh = new Set(balancesList.filter(b => locIdsInWh.has(b.locationID || b.locationId || b.LocationID)).map(b => b.variantID || b.variantId || b.VariantID));
+
+            const parentProduct = productsList.find(p => {
+                const pId = p.productID !== undefined ? p.productID : p.ProductID;
+                return pId == parentId;
+            });
+
+            if (parentProduct) {
+                const variants = parentProduct.productVariants || parentProduct.ProductVariants || [];
+                variants.forEach(v => {
+                    const varId = v.variantID !== undefined ? v.variantID : v.VariantID;
+                    if (variantIdsInWh.has(varId)) {
+                        const varName = v.variantName !== undefined ? v.variantName : v.VariantName;
+                        const sku = v.sku !== undefined ? v.sku : v.SKU;
+                        prodSelect.append(`<option value="${varId}">${varName} (${sku})</option>`);
+                    }
+                });
+            }
+        }
+
+        function closeAddProductModal() { $("#product-detail-modal").addClass("hidden"); }
+
+        function onModalProductChange() {
+            const varId = $("#modal-product").val();
+            if (varId) {
+                const match = balancesList.find(b => (b.variantID || b.variantId || b.VariantID) == varId);
+                $("#modal-location").val(match ? (match.locationID || match.locationId || match.LocationID) : "");
+            }
+            fetchSystemQuantity();
+        }
+
+        function onModalLocationChange() { fetchSystemQuantity(); }
+
+        function fetchSystemQuantity() {
+            const varId = $("#modal-product").val();
+            const locId = $("#modal-location").val();
+            if (!varId || !locId) return $("#modal-sys-qty").text("--");
+            const match = balancesList.find(b => (b.variantID || b.variantId || b.VariantID) == varId && (b.locationID || b.locationId || b.LocationID) == locId);
+            $("#modal-sys-qty").text(match ? (match.quantity !== undefined ? match.quantity : (match.Quantity !== undefined ? match.Quantity : 0)) : 0);
+        }
+
+        function addProductToGrid() {
+            const varId = parseInt($("#modal-product").val());
+            const locId = parseInt($("#modal-location").val());
+            const sysQty = parseInt($("#modal-sys-qty").text()) || 0;
+            if (!varId || !locId) return;
+
+            let foundVariant = null;
+            let foundProduct = null;
+            for (let p of productsList) {
+                const variants = p.productVariants || p.ProductVariants || [];
+                const v = variants.find(varObj => (varObj.variantID !== undefined ? varObj.variantID : varObj.VariantID) === varId);
+                if (v) {
+                    foundVariant = v;
+                    foundProduct = p;
+                    break;
+                }
+            }
+
+            const location = locationsList.find(l => {
+                const lId = l.locationID !== undefined ? l.locationID : l.LocationID;
+                return lId === locId;
+            });
+
+            const prodName = foundProduct ? (foundProduct.productName !== undefined ? foundProduct.productName : foundProduct.ProductName) : "Unknown";
+            const varName = foundVariant ? (foundVariant.variantName !== undefined ? foundVariant.variantName : foundVariant.VariantName) : "Standard";
+            const prodSku = foundVariant ? (foundVariant.sku !== undefined ? foundVariant.sku : foundVariant.SKU) : "N/A";
+            const locCode = location ? (location.locationCode !== undefined ? location.locationCode : location.LocationCode) : "N/A";
+
+            const trackingMethod = getTrackingMethodNum(foundProduct ? (foundProduct.trackingMethod !== undefined ? foundProduct.trackingMethod : foundProduct.TrackingMethod) : 0);
+
+            if (trackingMethod === 2 || trackingMethod === 3) {
+                // Serial or Lot & Serial
+                const matchedSerials = serialsList.filter(s => {
+                    const sVarId = s.variantID !== undefined ? s.variantID : s.VariantID;
+                    const sLocId = s.locationID !== undefined ? s.locationID : s.LocationID;
+                    return sVarId === varId && sLocId === locId;
+                });
+
+                if (matchedSerials.length === 0) {
+                    Swal.fire("Thông báo", "Không tìm thấy serial nào khả dụng của sản phẩm này tại vị trí này.", "info");
+                    return;
+                }
+
+                const exists = gridItems.some(i => i.variantID === varId && i.locationID === locId);
+                if (exists) {
+                    Swal.fire("Lỗi", "Sản phẩm tại vị trí này đã có trong danh sách.", "error");
+                    return;
+                }
+
+                const serialsArray = matchedSerials.map(s => {
+                    const sId = s.serialID !== undefined ? s.serialID : s.SerialID;
+                    const sNum = s.serialNumber !== undefined ? s.serialNumber : s.SerialNumber;
+                    return {
+                        serialID: sId,
+                        serialNumber: sNum,
+                        isPresent: true
+                    };
+                });
+
+                const bNum = matchedSerials[0].batchNumber || matchedSerials[0].BatchNumber || null;
+                const sBatch = matchedSerials[0].batchID || matchedSerials[0].BatchID || null;
+
+                gridItems.push({
+                    variantID: varId,
+                    batchID: sBatch || null,
+                    batchNumber: bNum || null,
+                    productName: `${prodName} - ${varName}`,
+                    sku: prodSku,
+                    locationID: locId,
+                    locationCode: locCode,
+                    systemQuantity: serialsArray.length,
+                    actualQuantity: serialsArray.length,
+                    varianceReason: "",
+                    note: "",
+                    files: [],
+                    trackingMethod: trackingMethod,
+                    serials: serialsArray
+                });
+            } else {
+                // NONE or BATCH
+                const match = balancesList.find(b => (b.variantID || b.variantId || b.VariantID) == varId && (b.locationID || b.locationId || b.LocationID) == locId);
+                const bBatchId = match ? (match.batchID || match.batchId || match.BatchID) : null;
+                const batchObj = match ? (match.batch || match.Batch) : null;
+                const batchNum = batchObj ? (batchObj.batchNumber || batchObj.BatchNumber) : null;
+
+                if (gridItems.some(i => i.variantID === varId && i.locationID === locId && (i.batchID || null) === (bBatchId || null))) return;
+
+                gridItems.push({
+                    variantID: varId,
+                    batchID: bBatchId || null,
+                    batchNumber: batchNum || null,
+                    serialID: null,
+                    serialNumber: null,
+                    productName: `${prodName} - ${varName}`,
+                    sku: prodSku,
+                    locationID: locId,
+                    locationCode: locCode,
+                    systemQuantity: sysQty,
+                    actualQuantity: sysQty,
+                    varianceReason: "",
+                    note: "",
+                    evidences: [],
+                    files: [],
+                    trackingMethod: trackingMethod
+                });
+            }
+
+            updateGridTable();
+            closeAddProductModal();
+        }
+
+        function removeGridItem(idx) { gridItems.splice(idx, 1); updateGridTable(); }
+
+        function updateItemQuantityNormal(idx, val) {
+            gridItems[idx].actualQuantity = parseInt(val) || 0;
+            updateGridTable();
+        }
+
+        function updateItemQuantity(idx, val) {
+            const item = gridItems[idx];
+            let newQty = parseInt(val);
+            if (isNaN(newQty) || newQty < 0) newQty = 0;
+            if (newQty > item.systemQuantity) newQty = item.systemQuantity;
+
+            item.actualQuantity = newQty;
+
+            if (item.actualQuantity === item.systemQuantity) {
+                item.serials.forEach(s => s.isPresent = true);
+            } else {
+                item.serials.forEach((s, sIdx) => {
+                    s.isPresent = sIdx < newQty;
+                });
+            }
+
+            updateGridTable();
+        }
+
+        function updateItemSerialCheckbox(idx, serialIdx, isChecked) {
+            const item = gridItems[idx];
+            const serial = item.serials[serialIdx];
+            serial.isPresent = isChecked;
+
+            const checkedCount = item.serials.filter(s => s.isPresent).length;
+            item.actualQuantity = checkedCount;
+
+            updateGridTable();
+        }
+
+        function updateItemVarianceReason(idx, val) { gridItems[idx].varianceReason = val; }
+
+        function triggerFileInput(idx) { $(`#file-input-${idx}`).click(); }
+
+        function handleFileSelect(idx, files) {
+            for (let i = 0; i < files.length; i++) gridItems[idx].files.push(files[i]);
+            renderEvidenceThumbnails(idx);
+        }
+
+        function renderEvidenceThumbnails(idx) {
+            const item = gridItems[idx];
+            const container = $(`#evidences-container-${idx}`);
+            container.html("");
+            (item.evidences || []).forEach((ev, fIdx) => {
+                const url = ev.imageUrl || ev.ImageUrl || ev.imageURL || ev.ImageURL;
+                container.append(`<div class="relative w-12 h-12 border rounded overflow-hidden shadow-sm group"><img src="${url}" class="w-full h-full object-cover cursor-pointer" onclick="zoomImage('${url}')"/></div>`);
+            });
+            item.files.forEach((file, fIdx) => {
+                const reader = new FileReader();
+                reader.onload = e => container.append(`<div class="relative w-12 h-12 border border-green-500 rounded overflow-hidden"><img src="${e.target.result}" class="w-full h-full object-cover"/></div>`);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updateGridTable() {
+            const tbody = $("#items-tbody");
+            if (gridItems.length === 0) {
+                tbody.html('<tr><td colspan="8" class="text-center py-8 text-on-surface-variant">Chưa có sản phẩm nào được chọn. Vui lòng chọn bộ lọc hoặc thêm sản phẩm.</td></tr>');
+                updateSummary();
+                return;
+            }
+
+            const groups = {
+                0: [], // NONE
+                1: [], // BATCH
+                2: [], // SERIAL
+                3: []  // BATCH_AND_SERIAL
+            };
+
+            gridItems.forEach((item, idx) => {
+                const method = item.trackingMethod || 0;
+                groups[method].push({ item, idx });
+            });
+
+            const groupHeaders = {
+                0: "Sản phẩm thông thường (Không theo dõi lô/serial)",
+                1: "Sản phẩm theo dõi theo Lô (Batch Tracking)",
+                2: "Sản phẩm theo dõi theo Số Serial (Serial Tracking)",
+                3: "Sản phẩm theo dõi theo cả Lô & Số Serial (Batch & Serial Tracking)"
+            };
+            const groupColors = {
+                0: "bg-gray-100 text-gray-800 border-gray-200",
+                1: "bg-blue-100 text-blue-800 border-blue-200",
+                2: "bg-purple-100 text-purple-800 border-purple-200",
+                3: "bg-pink-100 text-pink-800 border-pink-200"
+            };
+
+            let html = "";
+            let sectionIndex = 1;
+
+            [0, 1, 2, 3].forEach(method => {
+                const list = groups[method];
+                if (list.length === 0) return;
+
+                html += `
+                    <tr class="bg-surface-variant/40 border-b border-outline-variant">
+                        <td colspan="8" class="p-3 text-left font-bold text-xs uppercase tracking-wider text-secondary">
+                            <span class="px-2 py-0.5 rounded-full border ${groupColors[method]} mr-2">${groupHeaders[method]}</span> 
+                            (${list.length} dòng)
+                        </td>
+                    </tr>
+                `;
+
+                list.forEach(({ item, idx }) => {
+                    const variance = item.actualQuantity - item.systemQuantity;
+                    let varClass = "text-on-surface";
+                    let varText = variance;
+                    if (variance < 0) varClass = "text-error font-semibold";
+                    else if (variance > 0) {
+                        varClass = "text-green-600 font-bold";
+                        varText = `+${variance}`;
+                    }
+
+                    let batchBadge = "";
+                    if (item.batchNumber) {
+                        batchBadge = `<span class="inline-block mt-1 px-1.5 py-0.5 bg-blue-100 text-blue-800 text-[10px] rounded font-bold border border-blue-200">Lô: ${item.batchNumber}</span>`;
+                    }
+
+                    let actualInputHtml = "";
+                    let serialListHtml = "";
+                    if (item.trackingMethod === 2 || item.trackingMethod === 3) {
+                        actualInputHtml = `
+                            <input type="number" value="${item.actualQuantity}" min="0" max="${item.systemQuantity}" oninput="updateItemQuantity(${idx}, this.value)" class="w-20 px-2 py-1 border border-outline-variant rounded text-right focus:border-primary outline-none font-semibold text-sm bg-transparent"/>
+                        `;
+
+                        let serialCheckboxes = "";
+                        (item.serials || []).forEach((s, sIdx) => {
+                            const checked = s.isPresent ? "checked" : "";
+                            serialCheckboxes += `
+                                <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-surface-container hover:bg-surface-container-high rounded border border-outline-variant text-[11px] cursor-pointer hover:bg-surface-variant transition-all">
+                                    <input type="checkbox" ${checked} onchange="updateItemSerialCheckbox(${idx}, ${sIdx}, this.checked)" class="w-3.5 h-3.5 text-primary border-outline-variant rounded"/>
+                                    <span class="font-medium text-on-surface">${s.serialNumber}</span>
+                                </label>
+                            `;
+                        });
+                        
+                        let warningText = "";
+                        let alertClass = "bg-purple-50/50 border-purple-200 text-purple-800";
+                        let icon = "info";
+                        if (item.actualQuantity < item.systemQuantity) {
+                            warningText = `Thiếu ${item.systemQuantity - item.actualQuantity} Serial. `;
+                            alertClass = "bg-yellow-50/50 border-yellow-200 text-yellow-800";
+                            icon = "warning";
+                        }
+                        
+                        serialListHtml = `
+                            <div class="mt-2.5 p-2.5 rounded-md border ${alertClass}">
+                                <div class="text-[11px] font-bold mb-1.5 flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">${icon}</span>
+                                    ${warningText}Danh sách Serial tại vị trí này (Bỏ tích nếu thiếu):
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    ${serialCheckboxes}
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        actualInputHtml = `
+                            <input type="number" value="${item.actualQuantity}" min="0" oninput="updateItemQuantityNormal(${idx}, this.value)" class="w-20 px-2 py-1 border border-outline-variant rounded text-right focus:border-primary outline-none font-semibold text-sm bg-transparent"/>
+                        `;
+                    }
+
+                    html += `
+                        <tr class="border-b border-outline-variant hover:bg-surface-bright transition-colors font-body-sm">
+                            <td class="p-3 text-center font-medium">${sectionIndex++}</td>
+                            <td class="p-3">
+                                <div class="flex flex-col">
+                                    <span class="font-body-sm text-body-sm font-semibold text-on-surface">${item.productName}</span>
+                                    <div class="flex items-center gap-1">
+                                        <span class="text-xs text-secondary">${item.sku}</span>
+                                        ${batchBadge}
+                                    </div>
+                                    ${serialListHtml}
+                                </div>
+                            </td>
+                            <td class="p-3 font-body-sm text-body-sm font-semibold text-secondary">${item.locationCode}</td>
+                            <td class="p-3 text-right font-body-sm text-body-sm">${item.systemQuantity}</td>
+                            <td class="p-3 text-right">
+                                ${actualInputHtml}
+                            </td>
+                            <td id="variance-${idx}" class="p-3 text-right font-body-sm text-body-sm ${varClass}">${varText}</td>
+                            <td class="p-3">
+                                <div class="flex flex-col gap-2">
+                                    <input type="text" value="${item.varianceReason}" oninput="updateItemVarianceReason(${idx}, this.value)" placeholder="Lý do chênh lệch (nếu có)..." class="w-full px-3 py-1 border border-outline-variant rounded focus:border-primary outline-none text-xs bg-transparent"/>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="triggerFileInput(${idx})" class="px-2 py-1 bg-surface-container hover:bg-surface-container-high rounded text-[11px] font-semibold text-secondary flex items-center gap-1 border border-outline-variant">
+                                            <span class="material-symbols-outlined text-[14px]">photo_camera</span> Chọn ảnh
+                                        </button>
+                                        <input type="file" multiple id="file-input-${idx}" accept="image/*" class="hidden" onchange="handleFileSelect(${idx}, this.files)"/>
+                                        <div id="evidences-container-${idx}" class="flex items-center gap-1 flex-wrap"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="p-3 text-center">
+                                <button type="button" onclick="removeGridItem(${idx})" class="text-error hover:text-red-700 p-1 rounded hover:bg-surface-container transition-all" title="Xóa dòng này">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            });
+
+            tbody.html(html);
+            gridItems.forEach((item, idx) => {
+                renderEvidenceThumbnails(idx);
+            });
+
+            updateSummary();
+        }
+
+        function updateSummary() {
+            let sys = 0, act = 0;
+            gridItems.forEach(i => { sys += i.systemQuantity; act += i.actualQuantity; });
+            $("#summary-skus").text(gridItems.length);
+            $("#summary-sys").text(sys);
+            $("#summary-act").text(act);
+            $("#summary-var").text(act - sys);
+        }
+
+        function checkActiveSessionOverlap(warehouseId, sessionId = null) {
+            return new Promise((resolve) => {
+                $.ajax({
+                    url: `${API_URL}?$expand=Details&$filter=WarehouseID eq ${warehouseId}`,
+                    type: "GET",
+                    headers: getHeaders(),
+                    success: function(res) {
+                        const sessions = (res.value || res || []).filter(s => {
+                            const id = (s.sessionID || s.SessionID);
+                            if (sessionId && id == sessionId) return false;
+                            let status = (s.status || s.Status);
+                            if (typeof status === "number") status = ["DRAFT", "PENDING", "APPROVED", "REJECTED", "CANCELLED", "POSTED"][status];
+                            return ["DRAFT", "PENDING", "APPROVED"].includes(status);
+                        });
+                        for (let item of gridItems) {
+                            for (let s of sessions) {
+                                const details = (s.details || s.Details || []);
+                                if (details.some(d => (d.variantID || d.VariantID) === item.variantID && (d.locationID || d.LocationID) === item.locationID)) {
+                                    return resolve({ hasOverlap: true, message: `Sản phẩm đã nằm trong phiên khác: ${(s.sessionCode || s.SessionCode)}` });
+                                }
+                            }
+                        }
+                        resolve({ hasOverlap: false });
+                    }
+                });
+            });
+        }
+
+        function saveSession(actionType) {
+            if (!selectedWarehouseId) {
+                Swal.fire("Lỗi", "Vui lòng chọn Kho kiểm kê.", "error");
+                return;
+            }
+
+            if (gridItems.length === 0) {
+                Swal.fire("Lỗi", "Vui lòng chọn bộ lọc hoặc thêm sản phẩm để kiểm kê.", "error");
+                return;
+            }
+
+            for (let i = 0; i < gridItems.length; i++) {
+                if (gridItems[i].actualQuantity < 0) {
+                    Swal.fire("Lỗi", `Số lượng thực tế của sản phẩm '${gridItems[i].productName}' tại vị trí '${gridItems[i].locationCode}' phải lớn hơn hoặc bằng 0.`, "error");
+                    return;
+                }
+            }
+
+            Swal.fire({
+                title: "Đang kiểm tra thông tin...",
+                text: "Vui lòng chờ...",
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            checkActiveSessionOverlap(parseInt(selectedWarehouseId), SESSION_ID)
+                .then(overlapResult => {
+                    if (overlapResult.hasOverlap) {
+                        Swal.close();
+                        Swal.fire("Lỗi trùng lặp", overlapResult.message, "error");
+                        return;
+                    }
+
+                    Swal.fire({
+                        title: "Đang cập nhật phiếu kiểm kê",
+                        text: "Vui lòng chờ...",
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    try {
+                        const sessionDate = $("#count-date").val();
+                        const sessionNote = $("#session-note").val();
+                        const countType = parseInt($("#count-type-select").val());
+
+                        if (!sessionDate) {
+                            throw new Error("Vui lòng chọn ngày kiểm kê.");
+                        }
+
+                        const detailsPayload = [];
+                        gridItems.forEach(i => {
+                            if ((i.trackingMethod === 2 || i.trackingMethod === 3) && i.serials && i.serials.length > 0) {
+                                i.serials.forEach(s => {
+                                    detailsPayload.push({
+                                        variantID: i.variantID,
+                                        locationID: i.locationID,
+                                        batchID: i.batchID || null,
+                                        serialID: s.serialID || null,
+                                        actualQuantity: s.isPresent ? 1 : 0,
+                                        varianceReason: i.varianceReason || "",
+                                        note: i.note || ""
+                                    });
+                                });
+                            } else {
+                                detailsPayload.push({
+                                    variantID: i.variantID,
+                                    locationID: i.locationID,
+                                    batchID: i.batchID || null,
+                                    serialID: null,
+                                    actualQuantity: i.actualQuantity,
+                                    varianceReason: i.varianceReason || "",
+                                    note: i.note || ""
+                                });
+                            }
+                        });
+
+                        const payload = {
+                            sessionID: SESSION_ID,
+                            warehouseID: parseInt(selectedWarehouseId),
+                            countType: countType,
+                            countDate: sessionDate + "T00:00:00",
+                            note: sessionNote,
+                            details: detailsPayload
+                        };
+
+                        $.ajax({
+                            url: `${API_URL}/${SESSION_ID}`,
+                            type: "PUT",
+                            headers: getHeaders(),
+                            data: JSON.stringify(payload),
+                            success: function() {
+                                const detailsQuery = `/${SESSION_ID}?$expand=Details`;
+                                $.ajax({
+                                    url: API_URL + detailsQuery,
+                                    type: "GET",
+                                    headers: getHeaders(),
+                                    success: async function(updatedSession) {
+                                        try {
+                                            const details = updatedSession.details !== undefined ? updatedSession.details : updatedSession.Details;
+                                            const detailsList = details || [];
+                                            
+                                            for (let i = 0; i < gridItems.length; i++) {
+                                                const item = gridItems[i];
+                                                const matchedDetail = detailsList.find(d => {
+                                                    const dVarId = d.variantID !== undefined ? d.variantID : d.VariantID;
+                                                    const dLocId = d.locationID !== undefined ? d.locationID : d.LocationID;
+                                                    const dBatchId = d.batchID !== undefined ? d.batchID : d.BatchID;
+                                                    const dSerialId = d.serialID !== undefined ? d.serialID : d.SerialID;
+                                                    return dVarId === item.variantID && dLocId === item.locationID && (dBatchId || null) === (item.batchID || null) && (dSerialId || null) === (item.serialID || null);
+                                                });
+                                                
+                                                if (matchedDetail && item.files.length > 0) {
+                                                    const detailId = matchedDetail.countDetailID !== undefined ? matchedDetail.countDetailID : matchedDetail.CountDetailID;
+                                                    
+                                                    for (let f = 0; f < item.files.length; f++) {
+                                                        const formData = new FormData();
+                                                        formData.append("file", item.files[f]);
+                                                        formData.append("description", `Evidence for ${item.productName}`);
+
+                                                        await new Promise((resolve) => {
+                                                            $.ajax({
+                                                                url: `https://localhost:7207/api/inventory-count-details/${detailId}/evidences`,
+                                                                type: "POST",
+                                                                headers: {
+                                                                    "X-User-Id": getHeaders()["X-User-Id"],
+                                                                    "X-User-Role": getHeaders()["X-User-Role"]
+                                                                },
+                                                                data: formData,
+                                                                processData: false,
+                                                                contentType: false,
+                                                                success: function() {
+                                                                    resolve();
+                                                                },
+                                                                error: function(uploadErr) {
+                                                                    console.error("Upload evidence error: ", uploadErr);
+                                                                    resolve();
+                                                                }
+                                                            });
+                                                        });
+                                                    }
+                                                }
+                                            }
+
+                                            if (actionType === "SUBMIT") {
+                                                $.ajax({
+                                                    url: `${API_URL}/${SESSION_ID}/submit`,
+                                                    type: "POST",
+                                                    headers: getHeaders(),
+                                                    success: function() {
+                                                        Swal.close();
+                                                        Swal.fire({
+                                                            title: "Thành công!",
+                                                            text: "Đã cập nhật và gửi duyệt phiếu kiểm kê.",
+                                                            icon: "success"
+                                                        }).then(() => {
+                                                            window.location.href = "/Inventory";
+                                                        });
+                                                    },
+                                                    error: function(err) {
+                                                        Swal.close();
+                                                        Swal.fire("Cảnh báo", `Đã lưu cập nhật nhưng gửi duyệt thất bại: ${err.responseJSON?.message || ""}`, "warning").then(() => {
+                                                            window.location.href = "/Inventory";
+                                                        });
+                                                    }
+                                                });
+                                            } else {
+                                                Swal.close();
+                                                Swal.fire({
+                                                    title: "Thành công!",
+                                                    text: "Đã cập nhật phiếu kiểm kê thành công.",
+                                                    icon: "success"
+                                                }).then(() => {
+                                                    window.location.href = "/Inventory";
+                                                });
+                                            }
+                                        } catch (e) {
+                                            console.error("Error processing update response: ", e);
+                                            Swal.close();
+                                            Swal.fire("Lỗi", "Không thể xử lý phản hồi cập nhật từ máy chủ.", "error");
+                                        }
+                                    },
+                                    error: function() {
+                                        Swal.close();
+                                        Swal.fire("Lỗi", "Không thể lấy danh sách chi tiết mới sau khi cập nhật để tải ảnh.", "error");
+                                    }
+                                });
+                            },
+                            error: function(err) {
+                                Swal.close();
+                                Swal.fire("Lỗi", err.responseJSON?.message || "Không thể cập nhật phiếu kiểm kê.", "error");
+                            }
+                        });
+                    } catch (outerErr) {
+                        console.error("Error preparing saveSession: ", outerErr);
+                        Swal.close();
+                        Swal.fire("Lỗi", outerErr.message || "Đã xảy ra lỗi khi chuẩn bị dữ liệu gửi đi.", "error");
+                    }
+                })
+                .catch(err => {
+                    console.error("Error checking overlap: ", err);
+                    Swal.close();
+                    Swal.fire("Lỗi", "Không thể kiểm tra trùng lặp phiên kiểm kê.", "error");
+                });
+        }
+    </script>
+}

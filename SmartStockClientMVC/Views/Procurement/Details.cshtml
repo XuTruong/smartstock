@@ -1,0 +1,253 @@
+@model SmartStockClientMVC.Models.Procurement.GoodsReceiptDetailViewModel
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Procurement"; }
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-stack-lg">
+<div>
+<div class="flex items-center gap-3 mb-2">
+<a href="@Url.Action("Index", "Procurement")" class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-secondary hover:bg-surface-variant transition-colors bg-surface-container-lowest">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</a>
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Chi tiết phiếu nhập kho <span class="text-secondary font-normal">#@Model.ReceiptCode</span></h2>
+</div>
+<div class="flex items-center gap-3 ml-11">
+@if (Model.Status == "POSTED")
+{
+    <span class="inline-flex items-center px-2 py-1 rounded bg-tertiary-container/10 text-tertiary font-data-label text-data-label border border-tertiary-container/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-tertiary mr-1.5"></span>
+                                Đã hoàn thành (Posted)
+                            </span>
+}
+else if (Model.Status == "DRAFT")
+{
+    <span class="inline-flex items-center px-2 py-1 rounded bg-surface-variant text-on-surface-variant font-data-label text-data-label border border-outline-variant">
+    <span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant mr-1.5"></span>
+                                Đang xử lý (Nháp)
+                            </span>
+}
+else if (Model.Status == "PENDING")
+{
+    <span class="inline-flex items-center px-2 py-1 rounded bg-primary-container/10 text-primary-container font-data-label text-data-label border border-primary-container/20">
+    <span class="w-1.5 h-1.5 rounded-full bg-primary-container mr-1.5"></span>
+                                Chờ duyệt (Pending)
+                            </span>
+}
+else if (Model.Status == "APPROVED")
+{
+    <span class="inline-flex items-center px-2 py-1 rounded bg-blue-500/10 text-blue-600 font-data-label text-data-label border border-blue-500/20">
+        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5"></span>
+        Đã duyệt (Approved)
+    </span>
+}
+else if (Model.Status == "REJECTED")
+{
+    <span class="inline-flex items-center px-2 py-1 rounded bg-error-container text-on-error-container font-data-label text-data-label border border-error-container/20">
+        <span class="w-1.5 h-1.5 rounded-full bg-error mr-1.5"></span>
+        Từ chối / Đã hủy
+    </span>
+}
+else
+{
+    <span class="inline-flex items-center px-2 py-1 rounded bg-error-container text-on-error-container font-data-label text-data-label border border-error-container/20">
+        <span class="w-1.5 h-1.5 rounded-full bg-error mr-1.5"></span>
+        Đã hủy
+    </span>
+}
+<span class="text-secondary font-body-sm text-body-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+                            Ngày lập: @Model.ReceiptDate.ToString("dd/MM/yyyy HH:mm")
+                        </span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-3 ml-11 md:ml-0">
+    @if (Model.Status == "DRAFT")
+    {
+        <button onclick="submitForApproval(@Model.ReceiptID)" class="h-10 px-4 border border-outline text-secondary font-button-text text-button-text rounded hover:bg-surface-container-high transition-all bg-surface-container-lowest flex items-center justify-center gap-1.5 active:scale-95">
+            <span class="material-symbols-outlined text-[18px]">send</span>
+            Gửi đơn để duyệt
+        </button>
+        <a href="@Url.Action("Index", "Procurement")" class="h-10 px-4 border border-outline text-secondary font-button-text text-button-text rounded hover:bg-surface-container-high transition-all bg-surface-container-lowest flex items-center justify-center gap-1.5 active:scale-95">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+            Quay lại
+        </a>
+    }
+    else
+    {
+        <button class="h-10 px-4 border border-outline text-secondary font-button-text text-button-text rounded hover:bg-surface-container-high transition-all bg-surface-container-lowest flex items-center justify-center gap-1.5 active:scale-95">
+            <span class="material-symbols-outlined text-[18px]">print</span>
+            In phiếu
+        </button>
+        <a href="@Url.Action("Index", "Procurement")" class="h-10 px-4 border border-outline text-secondary font-button-text text-button-text rounded hover:bg-surface-container-high transition-all bg-surface-container-lowest flex items-center justify-center gap-1.5 active:scale-95">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+            Quay lại
+        </a>
+    }
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<!-- Top Summary Row -->
+@{
+    var totalProductAmount = Model.Items?.Sum(i => i.TotalPrice) ?? 0;
+    var vatAmount = totalProductAmount * 0.1m;
+    var totalPayment = totalProductAmount + vatAmount;
+}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter mb-stack-lg">
+<!-- Thông tin chung -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<h3 class="font-title-md text-title-md text-on-surface mb-4 pb-3 border-b border-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">info</span>
+            Thông tin chung
+        </h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+<div>
+<span class="block font-data-label text-data-label text-secondary mb-1">NHÀ CUNG CẤP</span>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-bold">@Model.SupplierName.Substring(0, Math.Min(2, Model.SupplierName.Length)).ToUpper()</div>
+<div>
+<p class="font-body-sm text-body-sm font-semibold text-on-surface">@Model.SupplierName</p>
+<p class="font-body-sm text-body-sm text-secondary text-[12px]">ID Nhà cung cấp: @Model.SupplierID</p>
+</div>
+</div>
+</div>
+<div>
+<span class="block font-data-label text-data-label text-secondary mb-1">VỊ TRÍ MẶC ĐỊNH</span>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">warehouse</span>
+<p class="font-body-sm text-body-sm text-on-surface font-medium">@(Model.Items?.FirstOrDefault()?.LocationCode ?? "Theo từng dòng hàng")</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<span class="block font-data-label text-data-label text-secondary mb-1">NGÀY NHẬP</span>
+<p class="font-body-sm text-body-sm text-on-surface font-medium">@Model.ReceiptDate.ToString("dd/MM/yyyy")</p>
+</div>
+<div>
+<span class="block font-data-label text-data-label text-secondary mb-1">MÃ CHỨNG TỪ</span>
+<p class="font-body-sm text-body-sm text-on-surface font-medium">#@Model.ReceiptCode</p>
+</div>
+</div>
+<div>
+<span class="block font-data-label text-data-label text-secondary mb-1">NGƯỜI PHỤ TRÁCH</span>
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center text-[10px] font-bold">@Model.CreatedByName.Substring(0, Math.Min(2, Model.CreatedByName.Length)).ToUpper()</div>
+<p class="font-body-sm text-body-sm text-on-surface">@Model.CreatedByName</p>
+</div>
+</div>
+<div class="md:col-span-2">
+<span class="block font-data-label text-data-label text-secondary mb-1">GHI CHÚ</span>
+<p class="font-body-sm text-body-sm text-on-surface bg-surface p-2 rounded border border-surface-variant text-[13px]">
+                    @(string.IsNullOrEmpty(Model.Note) ? "Không có ghi chú" : Model.Note)
+                </p>
+</div>
+</div>
+</div>
+<!-- Tổng cộng -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col">
+<h3 class="font-title-md text-title-md text-on-surface mb-4 pb-3 border-b border-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">payments</span>
+            Tổng cộng
+        </h3>
+<div class="flex flex-col gap-3 flex-1">
+<div class="flex justify-between items-center"><span class="font-body-sm text-body-sm text-secondary">Tổng tiền hàng</span><span class="font-data-label text-data-label text-on-surface">@totalProductAmount.ToString("N0") ₫</span></div>
+<div class="flex justify-between items-center"><span class="font-body-sm text-body-sm text-secondary">VAT (10%)</span><span class="font-data-label text-data-label text-on-surface">@vatAmount.ToString("N0") ₫</span></div>
+<div class="flex justify-between items-center"><span class="font-body-sm text-body-sm text-secondary">Chiết khấu</span><span class="font-data-label text-data-label text-primary-container">0 ₫</span></div>
+</div>
+<div class="pt-4 border-t border-surface-variant mt-6">
+<div class="flex justify-between items-end">
+<span class="font-title-md text-title-md text-on-surface">Tổng thanh toán</span>
+<span class="font-headline-lg-mobile md:font-headline-lg text-primary-container font-bold leading-none">@totalPayment.ToString("N0") ₫</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Full Width Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl flex flex-col">
+<div class="p-6 pb-4 border-b border-surface-variant flex justify-between items-center">
+<h3 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">list_alt</span>
+            Danh sách hàng hóa (@(Model.Items?.Count ?? 0))
+        </h3>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-full">
+<thead>
+<tr class="bg-surface border-b border-surface-variant">
+<th class="py-4 px-6  text-xs font-normal text-secondary w-12">#</th>
+<th class="py-4 px-6  text-xs font-normal text-secondary">SẢN PHẨM</th>
+<th class="py-4 px-6  text-xs font-normal text-secondary w-24">ĐVT</th>
+<th class="py-4 px-6  text-xs font-normal text-secondary text-right w-32">SL YÊU CẦU</th>
+<th class="py-4 px-6  text-xs font-normal text-secondary text-right w-32">SL THỰC NHẬN</th>
+<th class="py-4 px-6  text-xs font-normal text-secondary text-right w-40">ĐƠN GIÁ</th>
+<th class="py-4 px-6  text-xs font-normal text-secondary text-right w-40">THÀNH TIỀN</th>
+</tr>
+</thead>
+<tbody>
+@if (Model.Items == null || !Model.Items.Any())
+{
+    <tr>
+        <td colspan="7" class="py-6 px-6 text-center text-secondary font-body-sm">Không có mặt hàng nào.</td>
+    </tr>
+}
+else
+{
+    int idx = 1;
+    @foreach (var item in Model.Items)
+    {
+        <tr class="border-b border-surface-variant hover:bg-surface transition-colors group">
+        <td class="py-4 px-6 font-body-sm text-body-sm text-secondary">@(idx++)</td>
+        <td class="py-4 px-6">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-surface-container-high rounded border border-outline-variant flex-shrink-0 overflow-hidden flex items-center justify-center">
+                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                    {
+                        <img alt="Product Image" class="w-full h-full object-cover" src="@item.ImageUrl"/>
+                    }
+                    else
+                    {
+                        <span class="material-symbols-outlined text-secondary opacity-50">image</span>
+                    }
+                </div>
+                <div>
+                    <p class="font-body-sm text-body-sm font-medium text-on-surface">@item.ProductName</p>
+                    <p class="font-data-label text-data-label text-secondary">SKU: @item.SKU | Vị trí: @item.LocationCode</p>
+                </div>
+            </div>
+        </td>
+        <td class="py-4 px-6 font-body-sm text-body-sm text-secondary">@item.UnitSymbol</td>
+        <td class="py-4 px-6 font-data-label text-data-label text-on-surface text-right">@item.Quantity.ToString("N0")</td>
+        <td class="py-4 px-6 font-data-label text-data-label text-right"><span class="inline-block px-2 py-1 bg-surface border border-outline-variant rounded font-medium">@item.Quantity.ToString("N0")</span></td>
+        <td class="py-4 px-6 font-data-label text-data-label text-secondary text-right">@item.UnitPrice.ToString("N0") ₫</td>
+        <td class="py-4 px-6 font-data-label text-data-label text-on-surface font-medium text-right">@item.TotalPrice.ToString("N0") ₫</td>
+        </tr>
+    }
+}
+</tbody>
+</table>
+</div>
+</div>
+
+<script>
+    async function submitForApproval(id) {
+        if (!confirm('Bạn có chắc chắn muốn gửi duyệt phiếu nhập kho này? Sau khi gửi duyệt sẽ không thể chỉnh sửa thông tin.')) {
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/Procurement/SubmitForApproval/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            const result = await response.json();
+            if (result.success) {
+                alert('Gửi duyệt phiếu nhập kho thành công!');
+                window.location.reload();
+            } else {
+                alert('Lỗi: ' + result.message);
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Có lỗi xảy ra khi gửi yêu cầu.');
+        }
+    }
+</script>

@@ -1,0 +1,176 @@
+@page
+@model SmartStockClientRazorPage.Pages.Supplier.IndexModel
+@using BusinessObjects.Product.Enums
+@{
+    Layout = "_Layout";
+    ViewData["ActivePage"] = "Supplier";
+    ViewData["Title"] = "Quản lý nhà cung cấp";
+    var canManage = User.IsInRole("Admin") || User.IsInRole("Manager");
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-stack-lg">
+    <div>
+        <h2 class="font-headline-lg text-headline-lg text-on-background flex items-center gap-3">
+            Nhà cung cấp
+            <span class="bg-surface-container-highest text-primary px-2 py-1 rounded text-sm font-label-md">@Model.Suppliers.Count() đối tác</span>
+        </h2>
+        <p class="font-body-sm text-body-sm text-secondary mt-1">Quản lý đối tác và thông tin liên hệ nhà cung cấp hàng hóa</p>
+    </div>
+    @if (canManage)
+    {
+        <a href="/Supplier/Create" class="bg-primary text-on-primary px-4 py-2 rounded flex items-center gap-2 font-label-lg text-label-lg hover:bg-surface-tint transition-colors shadow-sm active:scale-95 duration-150">
+            <span class="material-symbols-outlined">add</span>
+            Thêm nhà cung cấp
+        </a>
+    }
+</div>
+
+<!-- Filters Section -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-4 mb-gutter flex flex-col lg:flex-row gap-4">
+    <div class="flex-1 relative">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary">search</span>
+        <input id="searchInput" class="w-full pl-10 pr-4 py-2 border border-outline-variant rounded focus:border-primary focus:ring-1 focus:ring-primary outline-none font-body-md text-body-md bg-surface-container-lowest" placeholder="Tìm theo tên nhà cung cấp, email, SĐT..." type="text">
+    </div>
+    <div class="flex gap-4">
+        <select id="statusFilter" class="border border-outline-variant rounded px-3 py-2 bg-surface-container-lowest font-body-md text-body-md focus:border-primary outline-none min-w-[150px]">
+            <option value="">Trạng thái (Tất cả)</option>
+            <option value="Active">Hoạt động</option>
+            <option value="Inactive">Tạm ngưng</option>
+        </select>
+    </div>
+</div>
+
+<!-- Data Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[800px]">
+            <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">Tên đối tác</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">Số điện thoại</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">Email</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">Địa chỉ</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">Trạng thái</th>
+                    @if (canManage)
+                    {
+                        <th class="p-3 text-xs font-normal text-on-surface-variant text-center w-32">Hành động</th>
+                    }
+                </tr>
+            </thead>
+            <tbody id="tableBody" class="font-body-md text-body-md">
+                @if (!Model.Suppliers.Any())
+                {
+                    <tr>
+                        <td colspan="@(canManage ? 6 : 5)" class="p-8 text-center text-secondary">
+                            Không có nhà cung cấp nào được tìm thấy.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Suppliers)
+                    {
+                        <tr class="supplier-row border-b border-outline-variant hover:bg-surface-container-lowest/50 transition-colors">
+                            <td class="p-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-surface-container-high rounded flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-secondary">corporate_fare</span>
+                                    </div>
+                                    <span class="font-medium text-on-surface search-target-name">@item.SupplierName</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-on-surface search-target-phone">@item.Phone</td>
+                            <td class="p-3 text-secondary search-target-email">@item.Email</td>
+                            <td class="p-3 text-secondary search-target-address">@item.Address</td>
+                            <td class="p-3 search-target-status">
+                                @if (item.Status == SupplierStatus.ACTIVE)
+                                {
+                                    <span class="px-2 py-1 bg-tertiary/10 text-tertiary rounded text-xs font-medium">Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="px-2 py-1 bg-error/10 text-error rounded text-xs font-medium">Tạm ngưng</span>
+                                }
+                            </td>
+                            @if (canManage)
+                            {
+                                <td class="p-3 text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a href="/Supplier/Edit?id=@item.SupplierID" class="text-secondary hover:text-primary transition-all p-1 flex items-center justify-center hover:bg-surface-container-high rounded duration-150" title="Chỉnh sửa">
+                                            <span class="material-symbols-outlined text-[18px]">edit</span>
+                                        </a>
+                                        @if (isAdmin)
+                                        {
+                                            <form method="post" asp-page-handler="Delete" asp-route-id="@item.SupplierID" class="delete-form inline">
+                                                <button type="button" onclick="confirmDelete(this, '@item.SupplierName')" class="text-error hover:text-surface-tint transition-all p-1 flex items-center justify-center hover:bg-error-container rounded duration-150" title="Xóa">
+                                                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+
+        function filterTable() {
+            const query = searchInput.value.toLowerCase().trim();
+            const statusVal = statusFilter.value;
+            const rows = document.querySelectorAll('.supplier-row');
+
+            rows.forEach(row => {
+                const name = row.querySelector('.search-target-name').textContent.toLowerCase();
+                const phone = row.querySelector('.search-target-phone').textContent.toLowerCase();
+                const email = row.querySelector('.search-target-email').textContent.toLowerCase();
+                const address = row.querySelector('.search-target-address').textContent.toLowerCase();
+                const statusText = row.querySelector('.search-target-status').textContent.trim(); // "Hoạt động" hoặc "Tạm ngưng"
+                const matchesSearch = name.includes(query) || phone.includes(query) || email.includes(query) || address.includes(query);
+
+                let matchesStatus = true;
+                if (statusVal === "Active") {
+                    matchesStatus = statusText === "Hoạt động";
+                } else if (statusVal === "Inactive") {
+                    matchesStatus = statusText === "Tạm ngưng";
+                }
+
+                if (matchesSearch && matchesStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        searchInput.addEventListener('input', filterTable);
+        statusFilter.addEventListener('change', filterTable);
+
+        function confirmDelete(button, name) {
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: `Bạn có chắc chắn muốn xóa đối tác "${name}"? Hành động này không thể hoàn tác!`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#b0232a',
+                cancelButtonColor: '#8e706e',
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy bỏ'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    button.closest('form').submit();
+                }
+            });
+        }
+    </script>
+}

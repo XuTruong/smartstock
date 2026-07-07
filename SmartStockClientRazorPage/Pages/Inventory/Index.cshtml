@@ -1,0 +1,537 @@
+@page
+@model SmartStockClientRazorPage.Pages.Inventory.IndexModel
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Inventory"; ViewData["Title"] = "Danh sách phiếu kiểm kê"; }
+
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 animate-fade-in">
+    <div>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface">Danh sách phiếu kiểm kê</h2>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Quản lý và theo dõi quá trình kiểm kê kho</p>
+    </div>
+    <a href="/Inventory/Create" class="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container transition-colors px-4 py-2 rounded font-button-text text-button-text flex items-center gap-2 shadow-sm whitespace-nowrap">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        Tạo phiếu kiểm kê mới
+    </a>
+</div>
+
+<!-- Filters Section -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg mb-6 animate-fade-in overflow-hidden">
+    <!-- Filter Header (clickable to collapse) -->
+    <div class="flex items-center justify-between px-5 py-3 border-b border-outline-variant bg-surface-container-low cursor-pointer select-none" onclick="toggleFilterPanel()">
+        <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[18px]">filter_list</span>
+            <span class="font-semibold text-sm text-on-surface uppercase tracking-wider">Bộ lọc tìm kiếm</span>
+            <span id="active-filter-badge" class="hidden px-2 py-0.5 bg-primary text-on-primary rounded-full text-[10px] font-bold"></span>
+        </div>
+        <div class="flex items-center gap-3">
+            <button type="button" onclick="event.stopPropagation(); clearFilters();"
+                class="text-xs text-secondary hover:text-error font-semibold flex items-center gap-1 transition-colors px-2 py-1 rounded hover:bg-surface-container">
+                <span class="material-symbols-outlined text-[14px]">close</span> Xóa bộ lọc
+            </button>
+            <span id="filter-chevron" class="material-symbols-outlined text-secondary text-[20px] transition-transform duration-200">expand_more</span>
+        </div>
+    </div>
+
+    <!-- Filter Body -->
+    <div id="filter-panel-body" class="p-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+            <!-- Mã phiếu -->
+            <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-semibold text-secondary uppercase tracking-wide">Mã phiếu</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[15px]">search</span>
+                    <input id="filter-code" type="text" placeholder="Nhập mã phiếu..."
+                        class="w-full bg-surface border border-outline-variant rounded pl-9 pr-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"/>
+                </div>
+            </div>
+
+            <!-- Kho -->
+            <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-semibold text-secondary uppercase tracking-wide">Kho kiểm kê</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[15px]">warehouse</span>
+                    <select id="filter-warehouse"
+                        class="w-full bg-surface border border-outline-variant rounded pl-9 pr-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary cursor-pointer">
+                        <option value="">Tất cả kho</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Trạng thái -->
+            <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-semibold text-secondary uppercase tracking-wide">Trạng thái</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[15px]">flag</span>
+                    <select id="filter-status"
+                        class="w-full bg-surface border border-outline-variant rounded pl-9 pr-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary cursor-pointer">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="DRAFT">🔵 DRAFT – Nháp</option>
+                        <option value="PENDING">🟡 PENDING – Chờ duyệt</option>
+                        <option value="APPROVED">🟢 APPROVED – Đã duyệt</option>
+                        <option value="REJECTED">🔴 REJECTED – Từ chối</option>
+                        <option value="CANCELLED">⚫ CANCELLED – Đã hủy</option>
+                        <option value="POSTED">🟣 POSTED – Đã ghi nhận</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Loại kiểm kê -->
+            <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-semibold text-secondary uppercase tracking-wide">Loại kiểm kê</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[15px]">category</span>
+                    <select id="filter-count-type"
+                        class="w-full bg-surface border border-outline-variant rounded pl-9 pr-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary cursor-pointer">
+                        <option value="">Tất cả loại</option>
+                        <option value="0">Toàn bộ (FULL)</option>
+                        <option value="1">Một phần (PARTIAL)</option>
+                        <option value="2">Theo vị trí (LOCATION)</option>
+                        <option value="3">Theo sản phẩm (PRODUCT)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Từ ngày -->
+            <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-semibold text-secondary uppercase tracking-wide">Từ ngày</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[15px]">calendar_today</span>
+                    <input id="filter-date-from" type="date"
+                        class="w-full bg-surface border border-outline-variant rounded pl-9 pr-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary cursor-pointer"/>
+                </div>
+            </div>
+
+            <!-- Đến ngày -->
+            <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-semibold text-secondary uppercase tracking-wide">Đến ngày</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[15px]">event</span>
+                    <input id="filter-date-to" type="date"
+                        class="w-full bg-surface border border-outline-variant rounded pl-9 pr-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary cursor-pointer"/>
+                </div>
+            </div>
+
+            <!-- Người tạo -->
+            <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-semibold text-secondary uppercase tracking-wide">Người tạo</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[15px]">person</span>
+                    <select id="filter-creator"
+                        class="w-full bg-surface border border-outline-variant rounded pl-9 pr-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary cursor-pointer">
+                        <option value="">Tất cả người tạo</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Lọc chênh lệch -->
+            <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-semibold text-secondary uppercase tracking-wide">Chênh lệch tồn kho</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[15px]">difference</span>
+                    <select id="filter-variance"
+                        class="w-full bg-surface border border-outline-variant rounded pl-9 pr-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary cursor-pointer">
+                        <option value="">Tất cả</option>
+                        <option value="has_variance">⚠️ Có chênh lệch</option>
+                        <option value="no_variance">✅ Không chênh lệch</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Table Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col mt-6">
+    <div class="p-4 border-b border-outline-variant flex justify-between items-center bg-transparent">
+        <span id="results-count" class="font-title-md text-title-md text-on-surface font-semibold">Kết quả tìm kiếm (0)</span>
+        <div id="loading-indicator" class="hidden flex items-center gap-1.5 text-xs text-secondary">
+            <span class="material-symbols-outlined text-[16px]" style="animation: spin 1s linear infinite;">autorenew</span>
+            <span>Đang tải...</span>
+        </div>
+    </div>
+    <div class="overflow-x-auto w-full">
+        <table class="w-full text-left border-collapse min-w-[800px] table-auto">
+            <thead>
+                <tr class="bg-transparent border-b border-outline-variant">
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant w-12 text-center">STT</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant">MÃ PHIẾU</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant">LOẠI KIỂM KÊ</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant">NGÀY KIỂM KÊ</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant">KHO</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant">NGƯỜI TẠO</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant">TRẠNG THÁI</th>
+                    <th class="py-3 px-4 text-xs font-semibold text-on-surface-variant text-center w-40">THAO TÁC</th>
+                </tr>
+            </thead>
+            <tbody id="sessions-tbody" class="font-body-sm text-body-sm divide-y divide-outline-variant/50">
+                <tr>
+                    <td colspan="8" class="text-center py-8 text-on-surface-variant">Đang tải dữ liệu...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <!-- Pagination Footer -->
+    <div class="flex flex-col sm:flex-row items-center justify-between p-4 border-t border-outline-variant bg-transparent gap-4">
+        <div class="flex items-center gap-2 text-sm text-secondary">
+            <span>Hiển thị</span>
+            <select id="page-size-select" class="bg-surface border border-outline-variant rounded px-2 py-1 text-on-surface outline-none cursor-pointer focus:border-primary text-xs font-medium">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+            </select>
+            <span>dòng trên mỗi trang</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <span id="pagination-info" class="text-sm text-secondary"></span>
+            <div class="flex items-center gap-1">
+                <button id="btn-prev-page" class="p-1 rounded hover:bg-surface-container text-secondary disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center border border-outline-variant bg-surface transition-all">
+                    <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                </button>
+                <div id="page-numbers-container" class="flex gap-1"></div>
+                <button id="btn-next-page" class="p-1 rounded hover:bg-surface-container text-secondary disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center border border-outline-variant bg-surface transition-all">
+                    <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+
+@section Scripts {
+    <script>
+        const API_URL = "https://localhost:7207/api/inventory-counts";
+        const WH_API_URL = "https://localhost:7207/api/Warehouses";
+        const USERS_API_URL = "https://localhost:7207/api/Users";
+
+        let allSessions = [];
+        let currentPage = 1;
+        let pageSize = 10;
+        let filterPanelOpen = true;
+        let searchDebounceTimer = null;
+
+        const getSimulatedUser = () => ({ id: CURRENT_USER_ID, role: CURRENT_USER_ROLE });
+
+        $(document).ready(function() {
+            loadWarehouses();
+            loadUsers();
+            fetchSessions();
+
+            // Text input: debounce 400ms
+            $("#filter-code").on("input", function() {
+                clearTimeout(searchDebounceTimer);
+                searchDebounceTimer = setTimeout(() => { fetchSessions(); updateActiveFilterBadge(); }, 400);
+            });
+
+            // Selects & dates: immediate
+            $("#filter-warehouse, #filter-status, #filter-count-type, #filter-date-from, #filter-date-to, #filter-creator, #filter-variance").on("change", function() {
+                fetchSessions();
+                updateActiveFilterBadge();
+            });
+
+            // Pagination
+            $("#btn-prev-page").on("click", function() {
+                if (currentPage > 1) { currentPage--; renderPaginatedTable(); }
+            });
+            $("#btn-next-page").on("click", function() {
+                const totalPages = Math.ceil(allSessions.length / pageSize) || 1;
+                if (currentPage < totalPages) { currentPage++; renderPaginatedTable(); }
+            });
+            $("#page-size-select").on("change", function() {
+                pageSize = parseInt($(this).val()) || 10;
+                currentPage = 1;
+                renderPaginatedTable();
+            });
+        });
+
+        function toggleFilterPanel() {
+            filterPanelOpen = !filterPanelOpen;
+            if (filterPanelOpen) {
+                $("#filter-panel-body").slideDown(200);
+                $("#filter-chevron").css("transform", "rotate(0deg)");
+            } else {
+                $("#filter-panel-body").slideUp(200);
+                $("#filter-chevron").css("transform", "rotate(-90deg)");
+            }
+        }
+
+        function clearFilters() {
+            $("#filter-code").val("");
+            $("#filter-warehouse").val("");
+            $("#filter-status").val("");
+            $("#filter-count-type").val("");
+            $("#filter-date-from").val("");
+            $("#filter-date-to").val("");
+            $("#filter-creator").val("");
+            $("#filter-variance").val("");
+            updateActiveFilterBadge();
+            fetchSessions();
+        }
+
+        function updateActiveFilterBadge() {
+            const count = [
+                $("#filter-code").val(),
+                $("#filter-warehouse").val(),
+                $("#filter-status").val(),
+                $("#filter-count-type").val(),
+                $("#filter-date-from").val(),
+                $("#filter-date-to").val(),
+                $("#filter-creator").val(),
+                $("#filter-variance").val()
+            ].filter(v => v && v.trim() !== "").length;
+
+            const badge = $("#active-filter-badge");
+            if (count > 0) badge.text(count + " đang lọc").removeClass("hidden");
+            else badge.addClass("hidden");
+        }
+
+        function getHeaders() {
+            const u = getSimulatedUser();
+            return { "X-User-Id": u.id, "X-User-Role": u.role, "Content-Type": "application/json" };
+        }
+
+        function loadWarehouses() {
+            $.ajax({
+                url: WH_API_URL, type: "GET",
+                success: function(data) {
+                    const list = data.value || data;
+                    const sel = $("#filter-warehouse");
+                    list.forEach(wh => sel.append(`<option value="${wh.warehouseID || wh.WarehouseID}">${wh.warehouseName || wh.WarehouseName}</option>`));
+                }
+            });
+        }
+
+        function loadUsers() {
+            $.ajax({
+                url: USERS_API_URL, type: "GET", headers: getHeaders(),
+                success: function(data) {
+                    const list = data.value || data;
+                    const sel = $("#filter-creator");
+                    list.forEach(u => sel.append(`<option value="${u.userID || u.UserID}">${u.fullName || u.FullName} (${u.email || u.Email})</option>`));
+                }
+            });
+        }
+
+        function fetchSessions() {
+            let query = "?$expand=Warehouse,CreatedByUser,Details";
+            const filterParts = [];
+
+            const code = $("#filter-code").val().trim();
+            if (code) filterParts.push(`contains(tolower(SessionCode), '${code.toLowerCase()}')`);
+
+            const dateFrom = $("#filter-date-from").val();
+            if (dateFrom) filterParts.push(`CountDate ge ${dateFrom}T00:00:00Z`);
+
+            const dateTo = $("#filter-date-to").val();
+            if (dateTo) filterParts.push(`CountDate le ${dateTo}T23:59:59Z`);
+
+            const whId = $("#filter-warehouse").val();
+            if (whId) filterParts.push(`WarehouseID eq ${whId}`);
+
+            const status = $("#filter-status").val();
+            if (status) filterParts.push(`Status eq '${status}'`);
+
+            const ct = $("#filter-count-type").val();
+            if (ct !== "") filterParts.push(`CountType eq ${ct}`);
+
+            const creatorId = $("#filter-creator").val();
+            if (creatorId) filterParts.push(`CreatedBy eq ${creatorId}`);
+
+            if (filterParts.length > 0) query += "&$filter=" + filterParts.join(" and ");
+            query += "&$orderby=CreatedAt desc";
+
+            $("#loading-indicator").removeClass("hidden");
+            $("#sessions-tbody").html('<tr><td colspan="8" class="text-center py-8 text-on-surface-variant">Đang tải dữ liệu...</td></tr>');
+
+            $.ajax({
+                url: API_URL + query, type: "GET", headers: getHeaders(),
+                success: function(data) {
+                    let sessions = (data && data.value) ? data.value : (data || []);
+
+                    // Client-side filter: chênh lệch (cần Details đã expand)
+                    const varianceFilter = $("#filter-variance").val();
+                    if (varianceFilter === "has_variance") {
+                        sessions = sessions.filter(s => {
+                            const details = s.details || s.Details || [];
+                            return details.some(d => {
+                                const actual = d.actualQuantity !== undefined ? d.actualQuantity : (d.ActualQuantity || 0);
+                                const sys = d.systemQuantity !== undefined ? d.systemQuantity : (d.SystemQuantity || 0);
+                                return actual !== sys;
+                            });
+                        });
+                    } else if (varianceFilter === "no_variance") {
+                        sessions = sessions.filter(s => {
+                            const details = s.details || s.Details || [];
+                            return details.length > 0 && details.every(d => {
+                                const actual = d.actualQuantity !== undefined ? d.actualQuantity : (d.ActualQuantity || 0);
+                                const sys = d.systemQuantity !== undefined ? d.systemQuantity : (d.SystemQuantity || 0);
+                                return actual === sys;
+                            });
+                        });
+                    }
+
+                    allSessions = sessions;
+                    currentPage = 1;
+                    renderPaginatedTable();
+                    $("#loading-indicator").addClass("hidden");
+                },
+                error: function(err) {
+                    console.error(err);
+                    $("#loading-indicator").addClass("hidden");
+                    $("#sessions-tbody").html('<tr><td colspan="8" class="text-center py-8 text-error font-medium">Lỗi khi tải danh sách. Vui lòng kiểm tra API.</td></tr>');
+                }
+            });
+        }
+
+        function renderPaginatedTable() {
+            const totalItems = allSessions.length;
+            const totalPages = Math.ceil(totalItems / pageSize) || 1;
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const start = (currentPage - 1) * pageSize;
+            const end = Math.min(start + pageSize, totalItems);
+            renderTable(allSessions.slice(start, end));
+
+            $("#results-count").text(`Danh sách (${totalItems})`);
+
+            if (totalItems === 0) {
+                $("#pagination-info").text("Không có dữ liệu");
+                $("#btn-prev-page, #btn-next-page").prop("disabled", true);
+                $("#page-numbers-container").html("");
+                return;
+            }
+
+            $("#pagination-info").text(`Hiển thị ${start + 1}–${end} / ${totalItems}`);
+            $("#btn-prev-page").prop("disabled", currentPage === 1);
+            $("#btn-next-page").prop("disabled", currentPage === totalPages);
+            renderPageNumbers(totalPages);
+        }
+
+        function renderPageNumbers(totalPages) {
+            const container = $("#page-numbers-container");
+            container.html("");
+            let s = Math.max(1, currentPage - 2);
+            let e = Math.min(totalPages, s + 4);
+            if (e - s < 4) s = Math.max(1, e - 4);
+            for (let i = s; i <= e; i++) {
+                const cls = i === currentPage ? "bg-primary text-on-primary font-bold shadow-sm" : "bg-surface hover:bg-surface-container text-on-surface border border-outline-variant";
+                container.append(`<button onclick="goToPage(${i})" class="w-8 h-8 rounded text-xs flex items-center justify-center font-bold transition-all ${cls}">${i}</button>`);
+            }
+        }
+
+        function goToPage(page) { currentPage = page; renderPaginatedTable(); }
+
+        const CT_LABELS = { 0: "FULL", 1: "PARTIAL", 2: "LOCATION", 3: "PRODUCT" };
+        const CT_COLORS = { 0: "bg-sky-100 text-sky-700", 1: "bg-violet-100 text-violet-700", 2: "bg-teal-100 text-teal-700", 3: "bg-orange-100 text-orange-700" };
+        const STATUS_COLORS = {
+            DRAFT: { cls: "bg-blue-100 text-blue-800 border-blue-200", label: "NHÁP" },
+            PENDING: { cls: "bg-yellow-100 text-yellow-800 border-yellow-200", label: "CHỜ DUYỆT" },
+            APPROVED: { cls: "bg-green-100 text-green-800 border-green-200", label: "ĐÃ DUYỆT" },
+            REJECTED: { cls: "bg-red-100 text-red-800 border-red-200", label: "TỪ CHỐI" },
+            CANCELLED: { cls: "bg-gray-100 text-gray-700 border-gray-200", label: "ĐÃ HỦY" },
+            POSTED: { cls: "bg-indigo-100 text-indigo-800 border-indigo-200", label: "ĐÃ GHI NHẬN" }
+        };
+
+        function renderTable(data) {
+            const user = getSimulatedUser();
+            if (!data || data.length === 0) {
+                $("#sessions-tbody").html('<tr><td colspan="8" class="text-center py-10 text-on-surface-variant"><span class="material-symbols-outlined text-[40px] block mb-2 opacity-30">search_off</span>Không tìm thấy phiếu kiểm kê nào phù hợp.</td></tr>');
+                return;
+            }
+
+            let html = "";
+            data.forEach((s, idx) => {
+                const id = s.sessionID || s.SessionID;
+                const code = s.sessionCode || s.SessionCode || ("KK-" + id);
+                let status = s.status !== undefined ? s.status : s.Status;
+                if (typeof status === "number") status = ["DRAFT","PENDING","APPROVED","REJECTED","CANCELLED","POSTED"][status] || "DRAFT";
+                const ct = s.countType !== undefined ? s.countType : s.CountType;
+                const wh = s.warehouse || s.Warehouse;
+                const whName = wh ? (wh.warehouseName || wh.WarehouseName) : "N/A";
+                const creator = s.createdByUser || s.CreatedByUser;
+                const creatorName = creator ? (creator.fullName || creator.FullName) : "System";
+                const createdBy = s.createdBy || s.CreatedBy;
+                const dateStr = (s.countDate || s.CountDate) ? new Date(s.countDate || s.CountDate).toLocaleDateString("vi-VN") : "--";
+
+                // Badge chênh lệch
+                const details = s.details || s.Details || [];
+                const hasVariance = details.some(d => {
+                    const actual = d.actualQuantity !== undefined ? d.actualQuantity : (d.ActualQuantity || 0);
+                    const sys = d.systemQuantity !== undefined ? d.systemQuantity : (d.SystemQuantity || 0);
+                    return actual !== sys;
+                });
+                const varianceBadge = details.length > 0
+                    ? (hasVariance
+                        ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-red-100 text-red-700 border border-red-200">Lệch</span>`
+                        : `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-green-100 text-green-700 border border-green-200">OK</span>`)
+                    : "";
+
+                // Actions
+                let actions = `<div class="flex items-center justify-center gap-1">`;
+                actions += `<a href="/Inventory/Details/${id}" class="text-secondary hover:text-primary p-1.5 rounded hover:bg-surface-container transition-colors" title="Xem chi tiết"><span class="material-symbols-outlined text-[18px]">visibility</span></a>`;
+                if (status === "DRAFT" && (user.role === "Admin" || createdBy === user.id)) {
+                    actions += `<a href="/Inventory/Edit/${id}" class="text-secondary hover:text-primary p-1.5 rounded hover:bg-surface-container transition-colors" title="Chỉnh sửa"><span class="material-symbols-outlined text-[18px]">edit</span></a>`;
+                    actions += `<button onclick="submitSession(${id})" class="text-tertiary hover:text-teal-700 p-1.5 rounded hover:bg-surface-container transition-colors" title="Gửi duyệt"><span class="material-symbols-outlined text-[18px]">send</span></button>`;
+                }
+                if (status === "PENDING" && user.role === "Admin") {
+                    actions += `<button onclick="approveSession(${id})" class="text-green-600 hover:text-green-800 p-1.5 rounded hover:bg-surface-container transition-colors" title="Duyệt"><span class="material-symbols-outlined text-[18px]">check_circle</span></button>`;
+                    actions += `<button onclick="rejectSession(${id})" class="text-error hover:text-red-700 p-1.5 rounded hover:bg-surface-container transition-colors" title="Từ chối"><span class="material-symbols-outlined text-[18px]">cancel</span></button>`;
+                }
+                if (status === "APPROVED" && user.role === "Admin") {
+                    actions += `<button onclick="postAdjustment(${id})" class="text-indigo-600 hover:text-indigo-800 p-1.5 rounded hover:bg-surface-container transition-colors" title="Ghi nhận tồn kho"><span class="material-symbols-outlined text-[18px]">sync_alt</span></button>`;
+                }
+                if ((status === "DRAFT" || status === "PENDING") && user.role === "Admin") {
+                    actions += `<button onclick="cancelSession(${id})" class="text-on-surface-variant hover:text-error p-1.5 rounded hover:bg-surface-container transition-colors" title="Hủy phiếu"><span class="material-symbols-outlined text-[18px]">delete</span></button>`;
+                }
+                actions += `</div>`;
+
+                html += `
+                    <tr class="hover:bg-surface-bright transition-colors">
+                        <td class="py-3 px-4 text-center text-on-surface-variant font-medium">${(currentPage - 1) * pageSize + idx + 1}</td>
+                        <td class="py-3 px-4 font-bold text-primary">${code}${varianceBadge}</td>
+                        <td class="py-3 px-4"><span class="inline-flex px-2 py-0.5 rounded text-[11px] font-bold ${CT_COLORS[ct] || 'bg-surface-container text-secondary'}">${CT_LABELS[ct] || 'N/A'}</span></td>
+                        <td class="py-3 px-4 text-on-surface-variant">${dateStr}</td>
+                        <td class="py-3 px-4 text-on-surface font-semibold">${whName}</td>
+                        <td class="py-3 px-4 text-on-surface-variant">${creatorName}</td>
+                        <td class="py-3 px-4"><span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold border ${(STATUS_COLORS[status] && STATUS_COLORS[status].cls) || 'bg-surface-container-high text-on-surface border-outline-variant'}">${(STATUS_COLORS[status] && STATUS_COLORS[status].label) || status}</span></td>
+                        <td class="py-3 px-4">${actions}</td>
+                    </tr>
+                `;
+            });
+
+            $("#sessions-tbody").html(html);
+        }
+
+        // --- Action handlers ---
+        function submitSession(id) {
+            Swal.fire({ title: "Gửi duyệt?", text: "Bạn có chắc muốn gửi phiếu này đi duyệt?", icon: "question", showCancelButton: true, confirmButtonText: "Đồng ý", cancelButtonText: "Hủy" })
+            .then(r => { if (r.isConfirmed) $.ajax({ url: `${API_URL}/${id}/submit`, type: "POST", headers: getHeaders(), success: () => { Swal.fire("Thành công", "Đã gửi duyệt.", "success"); fetchSessions(); }, error: e => Swal.fire("Lỗi", e.responseJSON?.message || "Không thể gửi.", "error") }); });
+        }
+
+        function approveSession(id) {
+            Swal.fire({ title: "Duyệt phiếu?", icon: "warning", showCancelButton: true, confirmButtonColor: "#28a745", confirmButtonText: "Duyệt", cancelButtonText: "Hủy" })
+            .then(r => { if (r.isConfirmed) $.ajax({ url: `${API_URL}/${id}/approve`, type: "POST", headers: getHeaders(), success: () => { Swal.fire("Đã duyệt", "Phiếu đã được duyệt.", "success"); fetchSessions(); }, error: e => Swal.fire("Lỗi", e.responseJSON?.message || "", "error") }); });
+        }
+
+        function rejectSession(id) {
+            Swal.fire({ title: "Từ chối duyệt?", text: "Vui lòng nhập lý do:", input: "text", showCancelButton: true, confirmButtonColor: "#d33", confirmButtonText: "Từ chối", cancelButtonText: "Hủy",
+                preConfirm: r => { if (!r || !r.trim()) Swal.showValidationMessage("Bắt buộc nhập lý do"); return r; }
+            }).then(r => { if (r.isConfirmed) $.ajax({ url: `${API_URL}/${id}/reject`, type: "POST", headers: getHeaders(), data: JSON.stringify({ rejectReason: r.value }), success: () => { Swal.fire("Đã từ chối", "", "success"); fetchSessions(); }, error: e => Swal.fire("Lỗi", e.responseJSON?.message || "", "error") }); });
+        }
+
+        function cancelSession(id) {
+            Swal.fire({ title: "Hủy phiếu?", icon: "warning", showCancelButton: true, confirmButtonColor: "#d33", confirmButtonText: "Hủy phiếu", cancelButtonText: "Đóng" })
+            .then(r => { if (r.isConfirmed) $.ajax({ url: `${API_URL}/${id}/cancel`, type: "POST", headers: getHeaders(), success: () => { Swal.fire("Đã hủy", "", "success"); fetchSessions(); }, error: e => Swal.fire("Lỗi", e.responseJSON?.message || "", "error") }); });
+        }
+
+        function postAdjustment(id) {
+            Swal.fire({ title: "Ghi nhận điều chỉnh?", text: "Hệ thống sẽ đồng bộ chênh lệch vào tồn kho. Không thể hoàn tác!", icon: "warning", showCancelButton: true, confirmButtonColor: "#6f42c1", confirmButtonText: "Đồng ý", cancelButtonText: "Hủy" })
+            .then(r => { if (r.isConfirmed) $.ajax({ url: `${API_URL}/${id}/post`, type: "POST", headers: getHeaders(), success: () => { Swal.fire("Thành công", "Đã ghi nhận thay đổi tồn kho.", "success"); fetchSessions(); }, error: e => Swal.fire("Lỗi", e.responseJSON?.message || "", "error") }); });
+        }
+    </script>
+}

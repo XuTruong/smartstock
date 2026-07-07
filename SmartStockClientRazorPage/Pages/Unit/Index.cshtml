@@ -1,0 +1,327 @@
+@page
+@model SmartStockClientRazorPage.Pages.Unit.IndexModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Quản lý đơn vị tính";
+    ViewData["ActivePage"] = "Unit";
+}
+
+@Html.AntiForgeryToken()
+
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4 animate-fade-in">
+    <div>
+        <h2 class="font-headline-lg text-headline-lg font-semibold text-on-surface tracking-tight">Quản lý Đơn vị tính</h2>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Định nghĩa và quản lý các đơn vị đo lường sử dụng trong hệ thống kho vận.</p>
+    </div>
+    <button onclick="openCreateModal()" class="bg-primary text-on-primary font-button-text text-button-text px-4 py-2 text-sm rounded hover:bg-surface-tint transition-all duration-200 flex items-center justify-center gap-2 whitespace-nowrap shadow-sm active:scale-95">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        Thêm đơn vị mới
+    </button>
+</div>
+
+<!-- Search Panel -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 mb-6">
+    <div class="flex flex-col md:flex-row gap-4">
+        <div class="flex-1 relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+            <input id="search-input" oninput="debounceSearch()" class="w-full bg-surface border border-outline-variant text-body-sm font-body-sm pl-9 pr-3 py-2 rounded focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" placeholder="Tìm theo tên hoặc ký hiệu đơn vị..." type="text" value="@Request.Query["search"]" />
+        </div>
+        @if (!string.IsNullOrEmpty(Request.Query["search"]))
+        {
+            <a href="/Unit" class="border border-outline-variant text-on-surface px-4 py-2 rounded hover:bg-surface-container-low transition-colors text-center text-sm flex items-center justify-center">
+                Xóa lọc
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden mt-6">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-outline-variant bg-surface">
+                    <th class="text-xs font-semibold text-on-surface-variant px-6 py-4">MÃ ĐƠN VỊ TÍNH</th>
+                    <th class="text-xs font-semibold text-on-surface-variant px-6 py-4">TÊN ĐƠN VỊ TÍNH</th>
+                    <th class="text-xs font-semibold text-on-surface-variant px-6 py-4">KÝ HIỆU (SYMBOL)</th>
+                    <th class="text-xs font-semibold text-on-surface-variant px-6 py-4 text-right">THAO TÁC</th>
+                </tr>
+            </thead>
+            <tbody id="units-tbody" class="font-body-sm text-body-sm text-on-surface divide-y divide-outline-variant">
+                <!-- Rendered dynamically or via initial load -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="px-6 py-4 border-t border-outline-variant bg-surface-lowest flex items-center justify-between">
+        <span id="results-count-text" class="font-body-sm text-on-surface-variant">Hiển thị <span class="font-medium text-on-surface">0-0</span> trên <span class="font-medium text-on-surface">0</span> kết quả</span>
+        <div id="pagination-container" class="flex items-center gap-1"></div>
+    </div>
+</div>
+
+<!-- Create / Edit Modal -->
+<div id="unitModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center backdrop-blur-sm transition-opacity duration-300">
+    <div class="bg-white border border-outline-variant rounded-xl max-w-md w-full p-6 shadow-2xl mx-4 transform transition-all scale-95 duration-300">
+        <div class="flex items-center justify-between border-b border-outline-variant/30 pb-4 mb-4">
+            <h3 id="modalTitle" class="font-headline-sm text-headline-sm font-semibold text-on-surface">Thêm đơn vị mới</h3>
+            <button onclick="closeModal()" class="text-on-surface-variant hover:text-error transition-colors rounded-full p-1">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+        
+        <form id="unitForm" onsubmit="handleFormSubmit(event)">
+            <input type="hidden" id="unitId" />
+            <div class="space-y-4">
+                <div>
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1">Tên đơn vị tính *</label>
+                    <input type="text" id="unitName" required class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-body-sm bg-surface transition-all" placeholder="Ví dụ: Thùng, Cái, Hộp" />
+                </div>
+                <div>
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1">Ký hiệu (Symbol) *</label>
+                    <input type="text" id="symbol" required class="w-full px-4 py-2 border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-data-label bg-surface transition-all uppercase" placeholder="Ví dụ: THUNG, CAI, HOP" />
+                </div>
+            </div>
+            
+            <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-outline-variant/30">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-outline-variant text-on-surface-variant font-button-text hover:bg-surface-container transition-colors">
+                    Hủy bỏ
+                </button>
+                <button type="submit" id="btnSave" class="px-4 py-2 rounded-lg bg-primary text-on-primary font-button-text hover:bg-surface-tint transition-colors flex items-center gap-2">
+                    Lưu thông tin
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let units = @Html.Raw(Model.InitialUnitsJson);
+    let totalCount = @Model.TotalCount;
+    let searchTimeout = null;
+    
+    // Pagination state
+    let currentPage = parseInt("@Request.Query["page"]") || 1;
+    const pageSize = parseInt("@Request.Query["pageSize"]") || 10;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        renderTable();
+        renderPagination();
+    });
+
+    function getVerificationToken() {
+        return document.querySelector('input[name="__RequestVerificationToken"]').value;
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById("units-tbody");
+        tbody.innerHTML = "";
+
+        if (units.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="px-6 py-8 text-center text-on-surface-variant font-body-sm">
+                        Không tìm thấy đơn vị tính nào.
+                    </td>
+                </tr>
+            `;
+            document.getElementById("results-count-text").innerHTML = `Hiển thị <span class="font-medium text-on-surface">0</span> trên <span class="font-medium text-on-surface">0</span> kết quả`;
+            return;
+        }
+
+        units.forEach(unit => {
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-surface-bright transition-colors group";
+            tr.innerHTML = `
+                <td class="px-6 py-4 font-data-label text-data-label text-on-surface-variant">#${unit.unitID}</td>
+                <td class="px-6 py-4 font-medium text-on-surface">${unit.unitName}</td>
+                <td class="px-6 py-4 font-data-label text-data-label font-bold text-primary">${unit.symbol}</td>
+                <td class="px-6 py-4 text-right">
+                    <button onclick="openEditModal(${unit.unitID})" class="text-on-surface-variant hover:text-primary transition-colors p-1.5 rounded-full hover:bg-surface-container" title="Sửa">
+                        <span class="material-symbols-outlined text-[18px]">edit</span>
+                    </button>
+                    <button onclick="confirmDelete(${unit.unitID}, '${unit.unitName}')" class="text-on-surface-variant hover:text-error transition-colors p-1.5 rounded-full hover:bg-surface-container ml-1" title="Xóa">
+                        <span class="material-symbols-outlined text-[18px]">delete</span>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        const startIdx = (currentPage - 1) * pageSize + 1;
+        const endIdx = Math.min(startIdx + pageSize - 1, totalCount);
+        document.getElementById("results-count-text").innerHTML = `Hiển thị <span class="font-medium text-on-surface">${startIdx}-${endIdx}</span> trên <span class="font-medium text-on-surface">${totalCount}</span> kết quả`;
+    }
+
+    function renderPagination() {
+        const container = document.getElementById("pagination-container");
+        container.innerHTML = "";
+
+        const totalPages = Math.ceil(totalCount / pageSize);
+        if (totalPages <= 1) return;
+
+        // Previous button
+        const btnPrev = document.createElement("button");
+        btnPrev.className = "p-1 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface disabled:opacity-50 transition-colors";
+        btnPrev.disabled = currentPage === 1;
+        btnPrev.innerHTML = `<span class="material-symbols-outlined text-[20px]">chevron_left</span>`;
+        btnPrev.onclick = () => navigateToPage(currentPage - 1);
+        container.appendChild(btnPrev);
+
+        for (let i = 1; i <= totalPages; i++) {
+            const btnPage = document.createElement("button");
+            if (i === currentPage) {
+                btnPage.className = "w-8 h-8 rounded bg-primary text-on-primary font-body-sm font-semibold flex items-center justify-center";
+            } else {
+                btnPage.className = "w-8 h-8 rounded text-on-surface hover:bg-surface-variant font-body-sm transition-colors flex items-center justify-center";
+            }
+            btnPage.innerText = i;
+            btnPage.onclick = () => navigateToPage(i);
+            container.appendChild(btnPage);
+        }
+
+        // Next button
+        const btnNext = document.createElement("button");
+        btnNext.className = "p-1 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface disabled:opacity-50 transition-colors";
+        btnNext.disabled = currentPage === totalPages;
+        btnNext.innerHTML = `<span class="material-symbols-outlined text-[20px]">chevron_right</span>`;
+        btnNext.onclick = () => navigateToPage(currentPage + 1);
+        container.appendChild(btnNext);
+    }
+
+    function navigateToPage(page) {
+        currentPage = page;
+        const search = document.getElementById("search-input").value.trim();
+        window.location.href = `/Unit?search=${encodeURIComponent(search)}&page=${page}&pageSize=${pageSize}`;
+    }
+
+    function debounceSearch() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            const search = document.getElementById("search-input").value.trim();
+            window.location.href = `/Unit?search=${encodeURIComponent(search)}&page=1&pageSize=${pageSize}`;
+        }, 600);
+    }
+
+    // Modal Control
+    function openCreateModal() {
+        document.getElementById("modalTitle").innerText = "Thêm đơn vị mới";
+        document.getElementById("unitForm").reset();
+        document.getElementById("unitId").value = "";
+        
+        const modal = document.getElementById("unitModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => modal.firstElementChild.classList.remove("scale-95"), 50);
+    }
+
+    function openEditModal(unitId) {
+        const unit = units.find(u => u.unitID === unitId);
+        if (!unit) return;
+        document.getElementById("modalTitle").innerText = "Cập nhật đơn vị tính";
+        document.getElementById("unitId").value = unit.unitID;
+        document.getElementById("unitName").value = unit.unitName;
+        document.getElementById("symbol").value = unit.symbol;
+
+        const modal = document.getElementById("unitModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => modal.firstElementChild.classList.remove("scale-95"), 50);
+    }
+
+    function closeModal() {
+        const modal = document.getElementById("unitModal");
+        modal.firstElementChild.classList.add("scale-95");
+        setTimeout(() => {
+            modal.classList.remove("flex");
+            modal.classList.add("hidden");
+        }, 150);
+    }
+
+    async function handleFormSubmit(e) {
+        e.preventDefault();
+        const id = document.getElementById("unitId").value;
+        const unitName = document.getElementById("unitName").value.trim();
+        const symbol = document.getElementById("symbol").value.trim().toUpperCase();
+
+        const payload = { unitName, symbol };
+        const isUpdate = !!id;
+        const url = isUpdate ? `/Unit?handler=Update&id=${id}` : `/Unit?handler=Create`;
+
+        try {
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "RequestVerificationToken": getVerificationToken()
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                Swal.fire({
+                    title: "Thành công!",
+                    text: isUpdate ? "Cập nhật đơn vị tính thành công." : "Thêm mới đơn vị tính thành công.",
+                    icon: "success",
+                    confirmButtonText: "Đóng"
+                }).then(() => {
+                    closeModal();
+                    window.location.reload();
+                });
+            } else {
+                const errorData = await response.json();
+                let errMsg = "Có lỗi xảy ra khi lưu đơn vị tính.";
+                if (errorData.errors && Array.isArray(errorData.errors)) {
+                    errMsg = errorData.errors.map(err => err.message).join("<br/>");
+                } else if (errorData.message) {
+                    errMsg = errorData.message;
+                }
+                
+                Swal.fire({
+                    title: "Thất bại!",
+                    html: errMsg,
+                    icon: "error",
+                    confirmButtonText: "Đóng"
+                });
+            }
+        } catch (err) {
+            Swal.fire("Lỗi!", "Không thể kết nối với máy chủ.", "error");
+        }
+    }
+
+    function confirmDelete(id, name) {
+        Swal.fire({
+            title: "Xác nhận xóa?",
+            text: `Bạn có chắc chắn muốn xóa đơn vị tính "${name}"? Thao tác này không thể hoàn tác!`,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#ba1a1a",
+            cancelButtonColor: "#8e706e",
+            confirmButtonText: "Xóa ngay",
+            cancelButtonText: "Hủy bỏ"
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(`/Unit?handler=Delete&id=${id}`, {
+                        method: "POST",
+                        headers: {
+                            "RequestVerificationToken": getVerificationToken()
+                        }
+                    });
+
+                    if (response.ok) {
+                        Swal.fire("Đã xóa!", "Xóa đơn vị tính thành công.", "success").then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        const errorData = await response.json();
+                        Swal.fire("Không thể xóa!", errorData.message || "Có lỗi xảy ra khi xóa đơn vị.", "error");
+                    }
+                } catch (err) {
+                    Swal.fire("Lỗi!", "Không thể kết nối với máy chủ.", "error");
+                }
+            }
+        });
+    }
+</script>

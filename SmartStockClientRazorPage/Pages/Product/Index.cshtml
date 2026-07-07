@@ -1,0 +1,355 @@
+@page
+@model SmartStockClientRazorPage.Pages.Product.IndexModel
+@{
+    Layout = "_Layout";
+    ViewData["ActivePage"] = "Product";
+    ViewData["Title"] = "Danh sách sản phẩm";
+}
+
+@Html.AntiForgeryToken()
+
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-stack-lg animate-fade-in">
+    <div>
+        <h2 class="font-headline-lg text-headline-lg text-on-background flex items-center gap-3">
+            Sản phẩm
+            <span class="bg-surface-container-highest text-primary px-2 py-1 rounded text-sm font-label-md" id="product-count-badge">0 mục</span>
+        </h2>
+        <p class="font-body-sm text-body-sm text-secondary mt-1">Quản lý danh mục hàng hóa trong kho</p>
+    </div>
+    <button onclick="window.location.href='/Product/Create'" class="bg-primary text-on-primary px-4 py-2 rounded flex items-center gap-2 font-label-lg text-label-lg hover:bg-surface-tint transition-all shadow-sm active:scale-95 duration-150">
+        <span class="material-symbols-outlined">add</span>
+        Thêm mới
+    </button>
+</div>
+
+<!-- Filters Section -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-4 mb-gutter flex flex-col lg:flex-row gap-4">
+    <div class="flex-1 relative">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary">search</span>
+        <input id="search-input" oninput="debounceSearch()" class="w-full pl-10 pr-4 py-2 border border-outline-variant rounded focus:border-primary focus:ring-1 focus:ring-primary outline-none font-body-md text-body-md bg-surface" placeholder="Tìm theo Tên sản phẩm, SKU, mã vạch..." type="text" value="@Request.Query["search"]">
+    </div>
+    <div class="flex flex-wrap gap-4">
+        <select id="category-select" onchange="applyFilters()" class="border border-outline-variant rounded px-3 py-2 bg-surface font-body-md text-body-md focus:border-primary outline-none min-w-[150px]">
+            <option value="">Tất cả Danh mục</option>
+        </select>
+        <select id="brand-select" onchange="applyFilters()" class="border border-outline-variant rounded px-3 py-2 bg-surface font-body-md text-body-md focus:border-primary outline-none min-w-[150px]">
+            <option value="">Tất cả Thương hiệu</option>
+        </select>
+        <select id="tracking-select" onchange="applyFilters()" class="border border-outline-variant rounded px-3 py-2 bg-surface font-body-md text-body-md focus:border-primary outline-none min-w-[180px]">
+            <option value="">Tất cả Theo dõi</option>
+            <option value="NONE">NONE (Số lượng thường)</option>
+            <option value="BATCH">BATCH (Theo số lô)</option>
+            <option value="SERIAL">SERIAL (Theo số Serial)</option>
+            <option value="BATCH_AND_SERIAL">BATCH_AND_SERIAL (Lô &amp; Serial)</option>
+        </select>
+        @if (Request.Query.Keys.Count > 0)
+        {
+            <a href="/Product" class="border border-outline-variant text-on-surface px-4 py-2 rounded hover:bg-surface-container-low transition-colors text-center text-sm flex items-center justify-center">
+                Xóa bộ lọc
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Data Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[900px]">
+            <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">HÌNH ẢNH</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">TÊN SẢN PHẨM</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">DANH MỤC</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">THƯƠNG HIỆU</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">ĐVT CƠ BẢN</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">PHƯƠNG THỨC THEO DÕI</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant text-center">TRẠNG THÁI</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant text-center w-32">HÀNH ĐỘNG</th>
+                </tr>
+            </thead>
+            <tbody id="products-tbody" class="font-body-md text-body-md divide-y divide-outline-variant">
+                <!-- Rendered dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="p-4 border-t border-outline-variant flex items-center justify-between bg-surface-container-lowest">
+        <span id="results-count-text" class="font-body-sm text-body-sm text-secondary">Hiển thị 0 - 0 của 0</span>
+        <div id="pagination-container" class="flex items-center gap-1"></div>
+    </div>
+</div>
+
+<script>
+    let products = @Html.Raw(Model.ProductsJson);
+    let categories = @Html.Raw(Model.CategoriesJson);
+    let brands = @Html.Raw(Model.BrandsJson);
+    let totalCount = @Model.TotalCount;
+    let searchTimeout = null;
+
+    let currentPage = parseInt("@Request.Query["page"]") || 1;
+    const pageSize = parseInt("@Request.Query["pageSize"]") || 10;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        populateDropdowns();
+        renderTable();
+        renderPagination();
+        
+        document.getElementById("product-count-badge").innerText = `${totalCount} mục`;
+    });
+
+    function getVerificationToken() {
+        return document.querySelector('input[name="__RequestVerificationToken"]').value;
+    }
+
+    function populateDropdowns() {
+        const catSelect = document.getElementById("category-select");
+        const brandSelect = document.getElementById("brand-select");
+
+        // Categories
+        categories.forEach(cat => {
+            const opt = document.createElement("option");
+            opt.value = cat.categoryID;
+            opt.text = cat.categoryName;
+            if ("@Request.Query["categoryId"]" == cat.categoryID) {
+                opt.selected = true;
+            }
+            catSelect.add(opt);
+        });
+
+        // Brands
+        brands.forEach(br => {
+            const opt = document.createElement("option");
+            opt.value = br.brandID;
+            opt.text = br.brandName;
+            if ("@Request.Query["brandId"]" == br.brandID) {
+                opt.selected = true;
+            }
+            brandSelect.add(opt);
+        });
+
+        // Tracking
+        const trackingSelect = document.getElementById("tracking-select");
+        const urlTracking = "@Request.Query["trackingMethod"]";
+        if (urlTracking) {
+            trackingSelect.value = urlTracking;
+        }
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById("products-tbody");
+        tbody.innerHTML = "";
+
+        if (products.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="p-8 text-center text-secondary font-body-sm">
+                        Không tìm thấy sản phẩm nào phù hợp với bộ lọc.
+                    </td>
+                </tr>
+            `;
+            document.getElementById("results-count-text").innerText = "Hiển thị 0 của 0";
+            return;
+        }
+
+        products.forEach(p => {
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-surface-container-lowest/50 transition-colors cursor-pointer";
+            tr.onclick = () => window.location.href = `/Product/Details/${p.productID}`;
+
+            let imgUrl = p.imageUrl || "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=120";
+            let statusText = p.status === 1 ? "Đang kinh doanh" : "Ngừng kinh doanh";
+            let statusClass = p.status === 1 
+                ? "bg-green-100 text-green-800 border-green-200" 
+                : "bg-red-100 text-red-800 border-red-200";
+
+            let trackingBadge = "";
+            if (p.trackingMethod === 0 || p.trackingMethod === "NONE") {
+                trackingBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">NONE</span>';
+            } else if (p.trackingMethod === 1 || p.trackingMethod === "BATCH") {
+                trackingBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-800">BATCH</span>';
+            } else if (p.trackingMethod === 2 || p.trackingMethod === "SERIAL") {
+                trackingBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">SERIAL</span>';
+            } else if (p.trackingMethod === 3 || p.trackingMethod === "BATCH_AND_SERIAL") {
+                trackingBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">LÔ &amp; SERIAL</span>';
+            }
+
+            tr.innerHTML = `
+                <td class="p-3 text-center" onclick="event.stopPropagation();">
+                    <div class="w-12 h-12 rounded border border-outline-variant/30 overflow-hidden flex items-center justify-center bg-surface-container-low mx-auto">
+                        <img src="${imgUrl}" alt="${p.productName}" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=120'">
+                    </div>
+                </td>
+                <td class="p-3">
+                    <div class="font-semibold text-on-surface text-base">${p.productName}</div>
+                    <div class="text-xs text-on-surface-variant font-data-label mt-0.5">ID: #${p.productID}</div>
+                </td>
+                <td class="p-3 text-secondary font-medium">${p.categoryName}</td>
+                <td class="p-3 text-secondary font-medium">${p.brandName}</td>
+                <td class="p-3 font-data-label text-data-label">${p.baseUnitName} (${p.baseUnitSymbol})</td>
+                <td class="p-3 font-medium">${trackingBadge}</td>
+                <td class="p-3 text-center" onclick="event.stopPropagation();">
+                    <button onclick="toggleStatus(${p.productID}, ${p.status})" class="px-3 py-1 rounded-full border text-xs font-semibold hover:opacity-85 ${statusClass}">
+                        ${statusText}
+                    </button>
+                </td>
+                <td class="p-3 text-center" onclick="event.stopPropagation();">
+                    <div class="flex items-center justify-center gap-1">
+                        <a href="/Product/Details/${p.productID}" class="text-on-surface-variant hover:text-primary transition-colors p-1.5 rounded-full hover:bg-surface-container" title="Chi tiết">
+                            <span class="material-symbols-outlined text-[18px]">visibility</span>
+                        </a>
+                        <a href="/Product/Edit/${p.productID}" class="text-on-surface-variant hover:text-primary transition-colors p-1.5 rounded-full hover:bg-surface-container" title="Sửa">
+                            <span class="material-symbols-outlined text-[18px]">edit</span>
+                        </a>
+                        <button onclick="confirmDelete(${p.productID}, '${p.productName}')" class="text-on-surface-variant hover:text-error transition-colors p-1.5 rounded-full hover:bg-surface-container" title="Xóa">
+                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                        </button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        const startIdx = (currentPage - 1) * pageSize + 1;
+        const endIdx = Math.min(startIdx + pageSize - 1, totalCount);
+        document.getElementById("results-count-text").innerText = `Hiển thị ${startIdx} - ${endIdx} của ${totalCount}`;
+    }
+
+    function renderPagination() {
+        const container = document.getElementById("pagination-container");
+        container.innerHTML = "";
+
+        const totalPages = Math.ceil(totalCount / pageSize);
+        if (totalPages <= 1) return;
+
+        const btnPrev = document.createElement("button");
+        btnPrev.className = "p-1 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface disabled:opacity-50 transition-colors";
+        btnPrev.disabled = currentPage === 1;
+        btnPrev.innerHTML = `<span class="material-symbols-outlined text-[20px]">chevron_left</span>`;
+        btnPrev.onclick = () => navigateToPage(currentPage - 1);
+        container.appendChild(btnPrev);
+
+        for (let i = 1; i <= totalPages; i++) {
+            const btnPage = document.createElement("button");
+            if (i === currentPage) {
+                btnPage.className = "w-8 h-8 rounded bg-primary text-on-primary font-body-sm font-semibold flex items-center justify-center";
+            } else {
+                btnPage.className = "w-8 h-8 rounded text-on-surface hover:bg-surface-variant font-body-sm transition-colors flex items-center justify-center";
+            }
+            btnPage.innerText = i;
+            btnPage.onclick = () => navigateToPage(i);
+            container.appendChild(btnPage);
+        }
+
+        const btnNext = document.createElement("button");
+        btnNext.className = "p-1 rounded text-on-surface-variant hover:bg-surface-variant hover:text-on-surface disabled:opacity-50 transition-colors";
+        btnNext.disabled = currentPage === totalPages;
+        btnNext.innerHTML = `<span class="material-symbols-outlined text-[20px]">chevron_right</span>`;
+        btnNext.onclick = () => navigateToPage(currentPage + 1);
+        container.appendChild(btnNext);
+    }
+
+    function navigateToPage(page) {
+        currentPage = page;
+        applyFilters(page);
+    }
+
+    function debounceSearch() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            applyFilters(1);
+        }, 600);
+    }
+
+    function applyFilters(page = 1) {
+        const search = document.getElementById("search-input").value.trim();
+        const cat = document.getElementById("category-select").value;
+        const brand = document.getElementById("brand-select").value;
+        const tracking = document.getElementById("tracking-select").value;
+
+        let query = `/Product?page=${page}&pageSize=${pageSize}`;
+        if (search) query += `&search=${encodeURIComponent(search)}`;
+        if (cat) query += `&categoryId=${cat}`;
+        if (brand) query += `&brandId=${brand}`;
+        if (tracking) query += `&trackingMethod=${tracking}`;
+
+        window.location.href = query;
+    }
+
+    async function toggleStatus(id, currentStatus) {
+        const newStatus = currentStatus === 1 ? 2 : 1;
+        const title = newStatus === 1 ? "Kích hoạt lại?" : "Ngừng kinh doanh?";
+        const confirmText = newStatus === 1 
+            ? "Mở lại kinh doanh cho mặt hàng này?" 
+            : "Chuyển sang trạng thái ngừng kinh doanh?";
+
+        Swal.fire({
+            title: title,
+            text: confirmText,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#8e706e",
+            confirmButtonText: "Đồng ý",
+            cancelButtonText: "Hủy bỏ"
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(`/Product?handler=ChangeStatus&id=${id}&status=${newStatus}`, {
+                        method: "POST",
+                        headers: {
+                            "RequestVerificationToken": getVerificationToken()
+                        }
+                    });
+
+                    if (response.ok) {
+                        Swal.fire("Thành công", "Đã cập nhật trạng thái sản phẩm.", "success").then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        const error = await response.json();
+                        Swal.fire("Thất bại", error.message || "Không thể cập nhật trạng thái.", "error");
+                    }
+                } catch (e) {
+                    Swal.fire("Lỗi", "Không thể kết nối máy chủ", "error");
+                }
+            }
+        });
+    }
+
+    function confirmDelete(id, name) {
+        Swal.fire({
+            title: "Xác nhận xóa?",
+            text: `Bạn có chắc chắn muốn xóa sản phẩm "${name}"? Mọi biến thể không có giao dịch tồn kho của sản phẩm này cũng sẽ bị xóa. Thao tác không thể hoàn tác!`,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#ba1a1a",
+            cancelButtonColor: "#8e706e",
+            confirmButtonText: "Xóa ngay",
+            cancelButtonText: "Hủy bỏ"
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(`/Product?handler=Delete&id=${id}`, {
+                        method: "POST",
+                        headers: {
+                            "RequestVerificationToken": getVerificationToken()
+                        }
+                    });
+
+                    if (response.ok) {
+                        Swal.fire("Đã xóa!", "Xóa sản phẩm thành công.", "success").then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        const error = await response.json();
+                        Swal.fire("Không thể xóa!", error.message || "Có lỗi xảy ra khi xóa sản phẩm. Có thể sản phẩm này đã phát sinh giao dịch tồn kho.", "error");
+                    }
+                } catch (err) {
+                    Swal.fire("Lỗi!", "Không thể kết nối với máy chủ.", "error");
+                }
+            }
+        });
+    }
+</script>

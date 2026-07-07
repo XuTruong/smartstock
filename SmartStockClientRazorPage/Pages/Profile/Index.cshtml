@@ -1,0 +1,328 @@
+@page
+@model SmartStockClientRazorPage.Pages.Profile.IndexModel
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Profile"; ViewData["Title"] = "Hồ sơ người dùng"; }
+
+@Html.AntiForgeryToken()
+
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fade-in mb-6">
+    <div>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface">Hồ sơ người dùng</h2>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Quản lý thông tin cá nhân và thiết lập tài khoản.</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 gap-6 w-full max-w-7xl">
+    <!-- Section 1: Thông tin cá nhân -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 md:p-8">
+        <h3 class="font-title-md text-title-md text-on-surface mb-6 border-b border-outline-variant pb-4">Thông tin cá nhân</h3>
+        <div class="flex flex-col md:flex-row gap-8">
+            <!-- Avatar Section -->
+            <div class="flex flex-col items-center gap-4">
+                <input type="file" id="avatarUpload" accept="image/*" class="hidden" />
+                <div class="w-32 h-32 rounded-full bg-surface-container-high border-4 border-surface flex items-center justify-center overflow-hidden relative group" onclick="document.getElementById('avatarUpload').click()">
+                    <img id="avatarPreview" alt="Avatar" class="w-full h-full object-cover" src="https://ui-avatars.com/api/?name=User&background=random">
+                    <div class="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                        <span class="material-symbols-outlined text-white">photo_camera</span>
+                    </div>
+                </div>
+                <button type="button" class="border border-primary text-primary hover:bg-primary/5 transition-colors px-4 py-2 rounded font-button-text text-button-text" onclick="document.getElementById('avatarUpload').click()">
+                    Tải ảnh mới
+                </button>
+            </div>
+            
+            <!-- Form Fields -->
+            <form id="updateProfileForm" class="flex-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-on-surface-variant">HỌ VÀ TÊN</label>
+                        <input id="profileFullName" name="fullName" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full" type="text" required>
+                        <span id="err-fullName" class="text-sm text-error mt-1 hidden text-red-500"></span>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-on-surface-variant">EMAIL</label>
+                        <input id="profileEmail" class="bg-surface-container-low border border-outline-variant/50 rounded px-3 py-2 font-body-sm text-body-sm text-on-surface-variant cursor-not-allowed" disabled type="email">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-on-surface-variant">SỐ ĐIỆN THOẠI</label>
+                        <input id="profilePhone" name="phone" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full" type="tel">
+                        <span id="err-phone" class="text-sm text-error mt-1 hidden text-red-500"></span>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-on-surface-variant">CHỨC VỤ</label>
+                        <input id="profileRole" class="bg-surface-container-low border border-outline-variant/50 rounded px-3 py-2 font-body-sm text-body-sm text-on-surface-variant cursor-not-allowed" disabled type="text">
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-end">
+                    <button type="submit" class="bg-primary-container text-on-primary-container hover:bg-primary-container/90 transition-colors px-6 py-2 rounded font-button-text text-button-text shadow-sm">
+                        Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Section 2: Đổi mật khẩu -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 md:p-8">
+        <h3 class="font-title-md text-title-md text-on-surface mb-6 border-b border-outline-variant pb-4">Đổi mật khẩu</h3>
+        <form id="changePasswordForm">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="flex flex-col gap-1 md:col-span-2">
+                    <label class="font-data-label text-data-label text-on-surface-variant">MẬT KHẨU HIỆN TẠI</label>
+                    <input id="oldPassword" name="oldPassword" class="w-full md:w-1/2 bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container" placeholder="Nhập mật khẩu hiện tại" type="password" required>
+                    <span id="err-oldPassword" class="text-sm text-error mt-1 hidden text-red-500"></span>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-on-surface-variant">MẬT KHẨU MỚI</label>
+                    <input id="newPassword" name="newPassword" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full" placeholder="Nhập mật khẩu mới" type="password" required>
+                    <span id="err-newPassword" class="text-sm text-error mt-1 hidden text-red-500"></span>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-on-surface-variant">XÁC NHẬN MẬT KHẨU</label>
+                    <input id="confirmPassword" name="confirmPassword" class="bg-surface border border-outline-variant rounded px-3 py-2 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary-container w-full" placeholder="Xác nhận mật khẩu mới" type="password" required minlength="8">
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button type="submit" class="border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors px-6 py-2 rounded font-button-text text-button-text shadow-sm">
+                    Cập nhật mật khẩu
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+            return null;
+        }
+
+        const API_URL = 'https://localhost:7207/api/auth';
+        const token = getCookie('jwt_token');
+
+        // Load Profile Data
+        async function loadProfile() {
+            try {
+                const response = await fetch(`${API_URL}/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const res = await response.json();
+                    const user = res.data;
+                    document.getElementById('profileFullName').value = user.fullName || '';
+                    document.getElementById('profileEmail').value = user.email || '';
+                    document.getElementById('profilePhone').value = user.phone || '';
+                    document.getElementById('profileRole').value = user.roleName || '';
+                    
+                    const avatarImg = document.getElementById('avatarPreview');
+                    if (user.avatarUrl) {
+                        avatarImg.src = user.avatarUrl;
+                        currentAvatarUrl = user.avatarUrl;
+                    } else {
+                        avatarImg.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=random`;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('[id^="err-"]').forEach(el => {
+                el.innerText = '';
+                el.classList.add('hidden');
+            });
+        }
+
+        function displayErrors(errors) {
+            if (!errors) return;
+            // Handle dictionary format
+            if (typeof errors === 'object' && !Array.isArray(errors)) {
+                for (const key in errors) {
+                    const camelKey = key.charAt(0).toLowerCase() + key.slice(1);
+                    const el = document.getElementById(`err-${camelKey}`);
+                    if (el) {
+                        el.innerText = Array.isArray(errors[key]) ? errors[key][0] : errors[key];
+                        el.classList.remove('hidden');
+                    }
+                }
+            }
+            // Handle array format [{field, message}]
+            else if (Array.isArray(errors)) {
+                errors.forEach(err => {
+                    if (err.field) {
+                        const camelKey = err.field.charAt(0).toLowerCase() + err.field.slice(1);
+                        const el = document.getElementById(`err-${camelKey}`);
+                        if (el) {
+                            el.innerText = err.message;
+                            el.classList.remove('hidden');
+                        }
+                    }
+                });
+            }
+        }
+
+        let currentAvatarUrl = null;
+
+        // Handle Avatar Upload to Cloudinary
+        document.getElementById('avatarUpload').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const uploadRes = await fetch('?handler=UploadImage', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value }
+                });
+                
+                if (uploadRes.ok) {
+                    const text = await uploadRes.text();
+                    try {
+                        const result = JSON.parse(text);
+                        currentAvatarUrl = result.url;
+                        document.getElementById('avatarPreview').src = currentAvatarUrl;
+                    } catch (parseError) {
+                        console.error('Parse error:', parseError, text);
+                        Swal.fire('Lỗi', 'Lỗi phân tích dữ liệu: ' + text.substring(0, 50), 'error');
+                    }
+                } else {
+                    const errText = await uploadRes.text();
+                    console.error('Server error:', uploadRes.status, errText);
+                    Swal.fire('Lỗi', 'Không thể tải ảnh lên! (' + uploadRes.status + ')', 'error');
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                Swal.fire('Lỗi', 'Đã xảy ra lỗi kết nối: ' + error.message, 'error');
+            }
+        });
+
+        // Update Profile
+        document.getElementById('updateProfileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearErrors();
+            const fullName = document.getElementById('profileFullName').value;
+            const phone = document.getElementById('profilePhone').value;
+
+            try {
+                const response = await fetch(`${API_URL}/profile`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ fullName, phone, avatarUrl: currentAvatarUrl })
+                });
+                
+                const res = await response.json();
+                if (response.ok) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Thành công!',
+                        text: 'Cập nhật hồ sơ thành công!',
+                        confirmButtonText: 'Đóng'
+                    });
+                    loadProfile();
+                } else {
+                    if (res.errors && typeof res.errors === 'string') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi',
+                            text: res.errors,
+                            confirmButtonText: 'Đóng'
+                        });
+                    } else if (res.errors) {
+                        displayErrors(res.errors);
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi',
+                            text: res.message || 'Không thể cập nhật hồ sơ.',
+                            confirmButtonText: 'Đóng'
+                        });
+                    }
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi',
+                    text: 'Lỗi kết nối server.',
+                    confirmButtonText: 'Đóng'
+                });
+            }
+        });
+
+        // Change Password
+        document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearErrors();
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                const el = document.getElementById('err-newPassword');
+                el.innerText = 'Mật khẩu xác nhận không khớp!';
+                el.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/change-password`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ oldPassword, newPassword })
+                });
+                
+                const res = await response.json();
+                if (response.ok) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Thành công!',
+                        text: 'Đổi mật khẩu thành công! Vui lòng đăng nhập lại.',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        document.getElementById('changePasswordForm').reset();
+                        window.location.href = '/Auth/Logout';
+                    });
+                } else {
+                    if (res.errors && typeof res.errors === 'string') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi',
+                            text: res.errors,
+                            confirmButtonText: 'Đóng'
+                        });
+                    } else if (res.errors) {
+                        displayErrors(res.errors);
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi',
+                            text: res.message || 'Không thể đổi mật khẩu.',
+                            confirmButtonText: 'Đóng'
+                        });
+                    }
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi',
+                    text: 'Lỗi kết nối server.',
+                    confirmButtonText: 'Đóng'
+                });
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', loadProfile);
+    </script>
+}

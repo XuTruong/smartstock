@@ -1,0 +1,15 @@
+﻿using Repositories.Stock.Interfaces;
+using System.Collections.Generic;
+using Repositories.Base.Interfaces;
+using Repositories.Base.Implements;
+using DataAccessLayer.Stock;
+using BusinessObjects.Stock;
+
+namespace Repositories.Stock.Implements
+{
+    public class BatchRepository : GenericRepository<Batch>, IBatchRepository
+    {
+        // Inherits GetAll, GetById, Add, Update, Delete which call GenericDAO<T>.Instance
+        // To use specific DAO methods, you can call BatchDAO.Instance
+    }
+}

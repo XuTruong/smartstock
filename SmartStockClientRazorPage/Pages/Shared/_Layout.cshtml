@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Smart Stock</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class", 
+            theme: {
+                extend: {
+                    colors: {
+                        tertiary: "#00685a", 
+                        "inverse-primary": "#ffb3ae", 
+                        "on-error-container": "#93000a", 
+                        "surface-variant": "#f7dcda", 
+                        background: "#fff8f7", 
+                        "on-primary": "#ffffff", 
+                        "surface-container-lowest": "#ffffff", 
+                        primary: "#b0232a", 
+                        "secondary-fixed-dim": "#ffb3ae", 
+                        "on-secondary-container": "#772d2b", 
+                        "tertiary-fixed-dim": "#67d9c4", 
+                        "surface-container-high": "#fde2e0", 
+                        "outline-variant": "#e2bebc", 
+                        "surface-dim": "#eed4d2", 
+                        "tertiary-fixed": "#85f6e0", 
+                        "surface-container-highest": "#f7dcda", 
+                        "primary-fixed": "#ffdad7", 
+                        "on-primary-fixed": "#410005", 
+                        "on-secondary": "#ffffff", 
+                        "surface-tint": "#b4262c", 
+                        "secondary-fixed": "#ffdad7", 
+                        "error-container": "#ffdad6", 
+                        "inverse-surface": "#3d2c2b", 
+                        "on-surface-variant": "#5a403f", 
+                        "surface-bright": "#fff8f7", 
+                        "inverse-on-surface": "#ffedeb", 
+                        "primary-fixed-dim": "#ffb3ae", 
+                        "tertiary-container": "#008373", 
+                        "on-tertiary-fixed-variant": "#005045", 
+                        "primary-container": "#d33d3f", 
+                        "on-secondary-fixed": "#3f0306", 
+                        outline: "#8e706e", 
+                        "on-tertiary-container": "#f4fffb", 
+                        secondary: "#974542", 
+                        "on-tertiary-fixed": "#00201b", 
+                        "on-background": "#261817", 
+                        "surface-container-low": "#fff0ef", 
+                        "on-primary-container": "#fffbff", 
+                        "surface-container": "#ffe9e7", 
+                        "secondary-container": "#fe9791", 
+                        error: "#ba1a1a", 
+                        surface: "#fff8f7", 
+                        "on-tertiary": "#ffffff", 
+                        "on-error": "#ffffff", 
+                        "on-secondary-fixed-variant": "#792e2c", 
+                        "on-primary-fixed-variant": "#910618", 
+                        "on-surface": "#261817"
+                    }, 
+                    borderRadius: {DEFAULT: "0.125rem", lg: "0.25rem", xl: "0.5rem", full: "0.75rem"}, 
+                    spacing: {unit: "4px", "container-padding": "24px", gutter: "16px", "stack-sm": "8px", "stack-lg": "32px", "stack-md": "16px"}, 
+                    fontFamily: {
+                        "display-lg": ["Inter"], "body-sm": ["Inter"], "body-lg": ["Inter"], "label-sm": ["Inter"], "label-md": ["Inter"], "label-lg": ["Inter"], "headline-md": ["Inter"], "body-md": ["Inter"], "headline-sm": ["Inter"], "title-lg": ["Inter"], "headline-lg": ["Inter"], headline: ["Inter"], display: ["Inter"], body: ["Inter"], label: ["Inter"]
+                    }, 
+                    fontSize: {
+                        "display-lg": ["40px", {lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "700"}], 
+                        "body-sm": ["13px", {lineHeight: "18px", fontWeight: "400"}], 
+                        "body-lg": ["15px", {lineHeight: "22px", fontWeight: "400"}], 
+                        "label-sm": ["11px", {lineHeight: "16px", fontWeight: "500"}], 
+                        "label-md": ["12px", {lineHeight: "16px", fontWeight: "500"}], 
+                        "label-lg": ["13px", {lineHeight: "18px", letterSpacing: "0.05em", fontWeight: "600"}], 
+                        "headline-md": ["20px", {lineHeight: "28px", fontWeight: "600"}], 
+                        "body-md": ["13px", {lineHeight: "18px", fontWeight: "400"}], 
+                        "headline-sm": ["18px", {lineHeight: "24px", fontWeight: "600"}], 
+                        "title-lg": ["16px", {lineHeight: "22px", fontWeight: "600"}], 
+                        "headline-lg": ["26px", {lineHeight: "34px", letterSpacing: "-0.01em", fontWeight: "600"}]
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .swal2-popup { font-family: 'Inter', sans-serif !important; }
+    </style>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="text-on-surface h-screen flex overflow-hidden bg-surface-container-lowest">
+    <!-- SideNavBar -->
+    <aside class="w-56 h-screen fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col p-stack-md gap-stack-sm z-50 hidden md:flex">
+        <div class="mb-stack-lg flex items-center gap-stack-sm px-stack-sm">
+            <div class="w-8 h-8 bg-primary rounded flex items-center justify-center text-on-primary font-bold">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">inventory</span>
+            </div>
+            <div>
+                <h1 class="font-headline-md text-headline-md font-black text-primary">Smart Stock</h1>
+                <p class="font-label-sm text-label-sm text-secondary">WMS v1.0</p>
+            </div>
+        </div>
+        <button onclick="window.location.href='/Procurement/Create'" class="w-full bg-primary-container text-on-primary-container font-label-lg text-label-lg py-2 text-sm rounded-lg flex items-center justify-center gap-2 mb-stack-md hover:opacity-90 active:scale-95 duration-150">
+            <span class="material-symbols-outlined">add</span>
+            Nhập kho mới
+        </button>
+        <nav class="flex-1 flex flex-col gap-1 overflow-y-auto pr-1">
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "Home" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/Home/AdminDashboard">
+                <span class="material-symbols-outlined">dashboard</span>
+                Tổng quan
+            </a>
+
+            <!-- Group: Xuất, Nhập, Kiểm -->
+            <div class="mt-4 mb-1 px-3">
+                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Nghiệp vụ kho</p>
+            </div>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "Procurement" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/Procurement">
+                <span class="material-symbols-outlined">input</span>
+                Nhập kho
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "Issue" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/Issue">
+                <span class="material-symbols-outlined">output</span>
+                Xuất kho
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "Inventory" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/Inventory">
+                <span class="material-symbols-outlined">warehouse</span>
+                Kiểm kho
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "StockAdjustment" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/StockAdjustment">
+                <span class="material-symbols-outlined">tune</span>
+                Điều chỉnh kho
+            </a>
+
+            <!-- Group: Quản lý -->
+            <div class="mt-4 mb-1 px-3 border-t border-outline-variant/50 pt-4">
+                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Quản lý</p>
+            </div>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "Product" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/Product">
+                <span class="material-symbols-outlined">inventory_2</span>
+                Sản phẩm
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "Category" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/Category">
+                <span class="material-symbols-outlined">category</span>
+                Danh mục
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "Brand" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/Brand">
+                <span class="material-symbols-outlined">sell</span>
+                Thương hiệu
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "Supplier" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/Supplier">
+                <span class="material-symbols-outlined">corporate_fare</span>
+                Nhà cung cấp
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "Unit" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/Unit">
+                <span class="material-symbols-outlined">square_foot</span>
+                Đơn vị tính
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "StorageLocation" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/StorageLocations">
+                <span class="material-symbols-outlined">pin_drop</span>
+                Vị trí lưu trữ
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "BatchSerial" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/BatchSerial">
+                <span class="material-symbols-outlined">barcode</span>
+                Lô & Serial
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "StockMovement" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/StockMovement">
+                <span class="material-symbols-outlined">history</span>
+                Lịch sử di chuyển
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "Report" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="#">
+                <span class="material-symbols-outlined">assessment</span>
+                Báo cáo
+            </a>
+
+            <!-- Group: Người dùng -->
+            <div class="mt-4 mb-1 px-3 border-t border-outline-variant/50 pt-4">
+                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Hệ thống</p>
+            </div>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "User" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/User">
+                <span class="material-symbols-outlined">manage_accounts</span>
+                Người dùng
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 duration-150 @(ViewData["ActivePage"]?.ToString() == "Profile" ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container-high")" href="/Profile">
+                <span class="material-symbols-outlined">person</span>
+                Hồ sơ
+            </a>
+        </nav>
+        <div class="mt-auto">
+            <a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high transition-all active:scale-95 duration-150" href="/Auth/Logout">
+                <span class="material-symbols-outlined">logout</span>
+                Đăng xuất
+            </a>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="flex-1 ml-0 md:ml-56 flex flex-col h-screen overflow-hidden">
+        <partial name="_Header" />
+        
+        <!-- Canvas -->
+        <div class="flex-1 overflow-auto p-container-padding">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- Hiển thị thông báo bằng SweetAlert2 -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var successMessage = '@Html.Raw(TempData["SuccessMessage"])';
+            var errorMessage = '@Html.Raw(TempData["ErrorMessage"])';
+            
+            if (successMessage && successMessage !== '') {
+                Swal.fire({
+                    title: 'Thành công!',
+                    text: successMessage,
+                    icon: 'success',
+                    confirmButtonText: 'Đóng'
+                });
+            }
+            
+            if (errorMessage && errorMessage !== '') {
+                Swal.fire({
+                    title: 'Lỗi!',
+                    text: errorMessage,
+                    icon: 'error',
+                    confirmButtonText: 'Đóng'
+                });
+            }
+        });
+
+        // Global User identity variables from ASP.NET Claims
+        const CURRENT_USER_ID = parseInt("@(User.Identity.IsAuthenticated ? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value : "1")") || 1;
+        const CURRENT_USER_ROLE = "@(User.Identity.IsAuthenticated ? User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value : "Admin")";
+        const CURRENT_USER_NAME = "@(User.Identity.IsAuthenticated ? User.Identity.Name : "System Admin")";
+
+        function getCookie(name) {
+            var value = "; " + document.cookie;
+            var parts = value.split("; " + name + "=");
+            if (parts.length == 2) return parts.pop().split(";").shift();
+        }
+    </script>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

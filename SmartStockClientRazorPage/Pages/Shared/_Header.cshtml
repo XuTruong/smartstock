@@ -1,0 +1,27 @@
+<!-- TopNavBar -->
+<header class="w-full h-16 border-b border-outline-variant flex justify-between items-center px-container-padding sticky top-0 z-40 bg-surface-container-lowest">
+    <div class="flex items-center gap-4 md:hidden">
+        <button class="text-on-surface hover:bg-surface-container-low p-2 rounded-full transition-colors active:opacity-80">
+            <span class="material-symbols-outlined">menu</span>
+        </button>
+        <span class="font-headline-sm text-headline-sm font-bold text-primary">Smart Stock</span>
+    </div>
+
+    <div class="hidden md:flex flex-1 max-w-md">
+        <div class="relative w-full">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary">search</span>
+            <input class="w-full pl-10 pr-4 py-2 bg-surface-container-lowest border border-outline-variant rounded focus:border-primary focus:ring-1 focus:ring-primary outline-none font-body-md text-body-md text-on-surface" placeholder="Tìm kiếm nhanh..." type="text">
+        </div>
+    </div>
+    <div class="flex items-center gap-2">
+        <button class="p-2 text-primary font-body-md text-body-md hover:bg-surface-container-low transition-colors rounded-full cursor-pointer active:opacity-80">
+            <span class="material-symbols-outlined">notifications</span>
+        </button>
+        <button class="p-2 text-primary font-body-md text-body-md hover:bg-surface-container-low transition-colors rounded-full cursor-pointer active:opacity-80">
+            <span class="material-symbols-outlined">location_on</span>
+        </button>
+        <button class="p-2 text-primary font-body-md text-body-md hover:bg-surface-container-low transition-colors rounded-full cursor-pointer active:opacity-80">
+            <span class="material-symbols-outlined">account_circle</span>
+        </button>
+    </div>
+</header>

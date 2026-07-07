@@ -1,0 +1,1165 @@
+@page
+@model SmartStockClientRazorPage.Pages.Procurement.CreateModel
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Procurement"; ViewData["Title"] = "Tạo phiếu nhập kho mới"; }
+    <!-- Page Header & Actions -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-stack-lg gap-4">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a class="text-secondary hover:text-primary-container font-body-sm text-body-sm flex items-center transition-colors" href="/Procurement">
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                    <span class="ml-1">Quay lại danh sách</span>
+                </a>
+            </div>
+            <h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Tạo phiếu nhập kho mới</h2>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Top Cards -->
+        <div class="lg:col-span-2">
+            <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 h-full">
+                <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2 font-semibold">
+                    <span class="material-symbols-outlined text-primary-container">info</span>
+                    Thông tin chung
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                    <!-- Supplier -->
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-secondary">Nhà cung cấp <span class="text-error">*</span></label>
+                        <div class="relative">
+                            <select id="supplier-select" class="w-full border border-outline-variant rounded pl-3 pr-10 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container appearance-none bg-transparent bg-none outline-none">
+                                <option disabled="" selected="" value="">Chọn nhà cung cấp...</option>
+                                @if (ViewData["Suppliers"] != null)
+                                {
+                                    foreach (var item in (List<SupplierLookupViewModel>)ViewData["Suppliers"])
+                                    {
+                                        <option value="@item.SupplierID">@item.SupplierName</option>
+                                    }
+                                }
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                        </div>
+                    </div>
+                    <!-- Date -->
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-secondary">Ngày nhập <span class="text-error">*</span></label>
+                        <div class="relative">
+                            <input id="receipt-date-input" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")">
+                        </div>
+                    </div>
+                    <!-- Warehouse -->
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-secondary">Kho nhập <span class="text-error">*</span></label>
+                        <div class="relative">
+                            <select id="warehouse-select" class="w-full border border-outline-variant rounded pl-3 pr-10 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container appearance-none bg-transparent bg-none outline-none">
+                                <option disabled="" selected="" value="">Chọn kho nhập...</option>
+                                @if (ViewData["Warehouses"] != null)
+                                {
+                                    foreach (var item in (List<WarehouseLookupViewModel>)ViewData["Warehouses"])
+                                    {
+                                        <option value="@item.WarehouseID">@item.WarehouseName</option>
+                                    }
+                                }
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                        </div>
+                    </div>
+                    <!-- Reference Code -->
+                    <div class="flex flex-col gap-1">
+                        <label class="font-data-label text-data-label text-secondary">Mã tham chiếu (PO/Hóa đơn)</label>
+                        <input id="reference-code-input" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent" placeholder="Vd: PO-2023-1001" type="text">
+                    </div>
+                    <!-- Assignee / Người duyệt đơn -->
+                    <div class="flex flex-col gap-1 md:col-span-2">
+                        <label class="font-data-label text-data-label text-secondary">Người duyệt đơn (Chỉ hiển thị Manager) @if (!User.IsInRole("Admin")) { <span class="text-error">*</span> }</label>
+                        <div class="relative">
+                            <select id="assignee-select" class="w-full border border-outline-variant rounded pl-3 pr-10 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container appearance-none bg-transparent bg-none outline-none">
+                                <option disabled selected value="">Chọn người duyệt đơn...</option>
+                                @if (ViewData["Users"] != null)
+                                {
+                                    foreach (var item in (List<UserLookupViewModel>)ViewData["Users"])
+                                    {
+                                        <option value="@item.UserID">@item.FullName</option>
+                                    }
+                                }
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                        </div>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <p class="text-[11px] text-secondary mt-1">
+                                <span class="material-symbols-outlined text-[13px] align-middle">info</span>
+                                Admin có thể bỏ trống — đơn sẽ được duyệt tự động khi gửi.
+                            </p>
+                        }
+                    </div>
+                </div>
+            </section>
+        </div>
+        <!-- Right Card: Notes -->
+        <div class="lg:col-span-1">
+            <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 h-full flex flex-col">
+                <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2 font-semibold">
+                    <span class="material-symbols-outlined text-primary-container">edit_note</span>
+                    Ghi chú &amp; Thông tin khác
+                </h3>
+                <div class="flex-1">
+                    <div class="flex flex-col gap-1 h-full font-body-sm">
+                        <label class="font-data-label text-data-label text-secondary">Ghi chú nhập kho</label>
+                        <textarea id="receipt-note-textarea" class="flex-1 w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent resize-none" placeholder="Nhập ghi chú cho phiếu nhập kho này..." rows="4"></textarea>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Middle Section: Dynamic Tables -->
+    <div class="mt-6 flex justify-between items-center mb-4">
+        <h3 class="font-title-md text-title-md text-on-surface flex items-center gap-2 font-bold">
+            <span class="material-symbols-outlined text-primary-container">format_list_bulleted</span>
+            Danh sách hàng hóa nhập kho
+        </h3>
+        <button class="px-4 py-2 bg-primary-container text-white font-button-text text-button-text rounded-lg hover:opacity-90 transition-colors flex items-center gap-1.5 shadow-sm active:scale-95 duration-150" onclick="openAddModal()" type="button">
+            <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+            Thêm sản phẩm
+        </button>
+    </div>
+
+    <div class="space-y-6">
+        <!-- Table 1: NONE (Không quản lý lô/serial) -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+            <h4 class="font-title-sm text-on-surface mb-3 flex items-center gap-2 font-semibold text-secondary">
+                <span class="material-symbols-outlined text-outline">inventory_2</span>
+                1. Hàng hóa thông thường (Không quản lý Lô/Serial)
+            </h4>
+            <div class="overflow-x-auto border border-outline-variant rounded-lg w-full bg-surface-container-lowest">
+                <table class="w-full text-left border-collapse data-table whitespace-nowrap min-w-[800px] table-auto">
+                    <thead>
+                        <tr class="bg-surface-container-low border-b border-outline-variant">
+                            <th class="p-3 text-xs text-secondary font-semibold text-center w-12">STT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-16 text-center">Ảnh</th>
+                            <th class="p-3 text-xs text-secondary font-semibold">Mã SKU / Sản phẩm</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-24">ĐVT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-32 text-right">Số lượng</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-40 text-right">Đơn giá (VNĐ) / ĐVT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold text-right min-w-[150px]">Thành tiền</th>
+                            <th class="p-3 text-xs text-secondary font-semibold text-center w-20">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-none" class="font-body-sm text-body-sm">
+                        <tr>
+                            <td colspan="8" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm thông thường nào.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Table 2: BATCH (Quản lý theo Số lô) -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+            <h4 class="font-title-sm text-on-surface mb-3 flex items-center gap-2 font-semibold text-secondary">
+                <span class="material-symbols-outlined text-outline">calendar_today</span>
+                2. Hàng hóa quản lý theo Số lô (Batch Tracking)
+            </h4>
+            <div class="overflow-x-auto border border-outline-variant rounded-lg w-full bg-surface-container-lowest">
+                <table class="w-full text-left border-collapse data-table whitespace-nowrap min-w-[950px] table-auto">
+                    <thead>
+                        <tr class="bg-surface-container-low border-b border-outline-variant">
+                            <th class="p-3 text-xs text-secondary font-semibold text-center w-12">STT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-16 text-center">Ảnh</th>
+                            <th class="p-3 text-xs text-secondary font-semibold">Mã SKU / Sản phẩm</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-24">ĐVT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-28 text-right">Số lượng</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-44">Số lô <span class="text-error">*</span></th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-44">Ngày sản xuất</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-44">Hạn sử dụng</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-36 text-right">Đơn giá (VNĐ) / ĐVT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold text-right min-w-[130px]">Thành tiền</th>
+                            <th class="p-3 text-xs text-secondary font-semibold text-center w-20">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-batch" class="font-body-sm text-body-sm">
+                        <tr>
+                            <td colspan="11" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm theo số lô nào.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Table 3: SERIAL (Quản lý theo Số serial) -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+            <h4 class="font-title-sm text-on-surface mb-3 flex items-center gap-2 font-semibold text-secondary">
+                <span class="material-symbols-outlined text-outline">qr_code_2</span>
+                3. Hàng hóa quản lý theo Số serial (Serial Tracking)
+            </h4>
+            <div class="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">info</span>
+                <span><strong>Hướng dẫn:</strong> Tải file Excel mẫu bằng cách bấm <strong>"Tải file mẫu"</strong> ở cột Danh sách số serial dưới đây, điền/dán danh sách số serial rồi bấm <strong>"Nhập Excel"</strong> để import nhanh.</span>
+            </div>
+            <div class="overflow-x-auto border border-outline-variant rounded-lg w-full bg-surface-container-lowest">
+                <table class="w-full text-left border-collapse data-table whitespace-nowrap min-w-[950px] table-auto">
+                    <thead>
+                        <tr class="bg-surface-container-low border-b border-outline-variant">
+                            <th class="p-3 text-xs text-secondary font-semibold text-center w-12">STT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-16 text-center">Ảnh</th>
+                            <th class="p-3 text-xs text-secondary font-semibold">Mã SKU / Sản phẩm</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-24">ĐVT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-28 text-right">Số lượng</th>
+                            <th class="p-3 text-xs text-secondary font-semibold min-w-[220px]">Danh sách số serial <span class="text-error">*</span></th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-36 text-right">Đơn giá (VNĐ) / ĐVT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold text-right min-w-[130px]">Thành tiền</th>
+                            <th class="p-3 text-xs text-secondary font-semibold text-center w-20">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-serial" class="font-body-sm text-body-sm">
+                        <tr>
+                            <td colspan="9" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm serial nào.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Table 4: BATCH_AND_SERIAL (Quản lý theo Số lô và Serial) -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+            <h4 class="font-title-sm text-on-surface mb-3 flex items-center gap-2 font-semibold text-secondary">
+                <span class="material-symbols-outlined text-outline">layers</span>
+                4. Hàng hóa quản lý theo Lô và Số serial (Batch &amp; Serial Tracking)
+            </h4>
+            <div class="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">info</span>
+                <span><strong>Hướng dẫn:</strong> Tải file Excel mẫu bằng cách bấm <strong>"Tải file mẫu"</strong> ở cột Danh sách số serial dưới đây, điền/dán danh sách số serial rồi bấm <strong>"Nhập Excel"</strong> để import nhanh.</span>
+            </div>
+            <div class="overflow-x-auto border border-outline-variant rounded-lg w-full bg-surface-container-lowest">
+                <table class="w-full text-left border-collapse data-table whitespace-nowrap min-w-[950px] table-auto">
+                    <thead>
+                        <tr class="bg-surface-container-low border-b border-outline-variant">
+                            <th class="p-3 text-xs text-secondary font-semibold text-center w-12">STT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-16 text-center">Ảnh</th>
+                            <th class="p-3 text-xs text-secondary font-semibold">Mã SKU / Sản phẩm</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-24">ĐVT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-28 text-right">Số lượng</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-36">Số lô <span class="text-error">*</span></th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-32">Ngày sản xuất</th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-32">Hạn sử dụng</th>
+                            <th class="p-3 text-xs text-secondary font-semibold min-w-[250px]">Danh sách số serial <span class="text-error">*</span></th>
+                            <th class="p-3 text-xs text-secondary font-semibold w-36 text-right">Đơn giá (VNĐ) / ĐVT</th>
+                            <th class="p-3 text-xs text-secondary font-semibold text-right min-w-[130px]">Thành tiền</th>
+                            <th class="p-3 text-xs text-secondary font-semibold text-center w-20">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-batch-serial" class="font-body-sm text-body-sm">
+                        <tr>
+                            <td colspan="12" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm lô &amp; serial nào.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Bottom Summary Card -->
+    <div class="mt-6">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant font-semibold">Tổng kết phiếu nhập</h3>
+            <div class="flex flex-col lg:flex-row justify-between gap-8">
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="font-body-sm text-body-sm text-secondary">Tổng số lượng:</span>
+                        <span id="total-qty-span" class="font-data-label text-data-label font-semibold text-on-surface">0</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-body-sm text-body-sm text-secondary">Tổng tiền hàng:</span>
+                        <span id="total-amount-span" class="font-data-label text-data-label text-on-surface">0 đ</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-body-sm text-body-sm text-secondary flex items-center gap-1">VAT (10%)</span>
+                        <span id="vat-span" class="font-data-label text-data-label text-on-surface">0 đ</span>
+                    </div>
+                    <div class="flex justify-between items-center gap-4">
+                        <span class="font-body-sm text-body-sm text-secondary">Chiết khấu:</span>
+                        <div class="flex items-center gap-2">
+                            <input id="discount-input" type="number" min="0" value="0" oninput="updateTotals()" class="w-32 text-right border border-outline-variant rounded px-2 py-1 text-body-sm font-body-sm focus:border-primary-container outline-none bg-transparent h-8">
+                            <span class="text-secondary text-body-sm">đ</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1 lg:max-w-md flex flex-col justify-end gap-6">
+                    <div class="flex justify-between items-end border-b border-outline-variant pb-4">
+                        <span class="font-title-md text-title-md text-on-surface font-bold">Tổng thanh toán:</span>
+                        <span id="grand-total-span" class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary-container font-bold">0 đ</span>
+                    </div>
+                    <div class="flex gap-3">
+                        <a href="/Procurement" class="flex-1 py-3 border border-outline text-secondary font-button-text text-button-text rounded-lg hover:bg-surface-container-high transition-colors flex justify-center items-center">Hủy bỏ</a>
+                        <button id="btn-save-receipt" class="flex-[2] py-3 bg-primary-container text-on-primary font-button-text text-button-text rounded-lg hover:opacity-90 transition-colors flex justify-center items-center gap-2 shadow-sm active:scale-[0.98]" type="button">
+                            <span class="material-symbols-outlined" style="font-size: 20px;">save</span>
+                            Xác nhận nhập kho
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="h-8"></div>
+
+<!-- Modal Thêm sản phẩm -->
+<div id="add-product-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50 animate-fade-in">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 max-w-md w-full shadow-lg">
+        <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2 font-semibold">
+            <span class="material-symbols-outlined text-primary-container">add_box</span>
+            Thêm sản phẩm nhập
+        </h3>
+        
+        <div class="flex flex-col gap-4">
+            <!-- Sản phẩm tổng -->
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-data-label text-secondary">Sản phẩm tổng <span class="text-error">*</span></label>
+                <div class="relative">
+                    <select id="modal-parent-product-select" class="w-full border border-outline-variant rounded pl-3 pr-10 py-2 text-body-sm font-body-sm bg-transparent appearance-none outline-none">
+                        <option disabled selected value="">Chọn sản phẩm tổng...</option>
+                    </select>
+                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                </div>
+            </div>
+
+            <!-- Sản phẩm biến thể -->
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-data-label text-secondary">Biến thể sản phẩm <span class="text-error">*</span></label>
+                <div class="relative">
+                    <select id="modal-product-select" class="w-full border border-outline-variant rounded pl-3 pr-10 py-2 text-body-sm font-body-sm bg-transparent appearance-none outline-none" disabled>
+                        <option disabled selected value="">Chọn biến thể...</option>
+                    </select>
+                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                </div>
+            </div>
+
+            <!-- Vị trí -->
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-data-label text-secondary">Vị trí kho <span class="text-error">*</span></label>
+                <div class="relative">
+                    <select id="modal-location-select" class="w-full border border-outline-variant rounded pl-3 pr-10 py-2 text-body-sm font-body-sm bg-transparent appearance-none outline-none">
+                        <option disabled selected value="">Chọn vị trí...</option>
+                    </select>
+                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                </div>
+            </div>
+
+            <!-- Đơn vị tính -->
+            <div class="flex flex-col gap-1">
+                <label class="font-data-label text-data-label text-secondary">Đơn vị tính <span class="text-error">*</span></label>
+                <div class="relative">
+                    <select id="modal-unit-select" class="w-full border border-outline-variant rounded pl-3 pr-10 py-2 text-body-sm font-body-sm bg-transparent appearance-none outline-none">
+                        <option disabled selected value="">Chọn ĐVT...</option>
+                    </select>
+                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <!-- Số lượng -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary">Số lượng <span class="text-error">*</span></label>
+                    <input id="modal-qty-input" type="number" min="1" value="1" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm bg-transparent outline-none">
+                </div>
+                <!-- Đơn giá -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary">Đơn giá (VNĐ) / ĐVT <span class="text-error">*</span></label>
+                    <input id="modal-price-input" type="number" min="0" value="0" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm bg-transparent outline-none">
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-outline-variant">
+            <button onclick="document.getElementById('add-product-modal').classList.add('hidden')" class="px-4 py-2 border border-outline text-secondary font-button-text rounded hover:bg-surface-variant transition-colors" type="button">Hủy</button>
+            <button id="modal-btn-add" class="px-4 py-2 bg-primary-container text-white font-button-text rounded hover:opacity-90 transition-colors" type="button">Thêm vào phiếu</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+    const productVariants = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["ProductVariants"] ?? new List<ProductVariantLookupViewModel>()));
+    const storageLocations = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["StorageLocations"] ?? new List<StorageLocationLookupViewModel>()));
+    let receiptItems = [];
+    let currentWarehouseId = '';
+
+    const parentSel = document.getElementById('modal-parent-product-select');
+    const pSel = document.getElementById('modal-product-select');
+    const uSel = document.getElementById('modal-unit-select');
+    const priceInp = document.getElementById('modal-price-input');
+    const locSel = document.getElementById('modal-location-select');
+
+    // Group variants by parent product to populate parent select
+    const parentMap = new Map();
+    productVariants.forEach(v => {
+        if (!parentMap.has(v.ProductID)) {
+            parentMap.set(v.ProductID, {
+                id: v.ProductID,
+                name: v.ProductName,
+                variants: []
+            });
+        }
+        parentMap.get(v.ProductID).variants.push(v);
+    });
+    
+    const parentList = Array.from(parentMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+    
+    parentSel.innerHTML = '<option disabled selected value="">Chọn sản phẩm tổng...</option>';
+    parentList.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.innerText = p.name;
+        parentSel.appendChild(opt);
+    });
+
+    // Populate variants when parent product changes
+    parentSel.addEventListener('change', function() {
+        const parentId = parseInt(parentSel.value);
+        const parentObj = parentList.find(p => p.id === parentId);
+        
+        pSel.innerHTML = '<option disabled selected value="">Chọn biến thể...</option>';
+        pSel.disabled = false;
+        
+        if (parentObj) {
+            parentObj.variants.sort((a, b) => a.VariantName.localeCompare(b.VariantName)).forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.VariantID;
+                opt.innerText = `${v.SKU} | ${v.VariantName || 'Mặc định'}`;
+                pSel.appendChild(opt);
+            });
+        }
+        
+        // Reset unit selection
+        uSel.innerHTML = '<option disabled selected value="">Chọn ĐVT...</option>';
+        priceInp.value = '0';
+    });
+
+    pSel.addEventListener('change', function() {
+        const variantId = parseInt(pSel.value);
+        const variant = productVariants.find(v => v.VariantID === variantId);
+        
+        uSel.innerHTML = '<option disabled selected value="">Chọn ĐVT...</option>';
+        if (variant) {
+            variant.AllowedUnits.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.UnitID;
+                opt.setAttribute('data-symbol', u.Symbol);
+                opt.setAttribute('data-factor', u.ConversionFactor);
+                opt.innerText = `${u.UnitName} (${u.Symbol}) - Hệ số: ${u.ConversionFactor}`;
+                uSel.appendChild(opt);
+            });
+            
+            // Default to base unit
+            const baseUnit = variant.AllowedUnits.find(u => u.ConversionFactor === 1);
+            if (baseUnit) {
+                uSel.value = baseUnit.UnitID;
+            } else if (variant.AllowedUnits.length > 0) {
+                uSel.value = variant.AllowedUnits[0].UnitID;
+            }
+            priceInp.value = 0;
+        }
+    });
+
+    // Warehouse select changes triggers clear of added items
+    document.addEventListener("DOMContentLoaded", function() {
+        const whSelect = document.getElementById('warehouse-select');
+        currentWarehouseId = whSelect.value;
+        
+        whSelect.addEventListener('change', async function() {
+            if (receiptItems.length > 0) {
+                const confirmResult = await Swal.fire({
+                    title: 'Xác nhận thay đổi kho?',
+                    text: 'Thay đổi kho nhập sẽ xóa tất cả các sản phẩm đã thêm trong danh sách. Bạn có muốn tiếp tục?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Đồng ý',
+                    cancelButtonText: 'Hủy bỏ'
+                });
+                if (confirmResult.isConfirmed) {
+                    receiptItems = [];
+                    renderTable();
+                    currentWarehouseId = whSelect.value;
+                    filterStorageLocations(currentWarehouseId);
+                } else {
+                    whSelect.value = currentWarehouseId;
+                }
+            } else {
+                currentWarehouseId = whSelect.value;
+                filterStorageLocations(currentWarehouseId);
+            }
+        });
+    });
+
+    function filterStorageLocations(whId) {
+        locSel.innerHTML = '<option disabled selected value="">Chọn vị trí...</option>';
+        if (!whId) return;
+        const filtered = storageLocations.filter(loc => loc.WarehouseID === parseInt(whId));
+        filtered.sort((a, b) => a.LocationCode.localeCompare(b.LocationCode)).forEach(loc => {
+            const opt = document.createElement('option');
+            opt.value = loc.LocationID;
+            opt.innerText = loc.LocationCode;
+            locSel.appendChild(opt);
+        });
+    }
+
+    function openAddModal() {
+        const whSelect = document.getElementById('warehouse-select');
+        if (!whSelect.value) {
+            Swal.fire('Cảnh báo', 'Vui lòng chọn Kho nhập trước khi thêm sản phẩm!', 'warning');
+            return;
+        }
+        
+        filterStorageLocations(whSelect.value);
+        
+        parentSel.value = '';
+        pSel.innerHTML = '<option disabled selected value="">Chọn biến thể...</option>';
+        pSel.disabled = true;
+        uSel.innerHTML = '<option disabled selected value="">Chọn ĐVT...</option>';
+        locSel.value = '';
+        document.getElementById('modal-qty-input').value = '1';
+        priceInp.value = '0';
+        document.getElementById('add-product-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('modal-btn-add').addEventListener('click', function() {
+        const productId = parseInt(pSel.value);
+        const locationId = parseInt(locSel.value);
+        const unitId = parseInt(uSel.value);
+        const qty = parseInt(document.getElementById('modal-qty-input').value);
+        const price = parseFloat(priceInp.value);
+
+        if (!productId || !locationId || !unitId || qty <= 0 || price < 0) {
+            Swal.fire('Cảnh báo', 'Vui lòng điền đầy đủ và chính xác thông tin mặt hàng nhập.', 'warning');
+            return;
+        }
+
+        const variant = productVariants.find(v => v.VariantID === productId);
+        const unitOption = uSel.options[uSel.selectedIndex];
+        const unitSymbol = unitOption.getAttribute('data-symbol');
+        const unitFactor = parseFloat(unitOption.getAttribute('data-factor') || '1');
+        const locationCode = locSel.options[locSel.selectedIndex].text;
+
+        const baseUnitSymbol = variant.BaseUnitSymbol;
+
+        const existingIdx = receiptItems.findIndex(i => i.ProductID === productId && i.LocationID === locationId && i.UnitID === unitId);
+        if (existingIdx > -1) {
+            receiptItems[existingIdx].Quantity += qty;
+            receiptItems[existingIdx].UnitPrice = price;
+        } else {
+            let autoBatch = '';
+            if (variant.TrackingMethod == 1 || variant.TrackingMethod == 3) {
+                const d = new Date();
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                const rand = Math.floor(1000 + Math.random() * 9000);
+                autoBatch = `LOT-${yyyy}${mm}${dd}-${rand}`;
+            }
+
+            receiptItems.push({
+                ProductID: productId,
+                ProductName: variant.ProductName + " (" + variant.VariantName + ")",
+                SKU: variant.SKU,
+                ImageUrl: variant.ImageUrl,
+                LocationID: locationId,
+                LocationCode: locationCode,
+                UnitID: unitId,
+                UnitSymbol: unitSymbol,
+                Quantity: qty,
+                UnitPrice: price,
+                TrackingMethod: variant.TrackingMethod,
+                BaseUnitSymbol: baseUnitSymbol,
+                UnitFactor: unitFactor,
+                BatchNumber: autoBatch,
+                ManufactureDate: '',
+                ExpiryDate: '',
+                SerialNumbers: []
+            });
+        }
+
+        document.getElementById('add-product-modal').classList.add('hidden');
+        renderTable();
+    });
+
+    function downloadExcelTemplate() {
+        const headers = [["SerialNumber"]];
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(headers);
+        XLSX.utils.book_append_sheet(wb, ws, "Template");
+        XLSX.writeFile(wb, "Template_Nhap_Serial.xlsx");
+    }
+
+    function triggerImportExcel(index) {
+        document.getElementById(`import-excel-${index}`).click();
+    }
+
+    function importSerialsFromExcel(index, input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            
+            // Convert sheet to json
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+            const serials = [];
+            
+            let serialColIdx = 0;
+            if (rows.length > 0) {
+                const headerRow = rows[0];
+                for (let i = 0; i < headerRow.length; i++) {
+                    const val = String(headerRow[i] || '').trim().toLowerCase();
+                    if (val.includes('serial') || val.includes('mã') || val.includes('số máy')) {
+                        serialColIdx = i;
+                        break;
+                    }
+                }
+            }
+            
+            const startRow = rows.length > 1 ? 1 : 0;
+            for (let r = startRow; r < rows.length; r++) {
+                const val = String(rows[r][serialColIdx] || '').trim();
+                if (val && val !== 'undefined') {
+                    serials.push(val);
+                }
+            }
+            
+            if (serials.length === 0 && rows.length > 0) {
+                for (let r = 0; r < rows.length; r++) {
+                    const val = String(rows[r][0] || '').trim();
+                    if (val && val !== 'undefined' && !val.toLowerCase().includes('serial') && !val.toLowerCase().includes('stt')) {
+                        serials.push(val);
+                    }
+                }
+            }
+
+            if (serials.length > 0) {
+                receiptItems[index].SerialNumbers = serials;
+                renderTable();
+                Swal.fire({
+                    title: 'Thành công!',
+                    text: `Đã nhập thành công ${serials.length} số serial từ file excel.`,
+                    icon: 'success',
+                    confirmButtonText: 'Đóng'
+                });
+            } else {
+                Swal.fire({
+                    title: 'Lỗi!',
+                    text: 'Không tìm thấy số serial nào trong file Excel.',
+                    icon: 'error',
+                    confirmButtonText: 'Đóng'
+                });
+            }
+        };
+        reader.readAsArrayBuffer(file);
+        input.value = '';
+    }
+
+    function renderTable() {
+        const tbodyNone = document.getElementById('tbody-none');
+        const tbodyBatch = document.getElementById('tbody-batch');
+        const tbodySerial = document.getElementById('tbody-serial');
+        const tbodyBatchSerial = document.getElementById('tbody-batch-serial');
+
+        tbodyNone.innerHTML = '';
+        tbodyBatch.innerHTML = '';
+        tbodySerial.innerHTML = '';
+        if (tbodyBatchSerial) tbodyBatchSerial.innerHTML = '';
+
+        let countNone = 0, countBatch = 0, countSerial = 0, countBatchSerial = 0;
+
+        receiptItems.forEach((item, index) => {
+            const baseQty = Math.round(item.Quantity * item.UnitFactor);
+            const conversionNote = item.UnitFactor !== 1.0 ? `Quy đổi: ${baseQty} ${item.BaseUnitSymbol}` : '';
+            const subtotal = item.Quantity * item.UnitPrice;
+
+            if (item.TrackingMethod === 0) {
+                // NONE
+                countNone++;
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-outline-variant hover:bg-surface-bright transition-colors';
+                tr.innerHTML = `
+                    <td class="p-3 text-center">${countNone}</td>
+                    <td class="p-3 text-center">
+                        <div class="w-10 h-10 mx-auto bg-surface-container-high rounded overflow-hidden flex items-center justify-center">
+                            ${item.ImageUrl ? `<img class="w-full h-full object-cover" src="${item.ImageUrl}">` : `<span class="material-symbols-outlined text-secondary opacity-50">image</span>`}
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex flex-col">
+                            <span class="font-medium text-on-surface">${item.SKU} | ${item.ProductName}</span>
+                            <span class="text-[11px] text-secondary">Vị trí: ${item.LocationCode}</span>
+                        </div>
+                    </td>
+                    <td class="p-3">${item.UnitSymbol}</td>
+                    <td class="p-3 text-right">
+                        <div class="flex flex-col items-end">
+                            <input type="number" min="1" value="${item.Quantity}" onchange="updateQty(${index}, this.value)" class="w-20 text-right border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                            <span class="text-[10px] text-secondary mt-1">${conversionNote}</span>
+                        </div>
+                    </td>
+                    <td class="p-3 text-right">
+                        <input type="number" min="0" value="${Math.round(item.UnitPrice)}" onchange="updatePrice(${index}, this.value)" class="w-28 text-right border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                    </td>
+                    <td class="p-3 text-right font-medium">${formatCurrency(subtotal)} đ</td>
+                    <td class="p-3 text-center">
+                        <button type="button" onclick="removeItem(${index})" class="text-outline hover:text-error transition-colors">
+                            <span class="material-symbols-outlined text-[20px]">delete</span>
+                        </button>
+                    </td>
+                `;
+                tbodyNone.appendChild(tr);
+            } 
+            else if (item.TrackingMethod === 1) {
+                // BATCH
+                countBatch++;
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-outline-variant hover:bg-surface-bright transition-colors';
+                tr.innerHTML = `
+                    <td class="p-3 text-center">${countBatch}</td>
+                    <td class="p-3 text-center">
+                        <div class="w-10 h-10 mx-auto bg-surface-container-high rounded overflow-hidden flex items-center justify-center">
+                            ${item.ImageUrl ? `<img class="w-full h-full object-cover" src="${item.ImageUrl}">` : `<span class="material-symbols-outlined text-secondary opacity-50">image</span>`}
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex flex-col">
+                            <span class="font-medium text-on-surface">${item.SKU} | ${item.ProductName}</span>
+                            <span class="text-[11px] text-secondary">Vị trí: ${item.LocationCode}</span>
+                        </div>
+                    </td>
+                    <td class="p-3">${item.UnitSymbol}</td>
+                    <td class="p-3 text-right">
+                        <div class="flex flex-col items-end">
+                            <input type="number" min="1" value="${item.Quantity}" onchange="updateQty(${index}, this.value)" class="w-20 text-right border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                            <span class="text-[10px] text-secondary mt-1">${conversionNote}</span>
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <input type="text" placeholder="Nhập số lô..." value="${item.BatchNumber || ''}" onchange="updateBatchNumber(${index}, this.value)" class="w-full border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                    </td>
+                    <td class="p-3">
+                        <input type="date" value="${item.ManufactureDate || ''}" onchange="updateManufactureDate(${index}, this.value)" class="w-full border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                    </td>
+                    <td class="p-3">
+                        <input type="date" value="${item.ExpiryDate || ''}" onchange="updateExpiryDate(${index}, this.value)" class="w-full border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                    </td>
+                    <td class="p-3 text-right">
+                        <input type="number" min="0" value="${Math.round(item.UnitPrice)}" onchange="updatePrice(${index}, this.value)" class="w-28 text-right border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                    </td>
+                    <td class="p-3 text-right font-medium">${formatCurrency(subtotal)} đ</td>
+                    <td class="p-3 text-center">
+                        <button type="button" onclick="removeItem(${index})" class="text-outline hover:text-error transition-colors">
+                            <span class="material-symbols-outlined text-[20px]">delete</span>
+                        </button>
+                    </td>
+                `;
+                tbodyBatch.appendChild(tr);
+            }
+            else if (item.TrackingMethod === 2) {
+                // SERIAL
+                countSerial++;
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-outline-variant hover:bg-surface-bright transition-colors';
+                
+                const enteredSerials = item.SerialNumbers || [];
+                const enteredCount = enteredSerials.filter(s => s.trim().length > 0).length;
+                let validationMsg = '';
+                if (enteredCount === baseQty) {
+                    validationMsg = `<span class="text-success flex items-center gap-1 mt-1 text-[11px]"><span class="material-symbols-outlined text-[13px]">check_circle</span>Đã nhập đủ ${enteredCount}/${baseQty} serials</span>`;
+                } else {
+                    validationMsg = `<span class="text-error flex items-center gap-1 mt-1 text-[11px]"><span class="material-symbols-outlined text-[13px]">warning</span>Chưa đủ serial: mới nhập ${enteredCount}/${baseQty}</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="p-3 text-center">${countSerial}</td>
+                    <td class="p-3 text-center">
+                        <div class="w-10 h-10 mx-auto bg-surface-container-high rounded overflow-hidden flex items-center justify-center">
+                            ${item.ImageUrl ? `<img class="w-full h-full object-cover" src="${item.ImageUrl}">` : `<span class="material-symbols-outlined text-secondary opacity-50">image</span>`}
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex flex-col">
+                            <span class="font-medium text-on-surface">${item.SKU} | ${item.ProductName}</span>
+                            <span class="text-[11px] text-secondary">Vị trí: ${item.LocationCode}</span>
+                        </div>
+                    </td>
+                    <td class="p-3">${item.UnitSymbol}</td>
+                    <td class="p-3 text-right">
+                        <div class="flex flex-col items-end">
+                            <input type="number" min="1" value="${item.Quantity}" onchange="updateQty(${index}, this.value)" class="w-20 text-right border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                            <span class="text-[10px] text-secondary mt-1">${conversionNote}</span>
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <button type="button" onclick="triggerImportExcel(${index})" class="flex items-center gap-1 text-[11px] bg-primary text-white px-2 py-0.5 rounded hover:bg-primary-dark transition-colors">
+                                <span class="material-symbols-outlined text-[13px]">file_upload</span>
+                                Nhập Excel
+                            </button>
+                            <input type="file" id="import-excel-${index}" class="hidden" accept=".xlsx, .xls, .csv" onchange="importSerialsFromExcel(${index}, this)">
+                            <button type="button" onclick="downloadExcelTemplate()" class="flex items-center gap-1 text-[11px] text-primary border border-primary px-2 py-0.5 rounded hover:bg-primary/10 transition-colors" title="Tải file Excel mẫu để nhập số serial">
+                                <span class="material-symbols-outlined text-[13px]">download</span>
+                                Tải file mẫu
+                            </button>
+                        </div>
+                        <textarea rows="2" placeholder="Danh sách serial (nhập excel hoặc sửa tại đây)..." onchange="updateSerials(${index}, this.value)" class="w-full border border-outline-variant rounded px-2 py-1 text-[12px] outline-none bg-transparent resize-y">${enteredSerials.join('\n')}</textarea>
+                        ${validationMsg}
+                    </td>
+                    <td class="p-3 text-right">
+                        <input type="number" min="0" value="${Math.round(item.UnitPrice)}" onchange="updatePrice(${index}, this.value)" class="w-28 text-right border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                    </td>
+                    <td class="p-3 text-right font-medium">${formatCurrency(subtotal)} đ</td>
+                    <td class="p-3 text-center">
+                        <button type="button" onclick="removeItem(${index})" class="text-outline hover:text-error transition-colors">
+                            <span class="material-symbols-outlined text-[20px]">delete</span>
+                        </button>
+                    </td>
+                `;
+                tbodySerial.appendChild(tr);
+            }
+            else if (item.TrackingMethod === 3) {
+                // BATCH_AND_SERIAL
+                countBatchSerial++;
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-outline-variant hover:bg-surface-bright transition-colors';
+                
+                const enteredSerials = item.SerialNumbers || [];
+                const enteredCount = enteredSerials.filter(s => s.trim().length > 0).length;
+                let validationMsg = '';
+                if (enteredCount === baseQty) {
+                    validationMsg = `<span class="text-success flex items-center gap-1 mt-1 text-[11px]"><span class="material-symbols-outlined text-[13px]">check_circle</span>Đã nhập đủ ${enteredCount}/${baseQty} serials</span>`;
+                } else {
+                    validationMsg = `<span class="text-error flex items-center gap-1 mt-1 text-[11px]"><span class="material-symbols-outlined text-[13px]">warning</span>Chưa đủ serial: mới nhập ${enteredCount}/${baseQty}</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="p-3 text-center">${countBatchSerial}</td>
+                    <td class="p-3 text-center">
+                        <div class="w-10 h-10 mx-auto bg-surface-container-high rounded overflow-hidden flex items-center justify-center">
+                            ${item.ImageUrl ? `<img class="w-full h-full object-cover" src="${item.ImageUrl}">` : `<span class="material-symbols-outlined text-secondary opacity-50">image</span>`}
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex flex-col">
+                            <span class="font-medium text-on-surface">${item.SKU} | ${item.ProductName}</span>
+                            <span class="text-[11px] text-secondary">Vị trí: ${item.LocationCode}</span>
+                        </div>
+                    </td>
+                    <td class="p-3">${item.UnitSymbol}</td>
+                    <td class="p-3 text-right">
+                        <div class="flex flex-col items-end">
+                            <input type="number" min="1" value="${item.Quantity}" onchange="updateQty(${index}, this.value)" class="w-20 text-right border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                            <span class="text-[10px] text-secondary mt-1">${conversionNote}</span>
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <input type="text" placeholder="Số lô..." value="${item.BatchNumber || ''}" onchange="updateBatchNumber(${index}, this.value)" class="w-full border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                    </td>
+                    <td class="p-3">
+                        <input type="date" value="${item.ManufactureDate || ''}" onchange="updateManufactureDate(${index}, this.value)" class="w-full border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                    </td>
+                    <td class="p-3">
+                        <input type="date" value="${item.ExpiryDate || ''}" onchange="updateExpiryDate(${index}, this.value)" class="w-full border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                    </td>
+                    <td class="p-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <button type="button" onclick="triggerImportExcel(${index})" class="flex items-center gap-1 text-[11px] bg-primary text-white px-2 py-0.5 rounded hover:bg-primary-dark transition-colors">
+                                <span class="material-symbols-outlined text-[13px]">file_upload</span>
+                                Nhập Excel
+                            </button>
+                            <input type="file" id="import-excel-${index}" class="hidden" accept=".xlsx, .xls, .csv" onchange="importSerialsFromExcel(${index}, this)">
+                            <button type="button" onclick="downloadExcelTemplate()" class="flex items-center gap-1 text-[11px] text-primary border border-primary px-2 py-0.5 rounded hover:bg-primary/10 transition-colors" title="Tải file Excel mẫu để nhập số serial">
+                                <span class="material-symbols-outlined text-[13px]">download</span>
+                                Tải file mẫu
+                            </button>
+                        </div>
+                        <textarea rows="2" placeholder="Danh sách serial (nhập excel hoặc sửa tại đây)..." onchange="updateSerials(${index}, this.value)" class="w-full border border-outline-variant rounded px-2 py-1 text-[12px] outline-none bg-transparent resize-y">${enteredSerials.join('\n')}</textarea>
+                        ${validationMsg}
+                    </td>
+                    <td class="p-3 text-right">
+                        <input type="number" min="0" value="${Math.round(item.UnitPrice)}" onchange="updatePrice(${index}, this.value)" class="w-28 text-right border border-outline-variant rounded px-2 py-1 text-body-sm outline-none h-8 bg-transparent">
+                    </td>
+                    <td class="p-3 text-right font-medium">${formatCurrency(subtotal)} đ</td>
+                    <td class="p-3 text-center">
+                        <button type="button" onclick="removeItem(${index})" class="text-outline hover:text-error transition-colors">
+                            <span class="material-symbols-outlined text-[20px]">delete</span>
+                        </button>
+                    </td>
+                `;
+                tbodyBatchSerial.appendChild(tr);
+            }
+        });
+
+        // Show placeholders if empty
+        if (countNone === 0) {
+            tbodyNone.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm thông thường nào.</td></tr>`;
+        }
+        if (countBatch === 0) {
+            tbodyBatch.innerHTML = `<tr><td colspan="10" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm theo số lô nào.</td></tr>`;
+        }
+        if (countSerial === 0) {
+            tbodySerial.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm serial nào.</td></tr>`;
+        }
+        if (tbodyBatchSerial && countBatchSerial === 0) {
+            tbodyBatchSerial.innerHTML = `<tr><td colspan="12" class="p-4 text-center text-secondary opacity-60">Chưa có sản phẩm lô &amp; serial nào.</td></tr>`;
+        }
+
+        updateTotals();
+    }
+
+    function updateQty(index, val) {
+        const qty = parseInt(val);
+        if (qty > 0) {
+            receiptItems[index].Quantity = qty;
+            renderTable();
+        }
+    }
+
+    function updatePrice(index, val) {
+        const price = parseFloat(val);
+        if (price >= 0) {
+            receiptItems[index].UnitPrice = price;
+            renderTable();
+        }
+    }
+
+    function updateBatchNumber(index, val) {
+        receiptItems[index].BatchNumber = val;
+    }
+
+    function updateManufactureDate(index, val) {
+        receiptItems[index].ManufactureDate = val;
+    }
+
+    function updateExpiryDate(index, val) {
+        receiptItems[index].ExpiryDate = val;
+    }
+
+    function updateSerials(index, val) {
+        // Split by comma or newline, trim values
+        const serials = val.split(/[,\n]/)
+            .map(s => s.trim())
+            .filter(s => s.length > 0);
+        receiptItems[index].SerialNumbers = serials;
+        renderTable();
+    }
+
+    function removeItem(index) {
+        receiptItems.splice(index, 1);
+        renderTable();
+    }
+
+    function updateTotals() {
+        let totalQty = 0;
+        let totalAmount = 0;
+
+        receiptItems.forEach(item => {
+            totalQty += item.Quantity;
+            totalAmount += item.Quantity * item.UnitPrice;
+        });
+
+        const vat = totalAmount * 0.1;
+        const discountInput = document.getElementById('discount-input');
+        const discount = discountInput ? parseFloat(discountInput.value || '0') : 0;
+        const grandTotal = totalAmount + vat - discount;
+
+        document.getElementById('total-qty-span').innerText = totalQty.toLocaleString('vi-VN');
+        document.getElementById('total-amount-span').innerText = formatCurrency(totalAmount) + ' đ';
+        document.getElementById('vat-span').innerText = formatCurrency(vat) + ' đ';
+        document.getElementById('grand-total-span').innerText = formatCurrency(grandTotal) + ' đ';
+    }
+
+    function formatCurrency(val) {
+        return Math.round(val).toLocaleString('vi-VN');
+    }
+
+    // Submit Receipt Action
+    document.getElementById('btn-save-receipt').addEventListener('click', async function() {
+        const supplierId = parseInt(document.getElementById('supplier-select').value);
+        const receiptDate = document.getElementById('receipt-date-input').value;
+        const note = document.getElementById('receipt-note-textarea').value;
+        const assigneeRawVal = document.getElementById('assignee-select').value;
+        const assigneeId = assigneeRawVal ? parseInt(assigneeRawVal) : null;
+        const refCode = document.getElementById('reference-code-input').value;
+
+        if (!supplierId) {
+            Swal.fire('Cảnh báo', 'Vui lòng chọn nhà cung cấp!', 'warning');
+            return;
+        }
+        if (!receiptDate) {
+            Swal.fire('Cảnh báo', 'Vui lòng chọn ngày nhập!', 'warning');
+            return;
+        }
+        // Admin không bắt buộc chọn người duyệt (sẽ tự động duyệt khi submit)
+        if (!assigneeId && CURRENT_USER_ROLE !== 'Admin') {
+            Swal.fire('Cảnh báo', 'Vui lòng chọn người duyệt đơn!', 'warning');
+            return;
+        }
+        if (receiptItems.length === 0) {
+            Swal.fire('Cảnh báo', 'Vui lòng thêm ít nhất một mặt hàng nhập kho!', 'warning');
+            return;
+        }
+
+        // Validate batches and serials before sending payload
+        const allSerialsInReceipt = new Set();
+
+        for (let i = 0; i < receiptItems.length; i++) {
+            const item = receiptItems[i];
+            const baseQty = Math.round(item.Quantity * item.UnitFactor);
+            if (item.TrackingMethod === 1) { // BATCH
+                if (!item.BatchNumber || item.BatchNumber.trim().length === 0) {
+                    Swal.fire('Cảnh báo', `Sản phẩm '${item.SKU}' yêu cầu nhập Số lô!`, 'warning');
+                    return;
+                }
+                if (!item.ManufactureDate || item.ManufactureDate.trim().length === 0) {
+                    Swal.fire('Cảnh báo', `Sản phẩm '${item.SKU}' yêu cầu nhập Ngày sản xuất!`, 'warning');
+                    return;
+                }
+                if (!item.ExpiryDate || item.ExpiryDate.trim().length === 0) {
+                    Swal.fire('Cảnh báo', `Sản phẩm '${item.SKU}' yêu cầu nhập Hạn sử dụng!`, 'warning');
+                    return;
+                }
+                const mDate = new Date(item.ManufactureDate);
+                const eDate = new Date(item.ExpiryDate);
+                if (eDate <= mDate) {
+                    Swal.fire('Cảnh báo', `Hạn sử dụng phải lớn hơn Ngày sản xuất cho sản phẩm '${item.SKU}'!`, 'warning');
+                    return;
+                }
+            } 
+            else if (item.TrackingMethod === 3) { // BATCH_AND_SERIAL
+                if (!item.BatchNumber || item.BatchNumber.trim().length === 0) {
+                    Swal.fire('Cảnh báo', `Sản phẩm '${item.SKU}' yêu cầu nhập Số lô!`, 'warning');
+                    return;
+                }
+                if (!item.ManufactureDate || item.ManufactureDate.trim().length === 0) {
+                    Swal.fire('Cảnh báo', `Sản phẩm '${item.SKU}' yêu cầu nhập Ngày sản xuất!`, 'warning');
+                    return;
+                }
+                if (!item.ExpiryDate || item.ExpiryDate.trim().length === 0) {
+                    Swal.fire('Cảnh báo', `Sản phẩm '${item.SKU}' yêu cầu nhập Hạn sử dụng!`, 'warning');
+                    return;
+                }
+                const mDate = new Date(item.ManufactureDate);
+                const eDate = new Date(item.ExpiryDate);
+                if (eDate <= mDate) {
+                    Swal.fire('Cảnh báo', `Hạn sử dụng phải lớn hơn Ngày sản xuất cho sản phẩm '${item.SKU}'!`, 'warning');
+                    return;
+                }
+
+                const serials = item.SerialNumbers || [];
+                const enteredCount = serials.filter(s => s.trim().length > 0).length;
+                if (enteredCount !== baseQty) {
+                    if (enteredCount < baseQty) {
+                        Swal.fire('Cảnh báo', `Thiếu số serial cho sản phẩm '${item.SKU}': yêu cầu nhập đủ ${baseQty} số serial (hiện tại mới nhập ${enteredCount})!`, 'warning');
+                    } else {
+                        Swal.fire('Cảnh báo', `Thừa số serial cho sản phẩm '${item.SKU}': yêu cầu nhập đúng ${baseQty} số serial (hiện tại đang nhập ${enteredCount})!`, 'warning');
+                    }
+                    return;
+                }
+
+                const seenSerialsInItem = new Set();
+                for (const sn of serials) {
+                    const cleanSn = sn.trim();
+                    if (!cleanSn) continue;
+
+                    if (seenSerialsInItem.has(cleanSn)) {
+                        Swal.fire('Cảnh báo', `Số serial '${cleanSn}' bị trùng lặp trong danh sách sản phẩm '${item.SKU}'!`, 'warning');
+                        return;
+                    }
+                    seenSerialsInItem.add(cleanSn);
+
+                    if (allSerialsInReceipt.has(cleanSn)) {
+                        Swal.fire('Cảnh báo', `Số serial '${cleanSn}' bị trùng lặp giữa các sản phẩm khác nhau trong phiếu nhập kho!`, 'warning');
+                        return;
+                    }
+                    allSerialsInReceipt.add(cleanSn);
+                }
+            }
+            else if (item.TrackingMethod === 2) { // SERIAL
+                const serials = item.SerialNumbers || [];
+                const enteredCount = serials.filter(s => s.trim().length > 0).length;
+                if (enteredCount !== baseQty) {
+                    if (enteredCount < baseQty) {
+                        Swal.fire('Cảnh báo', `Thiếu số serial cho sản phẩm '${item.SKU}': yêu cầu nhập đủ ${baseQty} số serial (hiện tại mới nhập ${enteredCount})!`, 'warning');
+                    } else {
+                        Swal.fire('Cảnh báo', `Thừa số serial cho sản phẩm '${item.SKU}': yêu cầu nhập đúng ${baseQty} số serial (hiện tại đang nhập ${enteredCount})!`, 'warning');
+                    }
+                    return;
+                }
+
+                // Check duplicates within this item
+                const seenSerialsInItem = new Set();
+                for (const sn of serials) {
+                    const cleanSn = sn.trim();
+                    if (!cleanSn) continue;
+
+                    if (seenSerialsInItem.has(cleanSn)) {
+                        Swal.fire('Cảnh báo', `Số serial '${cleanSn}' bị trùng lặp trong danh sách sản phẩm '${item.SKU}'!`, 'warning');
+                        return;
+                    }
+                    seenSerialsInItem.add(cleanSn);
+
+                    // Check duplicate across different items in receipt
+                    if (allSerialsInReceipt.has(cleanSn)) {
+                        Swal.fire('Cảnh báo', `Số serial '${cleanSn}' bị trùng lặp giữa các sản phẩm khác nhau trong phiếu nhập kho!`, 'warning');
+                        return;
+                    }
+                    allSerialsInReceipt.add(cleanSn);
+                }
+            }
+        }
+
+        const payload = {
+            SupplierID: supplierId,
+            ReceiptDate: receiptDate,
+            Note: note,
+            CreatedBy: CURRENT_USER_ID,
+            ApprovedBy: assigneeId || null,
+            ReferenceCode: refCode,
+            Items: receiptItems.map(i => ({
+                ProductID: i.ProductID,
+                LocationID: i.LocationID,
+                UnitID: i.UnitID,
+                Quantity: i.Quantity,
+                UnitPrice: i.UnitPrice,
+                BatchNumber: i.BatchNumber || null,
+                ManufactureDate: i.ManufactureDate ? i.ManufactureDate : null,
+                ExpiryDate: i.ExpiryDate ? i.ExpiryDate : null,
+                SerialNumbers: i.SerialNumbers || []
+            }))
+        };
+
+        try {
+            const response = await fetch('/Procurement/Create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                Swal.fire('Thành công', 'Tạo phiếu nhập kho thành công!', 'success').then(() => {
+                    window.location.href = result.redirectUrl;
+                });
+            } else {
+                Swal.fire('Thất bại', 'Lỗi: ' + result.message, 'error');
+            }
+        } catch (err) {
+            console.error(err);
+            Swal.fire('Thất bại', 'Có lỗi xảy ra trong quá trình gửi yêu cầu.', 'error');
+        }
+    });
+
+    // Render initially empty tables
+    renderTable();
+</script>
+}

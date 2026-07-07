@@ -1,0 +1,288 @@
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Product"; }
+<!-- Breadcrumbs & Header -->
+<div class="space-y-2">
+<nav class="flex items-center gap-2 text-on-surface-variant font-body-sm text-[13px]">
+<a class="hover:text-primary transition-colors" href="#">Sản phẩm</a>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="text-primary font-medium">Chi tiết sản phẩm</span>
+</nav>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
+<div class="flex items-center gap-4">
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Samsung Galaxy S23 Ultra</h2>
+<span class="bg-success/10 text-success text-[12px] font-bold px-3 py-1 rounded-full border border-success/20 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                            Đang kinh doanh
+                        </span>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 px-5 py-2.5 bg-surface-container-lowest border border-outline-variant text-primary font-button-text rounded-lg hover:bg-surface-container transition-all active:scale-95">
+<span class="material-symbols-outlined text-[20px]">print</span>
+                            In mã vạch
+                        </button>
+<button class="flex items-center gap-2 px-4 py-2 text-sm bg-primary-container text-on-primary font-button-text rounded-lg hover:brightness-110 shadow-sm transition-all active:scale-95">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">edit</span>
+                            Chỉnh sửa
+                        </button>
+</div>
+</div>
+</div>
+<!-- Top Grid Section -->
+<div class="grid grid-cols-12 gap-6">
+<!-- Product Overview Card -->
+<div class="col-span-12 xl:col-span-8 bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-6 shadow-sm">
+<div class="flex items-center justify-between mb-6">
+<h3 class="font-title-md text-title-md flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">info</span>
+                            Tổng quan sản phẩm
+                        </h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<!-- Image Gallery -->
+<div class="space-y-4">
+<div class="aspect-square bg-surface-dim/20 rounded-xl overflow-hidden border border-outline-variant/20 group relative">
+<img alt="S23 Ultra Product" class="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_jWNXBoWlW6VbIfZLGDYeCQnRw1SybQbB8JlDtVP-EhM1NxiAa7pjrlZIPpBAaXWIu1uq7TWWm5q1W5aJeg-2AeH8LVVJxvHRhYe5tjGhUiq_y5JFyV2NOsdO7yGPPkm4o3tUYjt-FmczcU0qskn5aVV5Oncph_2k0uzHaF2WxDn3LEoLKLMF0rY5gVWCx5N650LBz3Bup4XkhGsh66do1sdsqaz5dddhdfpzS-7DPBpHo2zFQAjl4c6sJGqcSbBxInaGboqk4co">
+<div class="absolute bottom-4 right-4 bg-on-surface/80 text-surface-lowest px-2 py-1 rounded text-[10px] font-bold">4 IMAGES</div>
+</div>
+<div class="flex gap-3">
+<div class="w-16 h-16 rounded-lg border-2 border-primary overflow-hidden">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7V_DZSNzOknZUGDjv-cY3QvGQd-6RWVrAjEg8dKo25y1nQw57BSsx_3xLCyFkZPInG6MDJ7iqDkf48NN5mycNlbfaLjz7HHYhZT_1owZQ_rBfYZt_4mLD6ryz5l-JBdRe56VU8aRAAoWz5vHbankjwccdBcHB1oRFkCA0ihTjLbg3k1ng_t3YSFm9enW-bAReLXk4-S1PcU0oxk9kA2L4siL5vs0h60JBVpZJJ9_86fI0QLcGwBS7vv-45__sQV0E_cS4II9a-Zs">
+</div>
+<div class="w-16 h-16 rounded-lg border border-outline-variant/30 overflow-hidden opacity-60 hover:opacity-100 cursor-pointer transition-opacity">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZYj6RAK1s0aS_NHiPBSjJGoX54TH_Ngqs0dJx96Q09uqhawEPLAP7CBCw1jATFM9pWxt4Ql6vMfroBK92BCsjky22g-RJr8-_dJjnlwh0gPSUh5jjarikbzij2BrEYPH6MS7jnqR1BFvQGRbwBYAzB4ri-TryTbXd2Z2RF9JkgsoGgykFHYrGRMl8Fmx_MFtt3BC9yE1HSDCUDjo8Z93N_YYrNAyWEJEi40tAZFQUZi6FdHlW1A-EnXn-4ylMjY63QVQKNaWLPWQ">
+</div>
+<div class="w-16 h-16 rounded-lg border border-outline-variant/30 overflow-hidden opacity-60 hover:opacity-100 cursor-pointer transition-opacity">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxLIIsqeiXrOT1XTrZtZCaci_zE67nZSLkocrlNDQigGscxeaJJQR7KoBKZSI2rRvlgDbHWDCCnKak55QlN7SvCNaKe-oF-SnqNX_TMBpYe9G14Q2d91cMNbNUS3Kp5p0yNcAmuBALvATmmauP7ZmM2u-cNtbFiJP8bRMqLPOrV-r7bUQy2UgylZE9p2I7irGd74Awry_X0EwwKAOTP1CiYuGZivEjqmbcjLtBpPeq5B2d3LRno7IwaPAAW3RcHQ89vK_7Mm4e4oc">
+</div>
+</div>
+</div>
+<!-- Product Stats -->
+<div class="flex flex-col justify-between">
+<div class="space-y-6">
+<div class="grid grid-cols-2 gap-4">
+<div class="p-4 bg-surface-container rounded-lg border border-outline-variant/20">
+<p class="font-data-label text-data-label text-on-surface-variant uppercase mb-1">Mã SKU</p>
+<p class="font-title-md text-title-md font-bold font-data-label">SS-S23U-512BK</p>
+</div>
+<div class="p-4 bg-surface-container rounded-lg border border-outline-variant/20">
+<p class="font-data-label text-data-label text-on-surface-variant uppercase mb-1">Thương hiệu</p>
+<p class="font-title-md text-title-md font-bold">Samsung</p>
+</div>
+<div class="p-4 bg-surface-container rounded-lg border border-outline-variant/20">
+<p class="font-data-label text-data-label text-on-surface-variant uppercase mb-1">Danh mục</p>
+<p class="font-title-md text-title-md font-bold">Điện thoại</p>
+</div>
+<div class="p-4 bg-surface-container rounded-lg border border-outline-variant/20">
+<p class="font-data-label text-data-label text-on-surface-variant uppercase mb-1">Giá nhập</p>
+<p class="font-title-md text-title-md font-bold text-primary">24,500,000đ</p>
+</div>
+</div>
+<div class="p-6 bg-primary-container/5 border border-primary-container/20 rounded-xl relative overflow-hidden">
+<div class="relative z-10">
+<p class="font-body-sm text-primary-container font-bold mb-1">Tổng tồn kho</p>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-[40px] font-bold text-primary-container">1,248</span>
+<span class="font-body-sm text-on-surface-variant">Sản phẩm</span>
+</div>
+<div class="flex items-center gap-2 mt-2 text-[12px]">
+<span class="text-success font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+                                                +12%
+                                            </span>
+<span class="text-on-surface-variant">so với tháng trước</span>
+</div>
+</div>
+<span class="material-symbols-outlined absolute -right-4 -bottom-4 text-[120px] text-primary-container/5 select-none" style="font-variation-settings: 'FILL' 1;">inventory</span>
+</div>
+</div>
+<div class="pt-6 border-t border-outline-variant/30 mt-6">
+<p class="font-body-sm text-on-surface-variant leading-relaxed">
+                                    Samsung Galaxy S23 Ultra là dòng sản phẩm cao cấp nhất năm 2023, trang bị camera 200MP và bút S-Pen tích hợp. Sản phẩm là mặt hàng trọng điểm trong quý 4.
+                                </p>
+</div>
+</div>
+</div>
+</div>
+<!-- AI Insights & QR Card Column -->
+<div class="col-span-12 xl:col-span-4 flex flex-col gap-6">
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-6 flex-1 shadow-sm">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-8 h-8 rounded-full bg-tertiary-container flex items-center justify-center text-on-tertiary-container">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<h3 class="font-title-md text-title-md">AI Insights</h3>
+</div>
+<div class="space-y-4">
+<div class="p-3 bg-surface-container-low/50 rounded-lg border-l-4 border-warning">
+<p class="font-body-sm font-bold text-on-surface mb-1">Dự báo hết hàng</p>
+<p class="text-[13px] text-on-surface-variant">Dựa trên tốc độ bán hiện tại, tồn kho dự kiến sẽ hết trong <strong>18 ngày</strong> tới.</p>
+</div>
+<div class="p-3 bg-surface-container-low/50 rounded-lg border-l-4 border-info">
+<p class="font-body-sm font-bold text-on-surface mb-1">Tối ưu vận chuyển</p>
+<p class="text-[13px] text-on-surface-variant">Nên điều chuyển 150 đơn vị từ Kho A sang Kho C để giảm chi phí giao hàng chặng cuối.</p>
+</div>
+<button class="w-full mt-4 py-2 text-[13px] font-bold text-tertiary border border-tertiary/20 rounded-lg hover:bg-tertiary/5 transition-colors">
+                                Xem báo cáo chi tiết
+                            </button>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-6 shadow-sm">
+<h3 class="font-title-md text-title-md mb-4">Mã QR Sản phẩm</h3>
+<div class="flex flex-col items-center gap-4">
+<div class="p-4 bg-white border border-outline-variant/30 rounded-lg shadow-inner">
+<div class="w-32 h-32 bg-on-surface flex items-center justify-center text-surface-lowest text-[10px] text-center p-4">
+<div class="grid grid-cols-4 gap-1 w-full h-full opacity-50">
+<div class="bg-white"></div><div class="bg-white"></div><div class="bg-white"></div><div class="bg-white"></div>
+<div class="bg-white"></div><div class="bg-black"></div><div class="bg-black"></div><div class="bg-white"></div>
+<div class="bg-white"></div><div class="bg-black"></div><div class="bg-black"></div><div class="bg-white"></div>
+<div class="bg-white"></div><div class="bg-white"></div><div class="bg-white"></div><div class="bg-white"></div>
+</div>
+</div>
+</div>
+<p class="font-data-label text-[11px] text-on-surface-variant">SS-S23U-QR-2023</p>
+<button class="text-primary-container font-bold text-[12px] hover:underline underline-offset-4">Tải về mã QR</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Full Width Sections Stacked -->
+<div class="space-y-8">
+<!-- Vị trí tồn kho Section -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl overflow-hidden shadow-sm">
+<div class="p-6 border-b border-outline-variant/30 flex items-center justify-between">
+<h3 class="font-title-md text-title-md flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container">location_on</span>
+                            Vị trí tồn kho
+                        </h3>
+<span class="text-[12px] text-on-surface-variant font-medium">3 Chi nhánh</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant">
+<th class="px-6 py-4  text-xs font-normal uppercase">Kho hàng</th>
+<th class="px-6 py-4  text-xs font-normal uppercase">Khu vực</th>
+<th class="px-6 py-4  text-xs font-normal uppercase">Dãy-Kệ-Tầng</th>
+<th class="px-6 py-4  text-xs font-normal uppercase">Số Lô</th>
+<th class="px-6 py-4  text-xs font-normal uppercase">Hạn sử dụng</th>
+<th class="px-6 py-4  text-xs font-normal uppercase text-right">Số lượng</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/20">
+<tr class="hover:bg-surface-container-lowest/50 transition-colors">
+<td class="px-6 py-4">
+<div class="font-body-sm font-bold">Kho Miền Bắc (Main)</div>
+<div class="text-[11px] text-on-surface-variant">Hà Nội, VN</div>
+</td>
+<td class="px-6 py-4 font-data-label">Zone A</td>
+<td class="px-6 py-4 font-data-label">R04-S12-L02</td>
+<td class="px-6 py-4 font-data-label">BT-2023-001</td>
+<td class="px-6 py-4 font-data-label">15/12/2025</td>
+<td class="px-6 py-4 text-right font-data-label font-bold text-primary-container">850</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest/50 transition-colors">
+<td class="px-6 py-4">
+<div class="font-body-sm font-bold">Kho Miền Nam</div>
+<div class="text-[11px] text-on-surface-variant">TP.HCM, VN</div>
+</td>
+<td class="px-6 py-4 font-data-label">Zone C</td>
+<td class="px-6 py-4 font-data-label">R01-S05-L01</td>
+<td class="px-6 py-4 font-data-label">BT-2023-005</td>
+<td class="px-6 py-4 font-data-label">10/01/2026</td>
+<td class="px-6 py-4 text-right font-data-label font-bold">320</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest/50 transition-colors">
+<td class="px-6 py-4">
+<div class="font-body-sm font-bold">Kho Trung Chuyển</div>
+<div class="text-[11px] text-on-surface-variant">Đà Nẵng, VN</div>
+</td>
+<td class="px-6 py-4 font-data-label">Transit</td>
+<td class="px-6 py-4 font-data-label">T-02-B01</td>
+<td class="px-6 py-4 font-data-label">BT-2023-012</td>
+<td class="px-6 py-4 font-data-label">05/03/2026</td>
+<td class="px-6 py-4 text-right font-data-label font-bold">78</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 bg-surface-container-low text-center">
+<button class="text-primary-container font-button-text hover:underline underline-offset-4">Xem tất cả vị trí</button>
+</div>
+</div>
+<!-- Lịch sử giao dịch Section -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl overflow-hidden shadow-sm">
+<div class="p-6 border-b border-outline-variant/30 flex items-center justify-between">
+<h3 class="font-title-md text-title-md flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container">history</span>
+                            Lịch sử giao dịch
+                        </h3>
+<div class="flex gap-2">
+<button class="p-1 hover:bg-surface-container rounded-md"><span class="material-symbols-outlined text-[20px]">filter_list</span></button>
+<button class="p-1 hover:bg-surface-container rounded-md"><span class="material-symbols-outlined text-[20px]">download</span></button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant">
+<th class="px-6 py-4  text-xs font-normal uppercase">Loại</th>
+<th class="px-6 py-4  text-xs font-normal uppercase">Mã Giao Dịch</th>
+<th class="px-6 py-4  text-xs font-normal uppercase">Ngày/Giờ</th>
+<th class="px-6 py-4  text-xs font-normal uppercase">Nhân viên</th>
+<th class="px-6 py-4  text-xs font-normal uppercase text-right">Số lượng</th>
+<th class="px-6 py-4  text-xs font-normal uppercase text-center">Trạng thái</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/20">
+<tr class="hover:bg-surface-container-lowest/50 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-success text-[18px]">add_circle</span>
+<span class="font-body-sm font-medium">Nhập hàng</span>
+</div>
+</td>
+<td class="px-6 py-4 font-data-label text-[12px]">GRN-2023-1025</td>
+<td class="px-6 py-4 font-data-label text-[11px]">15/10/2023 14:30</td>
+<td class="px-6 py-4 font-body-sm">Nguyễn Văn A</td>
+<td class="px-6 py-4 font-data-label font-bold text-success text-right">+200</td>
+<td class="px-6 py-4 text-center">
+<span class="text-[11px] px-3 py-1 rounded-full bg-success/10 text-success border border-success/20 font-bold uppercase tracking-wider">Hoàn tất</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest/50 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[18px]">remove_circle</span>
+<span class="font-body-sm font-medium">Xuất hàng</span>
+</div>
+</td>
+<td class="px-6 py-4 font-data-label text-[12px]">DO-2023-9584</td>
+<td class="px-6 py-4 font-data-label text-[11px]">14/10/2023 09:15</td>
+<td class="px-6 py-4 font-body-sm">Trần Thị B</td>
+<td class="px-6 py-4 font-data-label font-bold text-primary-container text-right">-45</td>
+<td class="px-6 py-4 text-center">
+<span class="text-[11px] px-3 py-1 rounded-full bg-success/10 text-success border border-success/20 font-bold uppercase tracking-wider">Hoàn tất</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest/50 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-info text-[18px]">sync_alt</span>
+<span class="font-body-sm font-medium">Điều chuyển</span>
+</div>
+</td>
+<td class="px-6 py-4 font-data-label text-[12px]">TRF-2023-0512</td>
+<td class="px-6 py-4 font-data-label text-[11px]">13/10/2023 16:45</td>
+<td class="px-6 py-4 font-body-sm">Lê Văn C</td>
+<td class="px-6 py-4 font-data-label font-bold text-right">50</td>
+<td class="px-6 py-4 text-center">
+<span class="text-[11px] px-3 py-1 rounded-full bg-warning/10 text-warning border border-warning/20 font-bold uppercase tracking-wider">Đang xử lý</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 bg-surface-container-low text-center">
+<button class="text-primary-container font-button-text hover:underline underline-offset-4">Xem tất cả lịch sử</button>
+</div>
+</div>
+</div>

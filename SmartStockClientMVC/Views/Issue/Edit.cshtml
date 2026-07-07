@@ -1,0 +1,415 @@
+@{ Layout = "_Layout"; ViewData["ActivePage"] = "Issue"; }
+<!-- Page Header & Global Actions -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-stack-lg">
+    <div>
+        <h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Sửa phiếu xuất kho bản nháp</h2>
+        <p class="font-body-sm text-body-sm text-secondary mt-1">Sửa đổi chi tiết khách hàng và sản phẩm</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Cột trái: Thông tin chính -->
+    <div class="lg:col-span-2 flex flex-col gap-6">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 h-full">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary-container">person</span>
+                Thông tin khách hàng / Đại lý
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                <div class="flex flex-col gap-1 md:col-span-2">
+                    <label class="font-data-label text-data-label text-secondary">Tên Khách hàng / Đại lý <span class="text-error">*</span></label>
+                    <input id="receiverName" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent" placeholder="Nhập tên khách hàng / đại lý nhận hàng..." type="text"/>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary">Ngày xuất dự kiến <span class="text-error">*</span></label>
+                    <input id="issueDate" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-transparent" type="datetime-local" />
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Cột phải: Ghi chú -->
+    <div class="lg:col-span-1">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 h-full">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4 pb-2 border-b border-outline-variant flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary-container">local_shipping</span>
+                Vận chuyển & Ghi chú
+            </h3>
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-1">
+                    <label class="font-data-label text-data-label text-secondary">Ghi chú xuất kho (Lý do)</label>
+                    <textarea id="reason" class="w-full border border-outline-variant rounded px-3 py-2 text-body-sm font-body-sm focus:border-primary-container outline-none bg-transparent resize-none" placeholder="Nhập lý do xuất, ghi chú nội bộ..." rows="4"></textarea>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="mt-6">
+    <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 flex flex-col flex-1">
+        <div class="flex items-center justify-between mb-4 pb-2 border-b border-outline-variant">
+            <h3 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary-container">list_alt</span>
+                Danh sách hàng hóa xuất
+            </h3>
+            <button class="px-3 py-1.5 bg-primary-container text-on-primary-container font-button-text text-button-text rounded hover:bg-opacity-90 transition-colors flex items-center justify-center gap-1.5" onclick="openModal()" type="button">
+                <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                Thêm sản phẩm
+            </button>
+        </div>
+        
+        <div class="overflow-x-auto border border-outline-variant rounded w-full overflow-hidden">
+            <table class="w-full text-left border-collapse data-table whitespace-nowrap min-w-max">
+                <thead>
+                    <tr class="bg-surface-container-low border-b border-outline-variant">
+                        <th class="p-3 text-xs font-normal text-secondary font-semibold">Tên SP (Mô phỏng)</th>
+                        <th class="p-3 text-xs font-normal text-secondary font-semibold">Vị trí kho</th>
+                        <th class="p-3 text-xs font-normal text-secondary font-semibold">Đơn vị</th>
+                        <th class="p-3 text-xs font-normal text-secondary font-semibold text-right">Số lượng</th>
+                        <th class="p-3 text-xs font-normal text-secondary font-semibold text-center w-12">Xóa</th>
+                    </tr>
+                </thead>
+                <tbody id="details-tbody" class="divide-y divide-outline-variant">
+                    <tr id="empty-row"><td colspan="5" class="text-center p-4 text-secondary">Đang tải dữ liệu bản nháp...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div class="mt-6">
+    <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
+        <div class="flex flex-col lg:flex-row justify-between gap-8 items-end">
+            <div class="flex-1"></div>
+            <div class="flex-1 lg:max-w-md flex flex-col justify-end gap-4">
+                <div class="flex justify-between items-end border-b border-outline-variant pb-2">
+                    <span class="font-title-md text-title-md text-on-surface font-bold">Tổng số lượng:</span>
+                    <span id="total-qty" class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary-container font-bold">0</span>
+                </div>
+                <div class="flex gap-3 mt-4">
+                    <button onclick="goBack()" class="flex-1 py-3 text-center border border-outline text-secondary font-button-text text-button-text rounded-lg hover:bg-surface-container-high transition-colors">Hủy bỏ</button>
+                    <button onclick="submitIssue()" class="flex-[2] py-3 bg-primary text-on-primary font-button-text text-button-text rounded-lg hover:bg-opacity-90 transition-colors flex justify-center items-center gap-2 shadow-sm" type="button">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">save</span>
+                        Lưu Thay Đổi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<div class="h-8"></div>
+
+<!-- Modal Thêm Sản Phẩm -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/50 backdrop-blur-sm hidden" id="add-product-modal">
+    <div class="bg-surface-container-lowest rounded-xl shadow-lg w-full max-w-2xl flex flex-col m-4">
+        <div class="flex items-center justify-between p-6 border-b border-outline-variant">
+            <h3 class="font-title-md text-title-md font-bold text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary-container">add_box</span>
+                Thêm Sản Phẩm Vô Phiếu
+            </h3>
+            <button class="text-on-surface-variant hover:text-error transition-colors" onclick="closeModal()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="p-6 flex-1 flex flex-col gap-4">
+            
+            <div class="flex flex-col gap-2">
+                <label class="font-data-label text-data-label text-secondary font-medium">Sản phẩm <span class="text-error">*</span></label>
+                <select id="modal-productId" onchange="fetchLocationsForProduct(this.value)" class="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg outline-none">
+                    <option value="1">iPhone 14 Pro 256GB (ID: 1)</option>
+                    <option value="2">Dell XPS 15 (ID: 2)</option>
+                    <option value="3">Apple Watch Series 8 (ID: 3)</option>
+                    <option value="4">Tai nghe Sony WH-1000XM5 (ID: 4)</option>
+                    <option value="5">Samsung Galaxy S23 Ultra (ID: 5)</option>
+                </select>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label class="font-data-label text-data-label text-secondary font-medium">Vị trí kho xuất (Chỉ hiện nơi có hàng) <span class="text-error">*</span></label>
+                <select id="modal-locationId" class="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg outline-none">
+                    <!-- Loaded dynamically -->
+                </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-2">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Số lượng xuất <span class="text-error">*</span></label>
+                    <input id="modal-qty" class="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg outline-none" min="1" placeholder="1" type="number" value="1"/>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="font-data-label text-data-label text-secondary font-medium">Đơn vị</label>
+                    <select id="modal-unitId" class="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg outline-none">
+                        <option value="1">Cái (ID: 1)</option>
+                        <option value="2">Chiếc (ID: 2)</option>
+                        <option value="3">Hộp (ID: 3)</option>
+                    </select>
+                </div>
+            </div>
+
+        </div>
+        <div class="p-6 border-t border-outline-variant bg-surface flex justify-end gap-3 rounded-b-xl">
+            <button class="px-6 py-2 rounded-lg border border-outline-variant text-secondary hover:bg-surface-container-high transition-colors" onclick="closeModal()">Hủy</button>
+            <button class="px-6 py-2 rounded-lg bg-primary-container text-on-primary font-button-text text-button-text hover:bg-opacity-90 transition-colors flex items-center gap-2" onclick="addProductToList()">
+                <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                Thêm Vào Danh Sách
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const issueId = @(ViewBag.IssueId);
+    let issueDetails = [];
+    let stockInfoMap = {}; 
+    
+    document.addEventListener("DOMContentLoaded", () => {
+        let now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('issueDate').min = now.toISOString().slice(0, 16);
+        loadDetail();
+    });
+
+    function goBack() {
+        window.history.back();
+    }
+
+    async function loadDetail() {
+        try {
+            const res = await fetch(`/Issue/GetIssueDetailData?id=${issueId}`);
+            if (res.ok) {
+                const json = await res.json();
+                const item = json.data;
+                
+                document.getElementById('receiverName').value = item.receiverName;
+                document.getElementById('reason').value = item.reason || '';
+
+                if (item.issueDate) {
+                    let d = new Date(item.issueDate);
+                    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+                    document.getElementById('issueDate').value = d.toISOString().slice(0, 16);
+                }
+
+                if (item.status !== 0) {
+                    Swal.fire('Lỗi', 'Chỉ có bản nháp mới được chỉnh sửa!', 'error').then(() => {
+                        window.location.href = '/Issue';
+                    });
+                    return;
+                }
+
+                if (item.details && item.details.length > 0) {
+                    issueDetails = item.details.map(d => ({
+                        id: Date.now() + Math.random(),
+                        productId: d.productID,
+                        productName: d.product ? d.product.productName : ('Sản phẩm ID: ' + d.productID),
+                        locationId: d.locationID,
+                        locationName: 'Kho ID: ' + d.locationID,
+                        unitId: d.unitID,
+                        unitName: 'Đơn vị ID: ' + d.unitID,
+                        quantity: d.quantity
+                    }));
+                } else {
+                    issueDetails = [];
+                }
+                renderTable();
+
+            } else {
+                Swal.fire('Lỗi', 'Lỗi khi lấy chi tiết phiếu.', 'error');
+            }
+        } catch(e) {
+            Swal.fire('Lỗi', 'Lỗi kết nối.', 'error');
+        }
+    }
+
+    async function fetchLocationsForProduct(productId) {
+        let lSelect = document.getElementById('modal-locationId');
+        lSelect.innerHTML = '<option value="">Đang tải...</option>';
+        stockInfoMap = {};
+
+        try {
+            const res = await fetch(`/Issue/GetLocationsForProduct?productId=${productId}`);
+            if (res.ok) {
+                const locations = await res.json();
+                lSelect.innerHTML = '';
+                
+                if (locations.length === 0) {
+                    lSelect.innerHTML = '<option value="">Sản phẩm này hiện đang hết hàng!</option>';
+                    return;
+                }
+
+                locations.forEach(l => {
+                    stockInfoMap[l.locationID] = l.quantity;
+                    let opt = document.createElement('option');
+                    opt.value = l.locationID;
+                    opt.text = `${l.locationName} (Tồn: ${l.quantity}) (ID: ${l.locationID})`;
+                    lSelect.appendChild(opt);
+                });
+            } else {
+                lSelect.innerHTML = '<option value="">Lỗi tải dữ liệu kho</option>';
+            }
+        } catch (e) {
+            console.error(e);
+            lSelect.innerHTML = '<option value="">Lỗi kết nối</option>';
+        }
+    }
+
+    function openModal() {
+        document.getElementById('add-product-modal').classList.remove('hidden');
+        fetchLocationsForProduct(document.getElementById('modal-productId').value);
+    }
+
+    function closeModal() {
+        document.getElementById('add-product-modal').classList.add('hidden');
+    }
+
+    function addProductToList() {
+        let pSelect = document.getElementById('modal-productId');
+        let lSelect = document.getElementById('modal-locationId');
+        let uSelect = document.getElementById('modal-unitId');
+        let qty = parseInt(document.getElementById('modal-qty').value);
+
+        if (qty <= 0) {
+            Swal.fire('Lỗi', 'Số lượng phải lớn hơn 0', 'warning');
+            return;
+        }
+
+        let pId = parseInt(pSelect.value);
+        let lId = parseInt(lSelect.value);
+        let uId = parseInt(uSelect.value);
+        let maxQty = stockInfoMap[lId] || 0;
+
+        let existingItem = issueDetails.find(x => x.productId === pId && x.locationId === lId && x.unitId === uId);
+        let totalRequested = (existingItem ? existingItem.quantity : 0) + qty;
+
+        if (totalRequested > maxQty) {
+            Swal.fire('Cảnh báo', `Số lượng yêu cầu (${totalRequested}) vượt quá tồn kho thực tế (${maxQty}).`, 'warning');
+            return;
+        }
+
+        if (existingItem) {
+            existingItem.quantity += qty;
+            existingItem.maxQuantity = maxQty;
+        } else {
+            let item = {
+                id: Date.now(), 
+                productId: pId,
+                productName: pSelect.options[pSelect.selectedIndex].text,
+                locationId: lId,
+                locationName: lSelect.options[lSelect.selectedIndex].text,
+                unitId: uId,
+                unitName: uSelect.options[uSelect.selectedIndex].text,
+                quantity: qty,
+                maxQuantity: maxQty
+            };
+            issueDetails.push(item);
+        }
+
+        renderTable();
+        closeModal();
+    }
+
+    function removeProduct(id) {
+        issueDetails = issueDetails.filter(x => x.id !== id);
+        renderTable();
+    }
+
+    function renderTable() {
+        let tbody = document.getElementById('details-tbody');
+        tbody.innerHTML = '';
+
+        if (issueDetails.length === 0) {
+            tbody.innerHTML = '<tr id="empty-row"><td colspan="5" class="text-center p-4 text-secondary">Chưa có sản phẩm nào được chọn.</td></tr>';
+            document.getElementById('total-qty').innerText = 0;
+            return;
+        }
+
+        let total = 0;
+        issueDetails.forEach(item => {
+            total += item.quantity;
+            let tr = `
+                <tr class="hover:bg-surface-bright transition-colors">
+                    <td class="p-3 font-body-sm text-body-sm text-on-surface font-medium">${item.productName}</td>
+                    <td class="p-3 font-body-sm text-body-sm text-on-surface">${item.locationName}</td>
+                    <td class="p-3 font-body-sm text-body-sm text-on-surface">${item.unitName}</td>
+                    <td class="p-3 text-right font-body-sm text-body-sm font-medium">
+                        <input type="number" min="1" class="w-20 px-2 py-1 border border-outline rounded text-right" value="${item.quantity}" onchange="updateQuantity(${item.id}, this.value)">
+                    </td>
+                    <td class="p-3 text-center">
+                        <button type="button" onclick="removeProduct(${item.id})" class="text-on-surface-variant hover:text-error transition-colors">
+                            <span class="material-symbols-outlined" style="font-size: 20px;">delete</span>
+                        </button>
+                    </td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML('beforeend', tr);
+        });
+
+        document.getElementById('total-qty').innerText = total;
+    }
+
+    function updateQuantity(id, newQty) {
+        let val = parseInt(newQty);
+        let item = issueDetails.find(x => x.id === id);
+        if (item) {
+            if (isNaN(val) || val <= 0) {
+                val = 1;
+            }
+            if (item.maxQuantity !== undefined && val > item.maxQuantity) {
+                Swal.fire('Cảnh báo', `Số lượng không được vượt quá tồn kho (${item.maxQuantity})`, 'warning');
+                val = item.maxQuantity;
+            }
+            item.quantity = val;
+        }
+        renderTable();
+    }
+
+    async function submitIssue() {
+        let receiverName = document.getElementById('receiverName').value;
+        let issueDate = document.getElementById('issueDate').value;
+        let reason = document.getElementById('reason').value;
+
+        if (!receiverName) {
+            Swal.fire('Cảnh báo', 'Vui lòng nhập tên Khách hàng / Đại lý', 'warning');
+            return;
+        }
+
+        if (issueDetails.length === 0) {
+            Swal.fire('Cảnh báo', 'Vui lòng thêm ít nhất 1 sản phẩm vào danh sách', 'warning');
+            return;
+        }
+
+        // Build Payload
+        let payload = {
+            issueDate: issueDate,
+            receiverName: receiverName,
+            reason: reason,
+            details: issueDetails.map(d => ({
+                productId: d.productId,
+                locationId: d.locationId,
+                unitId: d.unitId,
+                quantity: d.quantity,
+                batchId: null
+            }))
+        };
+
+        try {
+            const response = await fetch(`/Issue/Update/${issueId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                Swal.fire('Thành công', 'Lưu thay đổi thành công!', 'success').then(() => {
+                    window.history.back(); // Trở lại trang trước đó để giữ filter
+                });
+            } else {
+                const err = await response.text();
+                Swal.fire('Lỗi', 'Lỗi khi cập nhật: ' + err, 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            Swal.fire('Lỗi', 'Lỗi kết nối tới Server', 'error');
+        }
+    }
+</script>

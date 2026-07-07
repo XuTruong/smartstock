@@ -1,0 +1,129 @@
+@page
+@model SmartStockClientRazorPage.Pages.Category.IndexModel
+@{
+    Layout = "_Layout";
+    ViewData["ActivePage"] = "Category";
+    ViewData["Title"] = "Quản lý danh mục";
+    var canManage = User.IsInRole("Admin") || User.IsInRole("Manager");
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-stack-lg">
+    <div>
+        <h2 class="font-headline-lg text-headline-lg text-on-background flex items-center gap-3">
+            Danh mục sản phẩm
+            <span class="bg-surface-container-highest text-primary px-2 py-1 rounded text-sm font-label-md">@Model.Categories.Count() mục</span>
+        </h2>
+        <p class="font-body-sm text-body-sm text-secondary mt-1">Quản lý các loại phân nhóm sản phẩm trong hệ thống</p>
+    </div>
+    @if (canManage)
+    {
+        <a href="/Category/Create" class="bg-primary text-on-primary px-4 py-2 rounded flex items-center gap-2 font-label-lg text-label-lg hover:bg-surface-tint transition-colors shadow-sm active:scale-95 duration-150">
+            <span class="material-symbols-outlined">add</span>
+            Thêm mới danh mục
+        </a>
+    }
+</div>
+
+<!-- Filters Section -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-4 mb-gutter flex flex-col lg:flex-row gap-4">
+    <div class="flex-1 relative">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary">search</span>
+        <input id="searchInput" class="w-full pl-10 pr-4 py-2 border border-outline-variant rounded focus:border-primary focus:ring-1 focus:ring-primary outline-none font-body-md text-body-md bg-surface-container-lowest" placeholder="Tìm theo tên danh mục, mô tả..." type="text">
+    </div>
+</div>
+
+<!-- Data Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[600px]">
+            <thead>
+                <tr class="bg-surface-container-low border-b border-outline-variant">
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">Mã danh mục</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">Tên danh mục</th>
+                    <th class="p-3 text-xs font-normal text-on-surface-variant">Mô tả</th>
+                    @if (canManage)
+                    {
+                        <th class="p-3 text-xs font-normal text-on-surface-variant text-center w-32">Hành động</th>
+                    }
+                </tr>
+            </thead>
+            <tbody id="tableBody" class="font-body-md text-body-md">
+                @if (!Model.Categories.Any())
+                {
+                    <tr>
+                        <td colspan="@(canManage ? 4 : 3)" class="p-8 text-center text-secondary">
+                            Không có danh mục nào được tìm thấy.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Categories)
+                    {
+                        <tr class="category-row border-b border-outline-variant hover:bg-surface-container-lowest/50 transition-colors">
+                            <td class="p-3 font-medium text-on-surface">#@item.CategoryID</td>
+                            <td class="p-3 font-medium text-on-surface search-target-name">@item.CategoryName</td>
+                            <td class="p-3 text-secondary search-target-desc">@item.Description</td>
+                            @if (canManage)
+                            {
+                                <td class="p-3 text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a href="/Category/Edit?id=@item.CategoryID" class="text-secondary hover:text-primary transition-all p-1 flex items-center justify-center hover:bg-surface-container-high rounded duration-150" title="Chỉnh sửa">
+                                            <span class="material-symbols-outlined text-[18px]">edit</span>
+                                        </a>
+                                        @if (isAdmin)
+                                        {
+                                            <form method="post" asp-page-handler="Delete" asp-route-id="@item.CategoryID" class="delete-form inline">
+                                                <button type="button" onclick="confirmDelete(this, '@item.CategoryName')" class="text-error hover:text-surface-tint transition-all p-1 flex items-center justify-center hover:bg-error-container rounded duration-150" title="Xóa">
+                                                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Client-side quick filter
+        document.getElementById('searchInput').addEventListener('input', function (e) {
+            const val = e.target.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('.category-row');
+            rows.forEach(row => {
+                const name = row.querySelector('.search-target-name').textContent.toLowerCase();
+                const desc = row.querySelector('.search-target-desc').textContent.toLowerCase();
+                if (name.includes(val) || desc.includes(val)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        function confirmDelete(button, name) {
+            Swal.fire({
+                title: 'Xác nhận xóa?',
+                text: `Bạn có chắc chắn muốn xóa danh mục "${name}"? Hành động này không thể hoàn tác!`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#b0232a',
+                cancelButtonColor: '#8e706e',
+                confirmButtonText: 'Đồng ý xóa',
+                cancelButtonText: 'Hủy bỏ'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    button.closest('form').submit();
+                }
+            });
+        }
+    </script>
+}
